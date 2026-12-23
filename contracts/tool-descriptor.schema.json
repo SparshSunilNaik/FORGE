@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "inputSchema": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "outputSchema": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {}
+    },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "risk": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high",
+        "critical"
+      ]
+    },
+    "timeoutMs": {
+      "type": "number"
+    },
+    "cancellable": {
+      "type": "boolean"
+    },
+    "approval": {
+      "type": "string",
+      "enum": [
+        "never",
+        "always",
+        "conditional"
+      ]
+    },
+    "origin": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "description",
+    "inputSchema",
+    "outputSchema",
+    "permissions",
+    "risk",
+    "timeoutMs",
+    "cancellable",
+    "approval",
+    "origin"
+  ],
+  "additionalProperties": false,
+  "title": "FORGE tool descriptor"
+}

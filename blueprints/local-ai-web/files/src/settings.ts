@@ -6,10 +6,10 @@ export const ownSettings = {
       systemPrompt: z.string().default('You are a helpful assistant. Answer clearly and briefly.'),
       /** Context window to ask for. More needs more memory. Limited by what the model supports. */
       contextTokens: z.number().int().min(1024).default(8192),
-      /** Longest answer. It is taken from the context window. */
-      maxOutputTokens: z.number().int().min(16).default(2048),
-      /** Let models that can think do so. Slower, and often better. */
-      reasoning: z.boolean().default(false),
+      /** Longest answer, thoughts included. It is taken from the context window. */
+      maxOutputTokens: z.number().int().min(16).default(3072),
+      /** Tell a model that can think to do so, or not to. Unset, the model decides. Some models think anyway, and then false mixes their thoughts into the answer. */
+      reasoning: z.boolean().optional(),
     })
     .prefault({}),
 };

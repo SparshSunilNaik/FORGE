@@ -1,9 +1,9 @@
 import { ForgeError, abortError, sleep } from '@forge-foundation/core';
-import type { ChatEvent, ChatRequest, ModelInfo, ModelProvider, ProviderHealth, ToolCallRequest } from './types.ts';
+import type { ChatEvent, ChatRequest, FinishReason, ModelInfo, ModelProvider, ProviderHealth, ToolCallRequest } from './types.ts';
 
 export type FixtureReply =
-  | { text: string; toolCalls?: Array<Omit<ToolCallRequest, 'id'>> }
-  | { toolCalls: Array<Omit<ToolCallRequest, 'id'>> }
+  | { text: string; toolCalls?: Array<Omit<ToolCallRequest, 'id'>>; finishReason?: FinishReason }
+  | { toolCalls: Array<Omit<ToolCallRequest, 'id'>>; finishReason?: FinishReason }
   | { error: ForgeError };
 
 export type FixtureScript = FixtureReply[] | ((request: ChatRequest, turn: number) => FixtureReply);
@@ -47,7 +47,7 @@ export class FixtureProvider implements ModelProvider {
     }
     const calls = reply.toolCalls ?? [];
     for (const [i, call] of calls.entries()) yield { type: 'tool_call', call: { ...call, id: `fixture_${turn}_${i}` } };
-    yield { type: 'done', finishReason: calls.length ? 'tool_calls' : 'stop', usage: {} };
+    yield { type: 'done', finishReason: reply.finishReason ?? (calls.length ? 'tool_calls' : 'stop'), usage: {} };
   }
 
   async health(): Promise<ProviderHealth> {

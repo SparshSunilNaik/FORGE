@@ -1,0 +1,119 @@
+{
+  "what": "forge-reference-harness",
+  "ok": true,
+  "at": "2026-12-23T06:19:40.846Z",
+  "node": "26.15.1",
+  "platform": "darwin-arm64",
+  "model": "qwen3:4b, real inference with Ollama",
+  "steps": [
+    {
+      "step": "Install the packed CLI away from the repository",
+      "ok": true,
+      "ms": 232,
+      "detail": "0.9.0"
+    },
+    {
+      "step": "Create the harness with the documented command",
+      "ok": true,
+      "ms": 1692,
+      "detail": "54 files"
+    },
+    {
+      "step": "Creating it again elsewhere gives identical files",
+      "ok": true,
+      "ms": 390,
+      "detail": "ea2884be7b2820f2"
+    },
+    {
+      "step": "Its own tests pass",
+      "ok": true,
+      "ms": 2902,
+      "detail": "20 passed"
+    },
+    {
+      "step": "Create an account and tokens with the admin command",
+      "ok": true,
+      "ms": 609
+    },
+    {
+      "step": "Doctor finds no problem",
+      "ok": true,
+      "ms": 212,
+      "detail": "10 checks passed"
+    },
+    {
+      "step": "A run uses a read-only tool without approval",
+      "ok": true,
+      "ms": 38619,
+      "detail": {
+        "steps": 2,
+        "answer": "The workspace contains 0 files."
+      }
+    },
+    {
+      "step": "A write waits, survives kill -9, and happens once after approval",
+      "ok": true,
+      "ms": 29148,
+      "detail": {
+        "steps": 2,
+        "file": "hello"
+      }
+    },
+    {
+      "step": "A refused write never happens",
+      "ok": true,
+      "ms": 33771
+    },
+    {
+      "step": "The audit log links request, approval, tool and outcome",
+      "ok": true,
+      "ms": 2,
+      "detail": [
+        "run.created success",
+        "tool.invoke pending",
+        "approval.approved success",
+        "tool.invoke success",
+        "run.finished success"
+      ]
+    },
+    {
+      "step": "A run that was thinking during kill -9 continues",
+      "ok": true,
+      "ms": 29633,
+      "detail": "Tides exist primarily due to the gravitational pull of the Moon on Earth's oceans, creating a bulge of water on the side of Earth closest to the Moon. The Earth's rotation causes this bulge to move ac"
+    },
+    {
+      "step": "Cancelling stops a run",
+      "ok": true,
+      "ms": 515
+    },
+    {
+      "step": "Back up while running",
+      "ok": true,
+      "ms": 194,
+      "detail": "188416 bytes"
+    },
+    {
+      "step": "A clean stop exits with 0",
+      "ok": true,
+      "ms": 4
+    },
+    {
+      "step": "A damaged database is reported, and restoring the backup recovers it",
+      "ok": true,
+      "ms": 968
+    },
+    {
+      "step": "With no model server, a run fails clearly and the application stays up",
+      "ok": true,
+      "ms": 11755,
+      "detail": "Cannot reach the model endpoint at 127.0.0.1:9."
+    },
+    {
+      "step": "Release checks pass on a committed tree",
+      "ok": true,
+      "ms": 4880,
+      "detail": "16 checks, none failed"
+    }
+  ]
+}

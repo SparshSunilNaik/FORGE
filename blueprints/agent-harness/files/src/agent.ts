@@ -58,7 +58,7 @@ export interface AgentOptions {
   maxSteps: number;
   contextTokens: number;
   maxOutputTokens: number;
-  reasoning: boolean;
+  reasoning?: boolean | undefined;
   scope: string[];
 }
 
@@ -267,9 +267,13 @@ export class AgentService {
             const { description, inputSchema } = this.#o.tools.registry.describe(tool.id);
             return { name: toModelName(tool.id), description, parameters: inputSchema };
           }),
-          ...(info.capabilities.reasoning === 'yes' ? { reasoning: this.#o.reasoning } : {}),
+          ...(info.capabilities.reasoning === 'yes' && this.#o.reasoning !== undefined ? { reasoning: this.#o.reasoning } : {}),
         });
         signal.throwIfAborted();
+        // Half an answer is not an answer, and half a tool call must not run.
+        if (reply.finishReason === 'length') {
+          throw new ForgeError('OUTPUT_LIMIT', `The model was cut off after ${this.#o.maxOutputTokens} tokens. Raise "agent.maxOutputTokens", or give it a smaller task.`, { category: 'limit' });
+        }
         if (reply.toolCalls.length === 0 && !reply.text.trim()) {
           throw new ForgeError('EMPTY_ANSWER', 'The model returned neither an answer nor a tool call.', { category: 'unavailable', retryable: true });
         }

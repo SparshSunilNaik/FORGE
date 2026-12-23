@@ -34,7 +34,7 @@ Put personal settings in `config/local.json`, which Git ignores, or in environme
 | `models.model` | Model to use when none is chosen in the browser |
 | `models.provider`, `models.baseUrl` | `ollama`, or `openai-compatible` for LM Studio, llama.cpp, vLLM and others |
 | `chat.contextTokens` | How much of a conversation the model reads. More needs more memory. |
-| `chat.reasoning` | Let models that can think do so |
+| `chat.reasoning` | Tell a model that can think to do so, or not to. Unset, the model decides |
 | `chat.systemPrompt` | Instructions for the model |
 
 `config/local.example.json` shows an OpenAI-compatible server. An endpoint on another computer also

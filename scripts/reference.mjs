@@ -120,7 +120,7 @@ async function signIn(username, password) {
   };
 }
 async function until(call, id, ...statuses) {
-  const deadline = Date.now() + 150_000;
+  const deadline = Date.now() + (live ? 300_000 : 30_000);
   while (Date.now() < deadline) {
     const { body } = await call(`/api/runs/${id}`);
     if (statuses.includes(body.status)) return body;
@@ -157,7 +157,7 @@ try {
     return `${/(?:ℹ|#) pass (\d+)/.exec(output)[1]} passed`;
   });
 
-  writeFileSync(join(app, 'config/local.json'), JSON.stringify({ schemaVersion: 1, http: { port: 0 }, logging: { format: 'json' }, models: { baseUrl: endpoint.url, model }, agent: { maxOutputTokens: 1500 }, jobs: { leaseSeconds: 5 } }, null, 2));
+  writeFileSync(join(app, 'config/local.json'), JSON.stringify({ schemaVersion: 1, http: { port: 0 }, logging: { format: 'json' }, models: { baseUrl: endpoint.url, model }, jobs: { leaseSeconds: 5 } }, null, 2));
   const admin = (args, input) => run(process.execPath, ['src/admin.ts', ...args], app, { input });
   const tokens = {};
   await step('Create an account and tokens with the admin command', async () => {
@@ -175,7 +175,7 @@ try {
     const { body, status } = await requester('/api/runs', { goal: 'Use the list files tool to list the files in the workspace, then say how many there are.' });
     assert.equal(status, 202, JSON.stringify(body));
     const done = await until(requester, body.id, 'succeeded');
-    assert.ok(done.calls.some((call) => call.tool === 'workspace.list_files' && call.outcome.status === 'ok'));
+    assert.ok(done.calls.some((call) => call.tool === 'workspace.list_files' && call.outcome?.status === 'ok'), JSON.stringify({ calls: done.calls, answer: done.answer }));
     return { steps: done.steps, answer: done.answer.slice(0, 200) };
   });
 

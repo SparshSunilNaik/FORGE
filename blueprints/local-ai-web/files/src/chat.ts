@@ -37,7 +37,7 @@ export interface ChatOptions {
   systemPrompt: string;
   contextTokens: number;
   maxOutputTokens: number;
-  reasoning: boolean;
+  reasoning?: boolean | undefined;
 }
 
 const MESSAGE = `id, role, content, reasoning, status, error, model, input_tokens AS inputTokens, output_tokens AS outputTokens, duration_ms AS durationMs`;
@@ -145,7 +145,7 @@ export class ChatService {
 
       const stream = provider.stream({
         model, messages, signal: input.signal, contextTokens, maxOutputTokens: this.#o.maxOutputTokens,
-        ...(info.capabilities.reasoning === 'yes' ? { reasoning: this.#o.reasoning } : {}),
+        ...(info.capabilities.reasoning === 'yes' && this.#o.reasoning !== undefined ? { reasoning: this.#o.reasoning } : {}),
       });
       for await (const event of stream) {
         if (event.type === 'text') text += event.text;

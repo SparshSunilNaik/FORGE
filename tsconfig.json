@@ -53,6 +53,9 @@
       "path": "packages/project"
     },
     {
+      "path": "apps/workbench"
+    },
+    {
       "path": "apps/cli"
     }
   ]

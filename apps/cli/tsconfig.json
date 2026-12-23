@@ -2,5 +2,5 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "rootDir": "src", "outDir": "dist" },
   "include": ["src"],
-  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/backup" }, { "path": "../../packages/lifecycle" }, { "path": "../../packages/project" }]
+  "references": [{ "path": "../../packages/core" }, { "path": "../../packages/backup" }, { "path": "../../packages/lifecycle" }, { "path": "../../packages/observability" }, { "path": "../../packages/project" }, { "path": "../workbench" }]
 }

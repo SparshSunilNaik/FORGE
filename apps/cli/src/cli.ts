@@ -7,6 +7,7 @@ import { EXIT, type CommandSpec, type OptionSpec } from './command.ts';
 import { backup, restore } from './commands/data.ts';
 import { add, create, init, inspect, list, remove, upgrade } from './commands/project.ts';
 import { build, dev, doctor, release, test } from './commands/run.ts';
+import { workbench } from './commands/workbench.ts';
 import { Terminal } from './terminal.ts';
 import { VERSION } from './version.ts';
 
@@ -14,7 +15,7 @@ export type { CommandSpec, OptionSpec };
 export { EXIT, VERSION };
 
 /** In the order that help shows them. */
-export const COMMANDS: CommandSpec[] = [create, init, add, remove, list, inspect, doctor, dev, test, build, backup, restore, upgrade, release];
+export const COMMANDS: CommandSpec[] = [create, init, add, remove, list, inspect, doctor, dev, test, build, backup, restore, upgrade, release, workbench];
 
 export const GLOBAL_OPTIONS: Record<string, OptionSpec> = {
   json: { description: 'Print one JSON object: { ok, command, data } or { ok, command, error }.' },
@@ -29,8 +30,6 @@ export interface CliOptions {
   cwd?: string;
   assetsDir?: string;
   interactive?: boolean;
-  /** Extra commands, such as the workbench. */
-  commands?: CommandSpec[];
 }
 
 const usage = (message: string, hint?: string) => new ForgeError('USAGE', message, { category: 'validation', ...(hint ? { hint } : {}) });
@@ -63,7 +62,7 @@ function exitCodeFor(error: unknown): number {
 
 /** Run one command and return the exit code. Never throws and never ends the process. */
 export async function runCli(argv: string[], options: CliOptions = {}): Promise<number> {
-  const commands = [...COMMANDS, ...(options.commands ?? [])];
+  const commands = COMMANDS;
   const split = argv.indexOf('--');
   const own = split < 0 ? argv : argv.slice(0, split);
   const terminal = new Terminal({

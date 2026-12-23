@@ -9,6 +9,7 @@ dist/
 /.tmp/
 /release/
 apps/cli/vendor/
+apps/cli/assets-inputs.json
 apps/cli/assets/
 __pycache__/
 .venv/

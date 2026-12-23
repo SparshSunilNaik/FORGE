@@ -2,7 +2,7 @@
 import { build } from 'esbuild';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
 const out = join(root, 'build/forge');
@@ -22,15 +22,17 @@ cpSync(join(root, 'apps/cli/assets'), join(out, 'assets'), { recursive: true });
 
 /** Licences of everything that ended up inside the bundle. */
 const homes = new Set();
-for (const input of Object.keys(metafile.inputs)) {
+const webInputs = JSON.parse(readFileSync(join(root, 'apps/cli/assets-inputs.json'), 'utf8'));
+for (const input of [...Object.keys(metafile.inputs), ...webInputs]) {
+  // Relative to the root, or absolute when it is on another drive.
   const match = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input);
   if (match && !match[1].includes('@forge-foundation')) homes.add(match[1]);
 }
 const notices = [...homes].sort().map((home) => {
-  const pkg = JSON.parse(readFileSync(join(root, home, 'package.json'), 'utf8'));
-  const file = readdirSync(join(root, home)).find((name) => /^(licen[cs]e|copying)/i.test(name));
+  const pkg = JSON.parse(readFileSync(resolve(root, home, 'package.json'), 'utf8'));
+  const file = readdirSync(resolve(root, home)).find((name) => /^(licen[cs]e|copying)/i.test(name));
   if (!file) throw new Error(`${pkg.name} has no licence file, so it cannot be bundled without a decision.`);
-  return `${pkg.name} ${pkg.version} (${pkg.license})\n\n${readFileSync(join(root, home, file), 'utf8').trim()}\n`;
+  return `${pkg.name} ${pkg.version} (${pkg.license})\n\n${readFileSync(resolve(root, home, file), 'utf8').trim()}\n`;
 });
 writeFileSync(join(out, 'THIRD_PARTY_NOTICES.txt'), `The FORGE command line contains these packages.\n\n${notices.join(`\n${'-'.repeat(80)}\n\n`)}`);
 

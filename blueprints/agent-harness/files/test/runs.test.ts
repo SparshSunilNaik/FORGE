@@ -164,6 +164,18 @@ test('model failures: passing ones are retried and lasting ones are reported', a
   assert.deepEqual((await user.until((await user.run('Second')).id, 'failed')).error, { code: 'MODEL_NOT_FOUND', message: 'There is no such model.' });
 });
 
+test('a turn that was cut off fails the run, and its tool calls do not happen', async (t) => {
+  const { as } = await start(t, [
+    { text: 'The answer is', finishReason: 'length' },
+    { toolCalls: [{ name: 'workspace__list_files', arguments: {} }], finishReason: 'length' },
+  ]);
+  const user = await as('requester');
+  for (const goal of ['First', 'Second']) {
+    const run = await user.until((await user.run(goal)).id, 'failed');
+    assert.deepEqual([run.error!.code, run.answer, run.calls], ['OUTPUT_LIMIT', null, []]);
+  }
+});
+
 test('a model that never finishes is stopped by the step limit', async (t) => {
   const { as } = await start(t, () => ({ toolCalls: [{ name: 'time__now', arguments: {} }] }), { settings: { agent: { maxSteps: 3 } } });
   const user = await as('requester');

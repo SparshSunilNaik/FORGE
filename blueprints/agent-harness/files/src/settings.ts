@@ -9,8 +9,10 @@ export const ownSettings = {
       /** Most model turns in one run. */
       maxSteps: z.number().int().min(1).max(200).default(12),
       contextTokens: z.number().int().min(1024).default(8192),
-      maxOutputTokens: z.number().int().min(16).default(1024),
-      reasoning: z.boolean().default(false),
+      /** Longest turn, thoughts included. It is taken from the context window. */
+      maxOutputTokens: z.number().int().min(16).default(3072),
+      /** Tell a model that can think to do so, or not to. Unset, the model decides. Some models think anyway, and then false mixes their thoughts into the answer. */
+      reasoning: z.boolean().optional(),
       /** The most an agent may ever do, whoever it works for. */
       scope: z.array(z.string()).default(['workspace:*', 'time:read']),
     })
