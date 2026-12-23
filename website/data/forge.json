@@ -1,0 +1,4337 @@
+{
+ "release": {
+  "tag": "v1.0.0",
+  "version": "1.0.0",
+  "date": "2026-12-23",
+  "node": ">=22.18.0",
+  "archive": "forge-foundation-cli-1.0.0.tgz",
+  "sha256": "cacf36936ad934ca4b0ec17a344b6a1ff76e44e4dffe2fcc1e4cee154b753797",
+  "bytes": 735409,
+  "commit": "2ab639d770dd86066c024d45b18b36e7c62f40a0"
+ },
+ "blueprints": [
+  {
+   "id": "agent-harness",
+   "title": "AI agent",
+   "description": "An agent with typed tools, permissions, human approval, durable runs, an audit log and a small console.",
+   "guide": {
+    "plain": "An agent that works through a task step by step, uses tools, and asks a person before anything risky. It comes with a web console and an API.",
+    "forWhom": "You want AI to do things, not only answer, and you want to stay in control of what it does.",
+    "usefulFor": [
+     "Working through a folder of documents",
+     "Research and summaries that take several steps",
+     "A base for your own agent with your own tools"
+    ],
+    "needs": [
+     "Ollama, or an endpoint like OpenAI's, with a model that supports tools",
+     "One account, which you create with a single command"
+    ],
+    "notIncluded": [
+     "A model. FORGE never downloads one",
+     "A sandbox. Tools run with the rights of your user account",
+     "Web search or a shell. You add the tools that you want"
+    ]
+   },
+   "version": "1.1.0",
+   "chosen": [
+    "http",
+    "storage",
+    "backup",
+    "permissions",
+    "auth",
+    "audit",
+    "approvals",
+    "jobs",
+    "tools",
+    "models"
+   ],
+   "capabilities": [
+    "storage",
+    "permissions",
+    "approvals",
+    "audit",
+    "auth",
+    "backup",
+    "http",
+    "jobs",
+    "models",
+    "tools"
+   ],
+   "files": [
+    {
+     "path": ".gitattributes",
+     "owner": "you",
+     "bytes": 32,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": ".gitignore",
+     "owner": "you",
+     "bytes": 131,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "CHANGELOG.md",
+     "owner": "you",
+     "bytes": 40,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "README.md",
+     "owner": "you",
+     "bytes": 3662,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "SECURITY.md",
+     "owner": "you",
+     "bytes": 2208,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "config/default.json",
+     "owner": "you",
+     "bytes": 328,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "config/local.example.json",
+     "owner": "you",
+     "bytes": 150,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "public/app.js",
+     "owner": "you",
+     "bytes": 14065,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "public/icon.svg",
+     "owner": "you",
+     "bytes": 200,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "public/index.html",
+     "owner": "you",
+     "bytes": 911,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "public/style.css",
+     "owner": "you",
+     "bytes": 4953,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/admin.ts",
+     "owner": "you",
+     "bytes": 6170,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/agent.ts",
+     "owner": "you",
+     "bytes": 22993,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/app.ts",
+     "owner": "you",
+     "bytes": 3436,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/forge/approvals.ts",
+     "owner": "forge",
+     "bytes": 1003,
+     "from": {
+      "kind": "capability",
+      "id": "approvals"
+     }
+    },
+    {
+     "path": "src/forge/audit.ts",
+     "owner": "forge",
+     "bytes": 492,
+     "from": {
+      "kind": "capability",
+      "id": "audit"
+     }
+    },
+    {
+     "path": "src/forge/auth.ts",
+     "owner": "forge",
+     "bytes": 657,
+     "from": {
+      "kind": "capability",
+      "id": "auth"
+     }
+    },
+    {
+     "path": "src/forge/backup.ts",
+     "owner": "forge",
+     "bytes": 934,
+     "from": {
+      "kind": "capability",
+      "id": "backup"
+     }
+    },
+    {
+     "path": "src/forge/describe.ts",
+     "owner": "forge",
+     "bytes": 295,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "src/forge/foundation.ts",
+     "owner": "forge",
+     "bytes": 2451,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "src/forge/http.ts",
+     "owner": "forge",
+     "bytes": 946,
+     "from": {
+      "kind": "capability",
+      "id": "http"
+     }
+    },
+    {
+     "path": "src/forge/index.ts",
+     "owner": "forge",
+     "bytes": 3097,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "src/forge/jobs.ts",
+     "owner": "forge",
+     "bytes": 1589,
+     "from": {
+      "kind": "capability",
+      "id": "jobs"
+     }
+    },
+    {
+     "path": "src/forge/models.ts",
+     "owner": "forge",
+     "bytes": 1820,
+     "from": {
+      "kind": "capability",
+      "id": "models"
+     }
+    },
+    {
+     "path": "src/forge/storage.ts",
+     "owner": "forge",
+     "bytes": 1014,
+     "from": {
+      "kind": "capability",
+      "id": "storage"
+     }
+    },
+    {
+     "path": "src/forge/tools.ts",
+     "owner": "forge",
+     "bytes": 670,
+     "from": {
+      "kind": "capability",
+      "id": "tools"
+     }
+    },
+    {
+     "path": "src/jobs.ts",
+     "owner": "you",
+     "bytes": 951,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/main.ts",
+     "owner": "you",
+     "bytes": 607,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/migrations.ts",
+     "owner": "you",
+     "bytes": 2009,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/policy.ts",
+     "owner": "you",
+     "bytes": 1060,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/server.ts",
+     "owner": "you",
+     "bytes": 7819,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/settings.ts",
+     "owner": "you",
+     "bytes": 1033,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "src/tools.ts",
+     "owner": "you",
+     "bytes": 1239,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "test/access.test.ts",
+     "owner": "you",
+     "bytes": 2943,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "test/harness.ts",
+     "owner": "you",
+     "bytes": 3284,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "test/runs.test.ts",
+     "owner": "you",
+     "bytes": 17148,
+     "from": {
+      "kind": "blueprint",
+      "id": "agent-harness"
+     }
+    },
+    {
+     "path": "tsconfig.build.json",
+     "owner": "forge",
+     "bytes": 235,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "tsconfig.json",
+     "owner": "forge",
+     "bytes": 423,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-approvals-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 16284,
+     "from": {
+      "kind": "package",
+      "id": "approvals"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-audit-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 13396,
+     "from": {
+      "kind": "package",
+      "id": "audit"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-auth-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 20815,
+     "from": {
+      "kind": "package",
+      "id": "auth"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-backup-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 14304,
+     "from": {
+      "kind": "package",
+      "id": "backup"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-config-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 14572,
+     "from": {
+      "kind": "package",
+      "id": "config"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-core-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 20853,
+     "from": {
+      "kind": "package",
+      "id": "core"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-http-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 18096,
+     "from": {
+      "kind": "package",
+      "id": "http"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-jobs-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 19578,
+     "from": {
+      "kind": "package",
+      "id": "jobs"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-lifecycle-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 15922,
+     "from": {
+      "kind": "package",
+      "id": "lifecycle"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-models-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 20621,
+     "from": {
+      "kind": "package",
+      "id": "models"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-observability-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 12943,
+     "from": {
+      "kind": "package",
+      "id": "observability"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-permissions-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 12188,
+     "from": {
+      "kind": "package",
+      "id": "permissions"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-storage-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 18041,
+     "from": {
+      "kind": "package",
+      "id": "storage"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-testing-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 11843,
+     "from": {
+      "kind": "package",
+      "id": "testing"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-tools-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 18557,
+     "from": {
+      "kind": "package",
+      "id": "tools"
+     }
+    }
+   ],
+   "ownFiles": 22,
+   "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --watch src/main.ts",
+    "test": "node --test --test-timeout=60000 \"test/**/*.test.ts\"",
+    "typecheck": "tsc",
+    "build": "tsc -p tsconfig.build.json",
+    "admin": "node src/admin.ts"
+   },
+   "settings": [
+    {
+     "path": "app.dataDir",
+     "allowed": "text",
+     "default": "data"
+    },
+    {
+     "path": "logging.level",
+     "allowed": "debug, info, warn, error",
+     "default": "info"
+    },
+    {
+     "path": "logging.format",
+     "allowed": "auto, json, pretty",
+     "default": "auto"
+    },
+    {
+     "path": "storage.file",
+     "allowed": "text",
+     "default": "app.db",
+     "description": "File name inside the data folder."
+    },
+    {
+     "path": "storage.busyTimeoutMs",
+     "allowed": "more than 0",
+     "default": 5000
+    },
+    {
+     "path": "approvals.decisionMinutes",
+     "allowed": "more than 0",
+     "default": 60,
+     "description": "Time allowed for a decision."
+    },
+    {
+     "path": "approvals.executionMinutes",
+     "allowed": "more than 0",
+     "default": 15,
+     "description": "Time allowed between approval and execution."
+    },
+    {
+     "path": "approvals.requireSecondPerson",
+     "allowed": "true, false",
+     "default": false,
+     "description": "Refuse approval by the person an agent works for."
+    },
+    {
+     "path": "audit.retentionDays",
+     "allowed": "more than 0",
+     "default": 365
+    },
+    {
+     "path": "auth.sessionHours",
+     "allowed": "more than 0",
+     "default": 168
+    },
+    {
+     "path": "auth.idleHours",
+     "allowed": "more than 0",
+     "default": 12
+    },
+    {
+     "path": "backup.dir",
+     "allowed": "text",
+     "default": "backups",
+     "description": "Folder inside the data folder."
+    },
+    {
+     "path": "backup.keep",
+     "allowed": "1 or more",
+     "default": 7,
+     "description": "The newest backups to keep, always."
+    },
+    {
+     "path": "backup.maxAgeDays",
+     "allowed": "more than 0",
+     "default": 30,
+     "description": "Beyond `keep`, delete only backups older than this."
+    },
+    {
+     "path": "http.host",
+     "allowed": "text",
+     "default": "127.0.0.1",
+     "description": "Keep a loopback address unless the network should reach this application."
+    },
+    {
+     "path": "http.port",
+     "allowed": "0 to 65535",
+     "default": 4330
+    },
+    {
+     "path": "http.allowedHosts",
+     "allowed": "list",
+     "default": [],
+     "description": "Required when `host` is not a loopback address."
+    },
+    {
+     "path": "jobs.concurrency",
+     "allowed": "1 to 64",
+     "default": 4
+    },
+    {
+     "path": "jobs.leaseSeconds",
+     "allowed": "5 or more",
+     "default": 30,
+     "description": "How long the jobs of a crashed worker wait before they run again."
+    },
+    {
+     "path": "jobs.drainSeconds",
+     "allowed": "0 or more",
+     "default": 5,
+     "description": "How long shutdown waits for running jobs."
+    },
+    {
+     "path": "models.provider",
+     "allowed": "ollama, openai-compatible",
+     "default": "ollama"
+    },
+    {
+     "path": "models.baseUrl",
+     "allowed": "text",
+     "default": "http://127.0.0.1:11434"
+    },
+    {
+     "path": "models.model",
+     "allowed": "text",
+     "default": "",
+     "description": "The model to use. Empty means that the application must ask."
+    },
+    {
+     "path": "models.allowRemote",
+     "allowed": "true, false",
+     "default": false,
+     "description": "Allow an endpoint that is not on this machine. It sees every prompt, and may charge for use."
+    },
+    {
+     "path": "models.apiKey",
+     "allowed": "text",
+     "default": null,
+     "description": "A reference such as env:API_KEY, never the key itself."
+    },
+    {
+     "path": "models.declared",
+     "allowed": "table",
+     "default": {},
+     "description": "What you have checked about models whose endpoint does not report it."
+    },
+    {
+     "path": "agent.systemPrompt",
+     "allowed": "text",
+     "default": "You are a careful assistant that completes tasks with the tools you are given. Use a tool when you need facts or must change something. When you are done, answer in plain text and say what you did."
+    },
+    {
+     "path": "agent.maxSteps",
+     "allowed": "1 to 200",
+     "default": 12,
+     "description": "Most model turns in one run."
+    },
+    {
+     "path": "agent.contextTokens",
+     "allowed": "1024 or more",
+     "default": 8192
+    },
+    {
+     "path": "agent.maxOutputTokens",
+     "allowed": "16 or more",
+     "default": 3072,
+     "description": "Longest turn, thoughts included. It is taken from the context window."
+    },
+    {
+     "path": "agent.reasoning",
+     "allowed": "true, false",
+     "default": null,
+     "description": "Tell a model that can think to do so, or not to. Unset, the model decides. Some models think anyway, and then false mixes their thoughts into the answer."
+    },
+    {
+     "path": "agent.scope",
+     "allowed": "list",
+     "default": [
+      "workspace:*",
+      "time:read"
+     ],
+     "description": "The most an agent may ever do, whoever it works for."
+    }
+   ]
+  },
+  {
+   "id": "local-ai-web",
+   "title": "Local AI assistant",
+   "description": "A private chat application in the browser, with a local model and saved conversations.",
+   "guide": {
+    "plain": "A private chat page that uses a model on your own computer and remembers your conversations.",
+    "forWhom": "You want your own assistant in the browser, without accounts and without sending anything elsewhere.",
+    "usefulFor": [
+     "Writing, questions and ideas",
+     "Trying out models that run locally",
+     "A first step to your own AI page"
+    ],
+    "needs": [
+     "Ollama, or an endpoint like OpenAI's, with any chat model"
+    ],
+    "notIncluded": [
+     "A model. FORGE never downloads one",
+     "Accounts for several people",
+     "Tools. It answers, and does not act"
+    ]
+   },
+   "version": "1.1.0",
+   "chosen": [
+    "http",
+    "storage",
+    "backup",
+    "local-access",
+    "models"
+   ],
+   "capabilities": [
+    "storage",
+    "backup",
+    "http",
+    "local-access",
+    "models"
+   ],
+   "files": [
+    {
+     "path": ".gitattributes",
+     "owner": "you",
+     "bytes": 32,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": ".gitignore",
+     "owner": "you",
+     "bytes": 131,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "CHANGELOG.md",
+     "owner": "you",
+     "bytes": 40,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "README.md",
+     "owner": "you",
+     "bytes": 2122,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "SECURITY.md",
+     "owner": "you",
+     "bytes": 1242,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "config/default.json",
+     "owner": "you",
+     "bytes": 199,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "config/local.example.json",
+     "owner": "you",
+     "bytes": 150,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "public/app.js",
+     "owner": "you",
+     "bytes": 10249,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "public/icon.svg",
+     "owner": "you",
+     "bytes": 211,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "public/index.html",
+     "owner": "you",
+     "bytes": 1310,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "public/style.css",
+     "owner": "you",
+     "bytes": 4296,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "src/app.ts",
+     "owner": "you",
+     "bytes": 1324,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "src/chat.ts",
+     "owner": "you",
+     "bytes": 8070,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "src/forge/backup.ts",
+     "owner": "forge",
+     "bytes": 934,
+     "from": {
+      "kind": "capability",
+      "id": "backup"
+     }
+    },
+    {
+     "path": "src/forge/describe.ts",
+     "owner": "forge",
+     "bytes": 295,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "src/forge/foundation.ts",
+     "owner": "forge",
+     "bytes": 2451,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "src/forge/http.ts",
+     "owner": "forge",
+     "bytes": 946,
+     "from": {
+      "kind": "capability",
+      "id": "http"
+     }
+    },
+    {
+     "path": "src/forge/index.ts",
+     "owner": "forge",
+     "bytes": 2552,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "src/forge/local-access.ts",
+     "owner": "forge",
+     "bytes": 354,
+     "from": {
+      "kind": "capability",
+      "id": "local-access"
+     }
+    },
+    {
+     "path": "src/forge/models.ts",
+     "owner": "forge",
+     "bytes": 1820,
+     "from": {
+      "kind": "capability",
+      "id": "models"
+     }
+    },
+    {
+     "path": "src/forge/storage.ts",
+     "owner": "forge",
+     "bytes": 1014,
+     "from": {
+      "kind": "capability",
+      "id": "storage"
+     }
+    },
+    {
+     "path": "src/main.ts",
+     "owner": "you",
+     "bytes": 784,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "src/migrations.ts",
+     "owner": "you",
+     "bytes": 1223,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "src/server.ts",
+     "owner": "you",
+     "bytes": 3712,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "src/settings.ts",
+     "owner": "you",
+     "bytes": 733,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "test/app.test.ts",
+     "owner": "you",
+     "bytes": 7637,
+     "from": {
+      "kind": "blueprint",
+      "id": "local-ai-web"
+     }
+    },
+    {
+     "path": "tsconfig.build.json",
+     "owner": "forge",
+     "bytes": 235,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "tsconfig.json",
+     "owner": "forge",
+     "bytes": 423,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-auth-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 20815,
+     "from": {
+      "kind": "package",
+      "id": "auth"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-backup-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 14304,
+     "from": {
+      "kind": "package",
+      "id": "backup"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-config-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 14572,
+     "from": {
+      "kind": "package",
+      "id": "config"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-core-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 20853,
+     "from": {
+      "kind": "package",
+      "id": "core"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-http-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 18096,
+     "from": {
+      "kind": "package",
+      "id": "http"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-lifecycle-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 15922,
+     "from": {
+      "kind": "package",
+      "id": "lifecycle"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-models-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 20621,
+     "from": {
+      "kind": "package",
+      "id": "models"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-observability-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 12943,
+     "from": {
+      "kind": "package",
+      "id": "observability"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-permissions-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 12188,
+     "from": {
+      "kind": "package",
+      "id": "permissions"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-storage-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 18041,
+     "from": {
+      "kind": "package",
+      "id": "storage"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-testing-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 11843,
+     "from": {
+      "kind": "package",
+      "id": "testing"
+     }
+    }
+   ],
+   "ownFiles": 16,
+   "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --watch src/main.ts",
+    "test": "node --test --test-timeout=60000 \"test/**/*.test.ts\"",
+    "typecheck": "tsc",
+    "build": "tsc -p tsconfig.build.json"
+   },
+   "settings": [
+    {
+     "path": "app.dataDir",
+     "allowed": "text",
+     "default": "data"
+    },
+    {
+     "path": "logging.level",
+     "allowed": "debug, info, warn, error",
+     "default": "info"
+    },
+    {
+     "path": "logging.format",
+     "allowed": "auto, json, pretty",
+     "default": "auto"
+    },
+    {
+     "path": "storage.file",
+     "allowed": "text",
+     "default": "app.db",
+     "description": "File name inside the data folder."
+    },
+    {
+     "path": "storage.busyTimeoutMs",
+     "allowed": "more than 0",
+     "default": 5000
+    },
+    {
+     "path": "backup.dir",
+     "allowed": "text",
+     "default": "backups",
+     "description": "Folder inside the data folder."
+    },
+    {
+     "path": "backup.keep",
+     "allowed": "1 or more",
+     "default": 7,
+     "description": "The newest backups to keep, always."
+    },
+    {
+     "path": "backup.maxAgeDays",
+     "allowed": "more than 0",
+     "default": 30,
+     "description": "Beyond `keep`, delete only backups older than this."
+    },
+    {
+     "path": "http.host",
+     "allowed": "text",
+     "default": "127.0.0.1",
+     "description": "Keep a loopback address unless the network should reach this application."
+    },
+    {
+     "path": "http.port",
+     "allowed": "0 to 65535",
+     "default": 4320
+    },
+    {
+     "path": "http.allowedHosts",
+     "allowed": "list",
+     "default": [],
+     "description": "Required when `host` is not a loopback address."
+    },
+    {
+     "path": "models.provider",
+     "allowed": "ollama, openai-compatible",
+     "default": "ollama"
+    },
+    {
+     "path": "models.baseUrl",
+     "allowed": "text",
+     "default": "http://127.0.0.1:11434"
+    },
+    {
+     "path": "models.model",
+     "allowed": "text",
+     "default": "",
+     "description": "The model to use. Empty means that the application must ask."
+    },
+    {
+     "path": "models.allowRemote",
+     "allowed": "true, false",
+     "default": false,
+     "description": "Allow an endpoint that is not on this machine. It sees every prompt, and may charge for use."
+    },
+    {
+     "path": "models.apiKey",
+     "allowed": "text",
+     "default": null,
+     "description": "A reference such as env:API_KEY, never the key itself."
+    },
+    {
+     "path": "models.declared",
+     "allowed": "table",
+     "default": {},
+     "description": "What you have checked about models whose endpoint does not report it."
+    },
+    {
+     "path": "chat.systemPrompt",
+     "allowed": "text",
+     "default": "You are a helpful assistant. Answer clearly and briefly."
+    },
+    {
+     "path": "chat.contextTokens",
+     "allowed": "1024 or more",
+     "default": 8192,
+     "description": "Context window to ask for. More needs more memory. Limited by what the model supports."
+    },
+    {
+     "path": "chat.maxOutputTokens",
+     "allowed": "16 or more",
+     "default": 3072,
+     "description": "Longest answer, thoughts included. It is taken from the context window."
+    },
+    {
+     "path": "chat.reasoning",
+     "allowed": "true, false",
+     "default": null,
+     "description": "Tell a model that can think to do so, or not to. Unset, the model decides. Some models think anyway, and then false mixes their thoughts into the answer."
+    }
+   ]
+  },
+  {
+   "id": "minimal-service",
+   "title": "Backend service",
+   "description": "A small HTTP service with health checks, configuration, logs and a clean shutdown.",
+   "guide": {
+    "plain": "A small web service with health checks, settings and logs, ready for your own routes.",
+    "forWhom": "You want to write an API or a small server, with or without AI, and to add only the parts that you need.",
+    "usefulFor": [
+     "An API for another application",
+     "An internal service",
+     "A clean start to which you add parts"
+    ],
+    "needs": [
+     "Nothing apart from Node.js"
+    ],
+    "notIncluded": [
+     "A database, accounts or AI. Each can be added",
+     "A web page"
+    ]
+   },
+   "version": "1.0.0",
+   "chosen": [
+    "http"
+   ],
+   "capabilities": [
+    "http"
+   ],
+   "files": [
+    {
+     "path": ".gitattributes",
+     "owner": "you",
+     "bytes": 32,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": ".gitignore",
+     "owner": "you",
+     "bytes": 131,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "CHANGELOG.md",
+     "owner": "you",
+     "bytes": 40,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "README.md",
+     "owner": "you",
+     "bytes": 1318,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "SECURITY.md",
+     "owner": "you",
+     "bytes": 633,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "config/default.json",
+     "owner": "you",
+     "bytes": 108,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "src/app.ts",
+     "owner": "you",
+     "bytes": 556,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "src/forge/describe.ts",
+     "owner": "forge",
+     "bytes": 295,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "src/forge/foundation.ts",
+     "owner": "forge",
+     "bytes": 2451,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "src/forge/http.ts",
+     "owner": "forge",
+     "bytes": 946,
+     "from": {
+      "kind": "capability",
+      "id": "http"
+     }
+    },
+    {
+     "path": "src/forge/index.ts",
+     "owner": "forge",
+     "bytes": 1463,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "src/main.ts",
+     "owner": "you",
+     "bytes": 607,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "src/server.ts",
+     "owner": "you",
+     "bytes": 531,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "src/settings.ts",
+     "owner": "you",
+     "bytes": 283,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "test/app.test.ts",
+     "owner": "you",
+     "bytes": 1578,
+     "from": {
+      "kind": "blueprint",
+      "id": "minimal-service"
+     }
+    },
+    {
+     "path": "tsconfig.build.json",
+     "owner": "forge",
+     "bytes": 235,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "tsconfig.json",
+     "owner": "forge",
+     "bytes": 423,
+     "from": {
+      "kind": "capability",
+      "id": "foundation"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-config-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 14572,
+     "from": {
+      "kind": "package",
+      "id": "config"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-core-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 20853,
+     "from": {
+      "kind": "package",
+      "id": "core"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-http-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 18096,
+     "from": {
+      "kind": "package",
+      "id": "http"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-lifecycle-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 15922,
+     "from": {
+      "kind": "package",
+      "id": "lifecycle"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-observability-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 12943,
+     "from": {
+      "kind": "package",
+      "id": "observability"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-permissions-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 12188,
+     "from": {
+      "kind": "package",
+      "id": "permissions"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-storage-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 18041,
+     "from": {
+      "kind": "package",
+      "id": "storage"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-testing-1.0.0.tgz",
+     "owner": "forge",
+     "bytes": 11843,
+     "from": {
+      "kind": "package",
+      "id": "testing"
+     }
+    }
+   ],
+   "ownFiles": 8,
+   "scripts": {
+    "start": "node src/main.ts",
+    "dev": "node --watch src/main.ts",
+    "test": "node --test --test-timeout=60000 \"test/**/*.test.ts\"",
+    "typecheck": "tsc",
+    "build": "tsc -p tsconfig.build.json"
+   },
+   "settings": [
+    {
+     "path": "app.dataDir",
+     "allowed": "text",
+     "default": "data"
+    },
+    {
+     "path": "logging.level",
+     "allowed": "debug, info, warn, error",
+     "default": "info"
+    },
+    {
+     "path": "logging.format",
+     "allowed": "auto, json, pretty",
+     "default": "auto"
+    },
+    {
+     "path": "http.host",
+     "allowed": "text",
+     "default": "127.0.0.1",
+     "description": "Keep a loopback address unless the network should reach this application."
+    },
+    {
+     "path": "http.port",
+     "allowed": "0 to 65535",
+     "default": 4310
+    },
+    {
+     "path": "http.allowedHosts",
+     "allowed": "list",
+     "default": [],
+     "description": "Required when `host` is not a loopback address."
+    }
+   ]
+  }
+ ],
+ "capabilities": [
+  {
+   "id": "approvals",
+   "title": "Approvals",
+   "description": "Durable human approval, bound to the exact operation and spent once.",
+   "guide": {
+    "plain": "Stops before a risky step until a person says yes or no.",
+    "usefulFor": [
+     "Agents that change files",
+     "Deletions, payments and messages to others",
+     "Steps that a second person should see"
+    ],
+    "skipWhen": "Nothing in your application needs a person's decision.",
+    "technical": "Requests are stored in SQLite and bound to one exact operation by a digest. They expire, and each can be used once."
+   },
+   "requires": [
+    "storage",
+    "permissions"
+   ],
+   "migrations": true,
+   "brings": [
+    "approvals"
+   ],
+   "packages": [
+    "approvals",
+    "core",
+    "permissions",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/approvals.ts",
+     "owner": "forge"
+    }
+   ],
+   "settings": [
+    {
+     "path": "approvals.decisionMinutes",
+     "allowed": "more than 0",
+     "default": 60,
+     "description": "Time allowed for a decision."
+    },
+    {
+     "path": "approvals.executionMinutes",
+     "allowed": "more than 0",
+     "default": 15,
+     "description": "Time allowed between approval and execution."
+    },
+    {
+     "path": "approvals.requireSecondPerson",
+     "allowed": "true, false",
+     "default": false,
+     "description": "Refuse approval by the person an agent works for."
+    }
+   ],
+   "blueprints": [
+    "agent-harness"
+   ],
+   "face": "<g class=\"face\"><circle cx=\"50\" cy=\"54\" r=\"32\"></circle><path d=\"M50 54 71 31\" class=\"heavy\"></path><circle cx=\"50\" cy=\"54\" r=\"6\" class=\"solid\"></circle><path d=\"M12 24l7 6M50 8v9M88 24l-7 6\"></path></g>"
+  },
+  {
+   "id": "audit",
+   "title": "Audit log",
+   "description": "Append-only, redacted record of security-relevant actions.",
+   "guide": {
+    "plain": "Keeps a record of who did what, and how it ended.",
+    "usefulFor": [
+     "Finding out what an agent did",
+     "Following one request from start to end",
+     "Applications that several people use"
+    ],
+    "skipWhen": "Ordinary logs are enough.",
+    "technical": "An SQLite table that only grows, guarded by triggers. Common kinds of secrets are removed before an entry is written."
+   },
+   "requires": [
+    "storage"
+   ],
+   "migrations": true,
+   "brings": [
+    "audit"
+   ],
+   "packages": [
+    "audit",
+    "core",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/audit.ts",
+     "owner": "forge"
+    }
+   ],
+   "settings": [
+    {
+     "path": "audit.retentionDays",
+     "allowed": "more than 0",
+     "default": 365
+    }
+   ],
+   "blueprints": [
+    "agent-harness"
+   ],
+   "face": "<g class=\"face\"><rect x=\"14\" y=\"6\" width=\"72\" height=\"88\" rx=\"6\"></rect><path d=\"M28 24h44M28 37h30M28 50h38M28 63h22M28 76h34\"></path></g>"
+  },
+  {
+   "id": "auth",
+   "title": "Accounts and tokens",
+   "description": "Password users, sessions and API tokens, stored only as hashes.",
+   "guide": {
+    "plain": "Lets people sign in with a name and password, and lets scripts use tokens.",
+    "usefulFor": [
+     "Several people with different rights",
+     "Scripts that call your API",
+     "Knowing which person decided something"
+    ],
+    "skipWhen": "Only you use the application, on your own computer. Local access is simpler.",
+    "technical": "Passwords as scrypt hashes, sessions and API tokens as SHA-256 hashes, and a pause after repeated wrong passwords. No cookies."
+   },
+   "requires": [
+    "storage",
+    "permissions"
+   ],
+   "migrations": true,
+   "brings": [
+    "auth"
+   ],
+   "packages": [
+    "auth",
+    "core",
+    "permissions",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/auth.ts",
+     "owner": "forge"
+    }
+   ],
+   "settings": [
+    {
+     "path": "auth.sessionHours",
+     "allowed": "more than 0",
+     "default": 168
+    },
+    {
+     "path": "auth.idleHours",
+     "allowed": "more than 0",
+     "default": 12
+    }
+   ],
+   "blueprints": [
+    "agent-harness"
+   ],
+   "face": "<g class=\"face\"><rect x=\"8\" y=\"20\" width=\"84\" height=\"60\" rx=\"8\"></rect><circle cx=\"33\" cy=\"44\" r=\"9\" class=\"solid\"></circle><path d=\"M20 67c2-9 24-9 26 0M58 40h22M58 53h22M58 66h12\"></path></g>"
+  },
+  {
+   "id": "backup",
+   "title": "Backup",
+   "description": "Verified snapshots with retention, and safe restore.",
+   "guide": {
+    "plain": "Saves checked copies of your data, and brings them back.",
+    "usefulFor": [
+     "Before an upgrade",
+     "Data that you could not recreate",
+     "Regular copies"
+    ],
+    "skipWhen": "The application stores nothing that you would miss.",
+    "technical": "Copies the SQLite database while the application runs, checks the copy and adds a checksum. Copies stay on the same disk and are not encrypted."
+   },
+   "requires": [
+    "storage"
+   ],
+   "migrations": false,
+   "brings": [
+    "backup"
+   ],
+   "packages": [
+    "backup",
+    "core",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/backup.ts",
+     "owner": "forge"
+    }
+   ],
+   "settings": [
+    {
+     "path": "backup.dir",
+     "allowed": "text",
+     "default": "backups",
+     "description": "Folder inside the data folder."
+    },
+    {
+     "path": "backup.keep",
+     "allowed": "1 or more",
+     "default": 7,
+     "description": "The newest backups to keep, always."
+    },
+    {
+     "path": "backup.maxAgeDays",
+     "allowed": "more than 0",
+     "default": 30,
+     "description": "Beyond `keep`, delete only backups older than this."
+    }
+   ],
+   "blueprints": [
+    "agent-harness",
+    "local-ai-web"
+   ],
+   "face": "<g class=\"face\"><rect x=\"8\" y=\"30\" width=\"62\" height=\"62\" rx=\"7\"></rect><path d=\"M30 18V15a7 7 0 0 1 7-7h48a7 7 0 0 1 7 7v48a7 7 0 0 1-7 7h-3\"></path><circle cx=\"39\" cy=\"61\" r=\"10\" class=\"solid\"></circle></g>"
+  },
+  {
+   "id": "foundation",
+   "title": "Foundation",
+   "description": "Configuration, logging, metrics, instance lock and lifecycle. Every application has it.",
+   "guide": {
+    "plain": "The base of every application: settings, logs, and a clean start and stop.",
+    "usefulFor": [
+     "Every application, so it is always included"
+    ],
+    "skipWhen": "Never. All other parts rest on it.",
+    "technical": "Validated settings from files and environment variables, structured logs, metrics, a lock against a second instance, and ordered start and stop."
+   },
+   "requires": [],
+   "migrations": false,
+   "brings": [
+    "core",
+    "config",
+    "observability",
+    "lifecycle",
+    "storage"
+   ],
+   "packages": [
+    "config",
+    "core",
+    "lifecycle",
+    "observability",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/foundation.ts",
+     "owner": "forge"
+    },
+    {
+     "path": "src/settings.ts",
+     "owner": "you"
+    },
+    {
+     "path": "src/forge/describe.ts",
+     "owner": "forge"
+    },
+    {
+     "path": "tsconfig.json",
+     "owner": "forge"
+    },
+    {
+     "path": "tsconfig.build.json",
+     "owner": "forge"
+    },
+    {
+     "path": ".gitignore",
+     "owner": "you"
+    },
+    {
+     "path": ".gitattributes",
+     "owner": "you"
+    }
+   ],
+   "settings": [
+    {
+     "path": "app.dataDir",
+     "allowed": "text",
+     "default": "data"
+    },
+    {
+     "path": "logging.level",
+     "allowed": "debug, info, warn, error",
+     "default": "info"
+    },
+    {
+     "path": "logging.format",
+     "allowed": "auto, json, pretty",
+     "default": "auto"
+    }
+   ],
+   "blueprints": [
+    "agent-harness",
+    "local-ai-web",
+    "minimal-service"
+   ],
+   "face": "<g class=\"face\"><path d=\"M28 8h44l20 20v44L72 92H28L8 72V28z\"></path><path class=\"solid hearth\" d=\"M40 28h20l12 12v20L60 72H40L28 60V40z\"></path></g>"
+  },
+  {
+   "id": "http",
+   "title": "HTTP server",
+   "description": "Routes, health endpoints, event streams and static files, closed by default.",
+   "guide": {
+    "plain": "Answers requests from browsers and other programs.",
+    "usefulFor": [
+     "A web page",
+     "An API for other programs",
+     "Health checks"
+    ],
+    "skipWhen": "Your application is a script or only works in the background.",
+    "technical": "Every route states who may call it. Event streams, static files, /healthz and /readyz are included. It listens on this computer only, unless you change that."
+   },
+   "requires": [],
+   "migrations": false,
+   "brings": [
+    "http",
+    "permissions"
+   ],
+   "packages": [
+    "core",
+    "http",
+    "permissions"
+   ],
+   "files": [
+    {
+     "path": "src/forge/http.ts",
+     "owner": "forge"
+    },
+    {
+     "path": "src/server.ts",
+     "owner": "you"
+    }
+   ],
+   "settings": [
+    {
+     "path": "http.host",
+     "allowed": "text",
+     "default": "127.0.0.1",
+     "description": "Keep a loopback address unless the network should reach this application."
+    },
+    {
+     "path": "http.port",
+     "allowed": "0 to 65535",
+     "default": 4310
+    },
+    {
+     "path": "http.allowedHosts",
+     "allowed": "list",
+     "default": [],
+     "description": "Required when `host` is not a loopback address."
+    }
+   ],
+   "blueprints": [
+    "agent-harness",
+    "local-ai-web",
+    "minimal-service"
+   ],
+   "face": "<g class=\"face\"><rect x=\"6\" y=\"28\" width=\"88\" height=\"44\" rx=\"22\"></rect><circle cx=\"29\" cy=\"50\" r=\"10\"></circle><circle cx=\"71\" cy=\"50\" r=\"10\"></circle><circle cx=\"29\" cy=\"50\" r=\"3\" class=\"solid\"></circle><circle cx=\"71\" cy=\"50\" r=\"3\" class=\"solid\"></circle><path d=\"M43 50h14\"></path></g>"
+  },
+  {
+   "id": "jobs",
+   "title": "Background jobs",
+   "description": "Durable local queue with retries, schedules and crash recovery.",
+   "guide": {
+    "plain": "Runs work that takes time, continues after a restart, or needs another try when it fails.",
+    "usefulFor": [
+     "Research tasks",
+     "Document processing",
+     "Scheduled work",
+     "Agent runs"
+    ],
+    "skipWhen": "Everything finishes while the person waits for the answer.",
+    "technical": "Durable SQLite-backed queue with leases, growing waits between tries, fixed-interval schedules and cancellation. A job can run more than once, so its effects must be safe to repeat."
+   },
+   "requires": [
+    "storage"
+   ],
+   "migrations": true,
+   "brings": [
+    "jobs"
+   ],
+   "packages": [
+    "core",
+    "jobs",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/jobs.ts",
+     "owner": "forge"
+    },
+    {
+     "path": "src/jobs.ts",
+     "owner": "you"
+    }
+   ],
+   "settings": [
+    {
+     "path": "jobs.concurrency",
+     "allowed": "1 to 64",
+     "default": 4
+    },
+    {
+     "path": "jobs.leaseSeconds",
+     "allowed": "5 or more",
+     "default": 30,
+     "description": "How long the jobs of a crashed worker wait before they run again."
+    },
+    {
+     "path": "jobs.drainSeconds",
+     "allowed": "0 or more",
+     "default": 5,
+     "description": "How long shutdown waits for running jobs."
+    }
+   ],
+   "blueprints": [
+    "agent-harness"
+   ],
+   "face": "<g class=\"face\"><circle cx=\"27\" cy=\"50\" r=\"20\"></circle><circle cx=\"73\" cy=\"50\" r=\"20\"></circle><circle cx=\"27\" cy=\"50\" r=\"6\" class=\"solid\"></circle><circle cx=\"73\" cy=\"50\" r=\"6\" class=\"solid\"></circle><path d=\"M27 30h46M27 70h46\"></path></g>"
+  },
+  {
+   "id": "local-access",
+   "title": "Local access",
+   "description": "Lets only the person running the application use it, through a private link.",
+   "guide": {
+    "plain": "Keeps the application to yourself, without accounts.",
+    "usefulFor": [
+     "Personal tools on your own computer",
+     "A private chat page"
+    ],
+    "skipWhen": "Several people use it, or you need to know who did something. Accounts and tokens does that.",
+    "technical": "The private link in the terminal is exchanged for a key that the page keeps in its own tab. No cookies. Both are new at every start and are never written to disk."
+   },
+   "requires": [],
+   "migrations": false,
+   "brings": [
+    "auth"
+   ],
+   "packages": [
+    "auth",
+    "core",
+    "permissions",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/local-access.ts",
+     "owner": "forge"
+    }
+   ],
+   "settings": [],
+   "blueprints": [
+    "local-ai-web"
+   ],
+   "face": "<g class=\"face\"><circle cx=\"50\" cy=\"50\" r=\"42\"></circle><path class=\"solid\" d=\"M50 26a13 13 0 0 1 6.500 24.300L61 74H39l4.500-23.700A13 13 0 0 1 50 26z\"></path></g>"
+  },
+  {
+   "id": "mcp",
+   "title": "MCP servers",
+   "description": "Tools from external MCP servers, allowed one by one and run through the gateway.",
+   "guide": {
+    "plain": "Lets an agent use tools from other programs that speak MCP.",
+    "usefulFor": [
+     "Tools that somebody has already built",
+     "Connecting an agent to another service"
+    ],
+    "skipWhen": "The tools that you write yourself are enough.",
+    "technical": "Connects over stdio or HTTP. You allow each tool by name, and every call passes the same gateway as your own tools. The servers are not sandboxed."
+   },
+   "requires": [
+    "tools"
+   ],
+   "migrations": false,
+   "brings": [
+    "mcp"
+   ],
+   "packages": [
+    "approvals",
+    "audit",
+    "core",
+    "mcp",
+    "permissions",
+    "storage",
+    "tools"
+   ],
+   "files": [
+    {
+     "path": "src/forge/mcp.ts",
+     "owner": "forge"
+    }
+   ],
+   "settings": [
+    {
+     "path": "mcp.servers",
+     "allowed": "table",
+     "default": {}
+    }
+   ],
+   "blueprints": [],
+   "face": "<g class=\"face\"><rect x=\"6\" y=\"22\" width=\"88\" height=\"56\" rx=\"12\"></rect><circle cx=\"22\" cy=\"41\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"22\" cy=\"59\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"36\" cy=\"41\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"36\" cy=\"59\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"50\" cy=\"41\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"50\" cy=\"59\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"64\" cy=\"41\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"64\" cy=\"59\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"78\" cy=\"41\" r=\"4.2\" class=\"solid\"></circle><circle cx=\"78\" cy=\"59\" r=\"4.2\" class=\"solid\"></circle></g>"
+  },
+  {
+   "id": "models",
+   "title": "Models",
+   "description": "Ollama or any OpenAI-compatible endpoint. Never falls back to another provider.",
+   "guide": {
+    "plain": "Talks to an AI model, on your computer or at an address that you choose.",
+    "usefulFor": [
+     "Chat",
+     "Summaries and text analysis",
+     "Agents"
+    ],
+    "skipWhen": "Your application does not use AI.",
+    "technical": "Ollama and OpenAI-compatible endpoints, with streaming and tool calls. It never downloads a model, and never switches to another provider by itself."
+   },
+   "requires": [],
+   "migrations": false,
+   "brings": [
+    "models"
+   ],
+   "packages": [
+    "core",
+    "models"
+   ],
+   "files": [
+    {
+     "path": "src/forge/models.ts",
+     "owner": "forge"
+    }
+   ],
+   "settings": [
+    {
+     "path": "models.provider",
+     "allowed": "ollama, openai-compatible",
+     "default": "ollama"
+    },
+    {
+     "path": "models.baseUrl",
+     "allowed": "text",
+     "default": "http://127.0.0.1:11434"
+    },
+    {
+     "path": "models.model",
+     "allowed": "text",
+     "default": "",
+     "description": "The model to use. Empty means that the application must ask."
+    },
+    {
+     "path": "models.allowRemote",
+     "allowed": "true, false",
+     "default": false,
+     "description": "Allow an endpoint that is not on this machine. It sees every prompt, and may charge for use."
+    },
+    {
+     "path": "models.apiKey",
+     "allowed": "text",
+     "default": null,
+     "description": "A reference such as env:API_KEY, never the key itself."
+    },
+    {
+     "path": "models.declared",
+     "allowed": "table",
+     "default": {},
+     "description": "What you have checked about models whose endpoint does not report it."
+    }
+   ],
+   "blueprints": [
+    "agent-harness",
+    "local-ai-web"
+   ],
+   "face": "<g class=\"face\"><circle cx=\"14\" cy=\"14\" r=\"1.711774900609143\" class=\"solid\"></circle><circle cx=\"32\" cy=\"14\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"50\" cy=\"14\" r=\"3.7\" class=\"solid\"></circle><circle cx=\"68\" cy=\"14\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"86\" cy=\"14\" r=\"1.711774900609143\" class=\"solid\"></circle><circle cx=\"14\" cy=\"32\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"32\" cy=\"32\" r=\"5.1058874503045715\" class=\"solid\"></circle><circle cx=\"50\" cy=\"32\" r=\"6.1\" class=\"solid\"></circle><circle cx=\"68\" cy=\"32\" r=\"5.1058874503045715\" class=\"solid\"></circle><circle cx=\"86\" cy=\"32\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"14\" cy=\"50\" r=\"3.7\" class=\"solid\"></circle><circle cx=\"32\" cy=\"50\" r=\"6.1\" class=\"solid\"></circle><circle cx=\"50\" cy=\"50\" r=\"8.5\" class=\"solid\"></circle><circle cx=\"68\" cy=\"50\" r=\"6.1\" class=\"solid\"></circle><circle cx=\"86\" cy=\"50\" r=\"3.7\" class=\"solid\"></circle><circle cx=\"14\" cy=\"68\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"32\" cy=\"68\" r=\"5.1058874503045715\" class=\"solid\"></circle><circle cx=\"50\" cy=\"68\" r=\"6.1\" class=\"solid\"></circle><circle cx=\"68\" cy=\"68\" r=\"5.1058874503045715\" class=\"solid\"></circle><circle cx=\"86\" cy=\"68\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"14\" cy=\"86\" r=\"1.711774900609143\" class=\"solid\"></circle><circle cx=\"32\" cy=\"86\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"50\" cy=\"86\" r=\"3.7\" class=\"solid\"></circle><circle cx=\"68\" cy=\"86\" r=\"3.1334368540005046\" class=\"solid\"></circle><circle cx=\"86\" cy=\"86\" r=\"1.711774900609143\" class=\"solid\"></circle></g>"
+  },
+  {
+   "id": "permissions",
+   "title": "Permissions",
+   "description": "Roles, permissions, ownership and delegation, in one policy file.",
+   "guide": {
+    "plain": "Decides who may do what.",
+    "usefulFor": [
+     "Different roles, such as reader and administrator",
+     "Limits on what an agent may do",
+     "Records that belong to one person"
+    ],
+    "skipWhen": "Everyone who can open the application may do everything in it.",
+    "technical": "Roles and permissions are in src/policy.ts, which you edit. An agent never gets more than the person it works for."
+   },
+   "requires": [],
+   "migrations": false,
+   "brings": [
+    "permissions"
+   ],
+   "packages": [
+    "core",
+    "permissions"
+   ],
+   "files": [
+    {
+     "path": "src/policy.ts",
+     "owner": "you"
+    }
+   ],
+   "settings": [],
+   "blueprints": [
+    "agent-harness"
+   ],
+   "face": "<g class=\"face\"><rect x=\"7\" y=\"7\" width=\"22\" height=\"22\" rx=\"4\" class=\"\"></rect><rect x=\"39\" y=\"7\" width=\"22\" height=\"22\" rx=\"4\" class=\"solid\"></rect><rect x=\"71\" y=\"7\" width=\"22\" height=\"22\" rx=\"4\" class=\"\"></rect><rect x=\"7\" y=\"39\" width=\"22\" height=\"22\" rx=\"4\" class=\"solid\"></rect><rect x=\"39\" y=\"39\" width=\"22\" height=\"22\" rx=\"4\" class=\"solid\"></rect><rect x=\"71\" y=\"39\" width=\"22\" height=\"22\" rx=\"4\" class=\"\"></rect><rect x=\"7\" y=\"71\" width=\"22\" height=\"22\" rx=\"4\" class=\"\"></rect><rect x=\"39\" y=\"71\" width=\"22\" height=\"22\" rx=\"4\" class=\"\"></rect><rect x=\"71\" y=\"71\" width=\"22\" height=\"22\" rx=\"4\" class=\"solid\"></rect></g>"
+  },
+  {
+   "id": "storage",
+   "title": "Storage",
+   "description": "SQLite with migrations, transactions and integrity checks.",
+   "guide": {
+    "plain": "Saves your data in a file on your own disk.",
+    "usefulFor": [
+     "Anything that must still be there after a restart",
+     "Records, conversations and history"
+    ],
+    "skipWhen": "The application keeps nothing between two runs.",
+    "technical": "SQLite through Node.js, so there is nothing to install. Versioned migrations, transactions and integrity checks. Other databases are not supported."
+   },
+   "requires": [],
+   "migrations": false,
+   "brings": [
+    "storage"
+   ],
+   "packages": [
+    "core",
+    "storage"
+   ],
+   "files": [
+    {
+     "path": "src/forge/storage.ts",
+     "owner": "forge"
+    },
+    {
+     "path": "src/migrations.ts",
+     "owner": "you"
+    }
+   ],
+   "settings": [
+    {
+     "path": "storage.file",
+     "allowed": "text",
+     "default": "app.db",
+     "description": "File name inside the data folder."
+    },
+    {
+     "path": "storage.busyTimeoutMs",
+     "allowed": "more than 0",
+     "default": 5000
+    }
+   ],
+   "blueprints": [
+    "agent-harness",
+    "local-ai-web"
+   ],
+   "face": "<g class=\"face\"><circle cx=\"50\" cy=\"50\" r=\"42\"></circle><circle cx=\"50\" cy=\"50\" r=\"28\"></circle><circle cx=\"50\" cy=\"50\" r=\"14\"></circle><circle cx=\"50\" cy=\"50\" r=\"5\" class=\"solid\"></circle><path d=\"M80 20 62 38\"></path></g>"
+  },
+  {
+   "id": "tools",
+   "title": "Tools",
+   "description": "Typed tools behind one gateway for permissions, approval, limits and audit.",
+   "guide": {
+    "plain": "Gives an AI model things it can do, under rules that you set.",
+    "usefulFor": [
+     "Agents that read and write files",
+     "Letting a model call your own code"
+    ],
+    "skipWhen": "The model only answers with text.",
+    "technical": "Typed inputs and outputs behind one gateway, which checks permission, approval, time limit and audit on every call. Tools run inside your application and are not sandboxed."
+   },
+   "requires": [
+    "permissions",
+    "approvals",
+    "audit"
+   ],
+   "migrations": false,
+   "brings": [
+    "tools"
+   ],
+   "packages": [
+    "approvals",
+    "audit",
+    "core",
+    "permissions",
+    "storage",
+    "tools"
+   ],
+   "files": [
+    {
+     "path": "src/forge/tools.ts",
+     "owner": "forge"
+    },
+    {
+     "path": "src/tools.ts",
+     "owner": "you"
+    }
+   ],
+   "settings": [],
+   "blueprints": [
+    "agent-harness"
+   ],
+   "face": "<g class=\"face\"><path d=\"M50 6 88 28v44L50 94 12 72V28z\"></path><path d=\"M50 28 69 39v22L50 72 31 61V39z\" class=\"solid\"></path></g>"
+  }
+ ],
+ "packages": [
+  {
+   "id": "approvals",
+   "name": "@forge-foundation/approvals",
+   "description": "Durable approvals bound to the exact operation.",
+   "requires": [
+    "core",
+    "storage",
+    "permissions"
+   ],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "RISK_LEVELS",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "RiskLevel",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "APPROVAL_STATUSES",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "ApprovalStatus",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "ApprovalSchema",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "Approval",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Operation",
+     "kind": "interface",
+     "purpose": "The exact thing being approved."
+    },
+    {
+     "name": "ApprovalRequest",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "approvalMigrations",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "operationDigest",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "ApprovalEngineOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ApprovalEvents",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ApprovalEngine",
+     "kind": "class",
+     "purpose": "Durable approvals."
+    },
+    {
+     "name": "Approvals",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "approvalsCapability",
+     "kind": "function",
+     "purpose": ""
+    }
+   ]
+  },
+  {
+   "id": "audit",
+   "name": "@forge-foundation/audit",
+   "description": "Append-only, redacted audit events with retention.",
+   "requires": [
+    "core",
+    "storage"
+   ],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "AuditEventSchema",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "AuditEvent",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "AuditInput",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "AuditSink",
+     "kind": "interface",
+     "purpose": "What other packages need in order to report."
+    },
+    {
+     "name": "auditMigrations",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "AuditQuery",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "AuditLog",
+     "kind": "class",
+     "purpose": "Append-only record of security-relevant actions."
+    },
+    {
+     "name": "Audit",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "auditCapability",
+     "kind": "function",
+     "purpose": ""
+    }
+   ]
+  },
+  {
+   "id": "auth",
+   "name": "@forge-foundation/auth",
+   "description": "Passwords, sessions, API tokens and local access.",
+   "requires": [
+    "core",
+    "storage",
+    "permissions"
+   ],
+   "external": [],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Auth",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "authCapability",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "Local",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "localAccessCapability",
+     "kind": "function",
+     "purpose": "Access for the one person who runs the application on this machine."
+    },
+    {
+     "name": "PasswordCost",
+     "kind": "interface",
+     "purpose": "OWASP's recommended scrypt setting:"
+    },
+    {
+     "name": "DEFAULT_COST",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "checkPasswordRules",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "hashPassword",
+     "kind": "function",
+     "purpose": "Returns `scrypt$N$r$p$salt$hash`, so the cost can be raised later without breaking old hashes."
+    },
+    {
+     "name": "verifyPassword",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "needsRehash",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "authMigrations",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "User",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Session",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ApiToken",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "AuthEvent",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "AuthServiceOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "BEARER_PREFIX",
+     "kind": "const",
+     "purpose": "Marks sessions that were made for a header."
+    },
+    {
+     "name": "AuthService",
+     "kind": "class",
+     "purpose": "Password users with sessions, and API tokens for people and services."
+    },
+    {
+     "name": "RequestLike",
+     "kind": "interface",
+     "purpose": "The parts of a request these helpers read."
+    },
+    {
+     "name": "Identity",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "parseCookies",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "CookieOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "serializeCookie",
+     "kind": "function",
+     "purpose": "Always HttpOnly and SameSite=Strict."
+    },
+    {
+     "name": "sessionCookieName",
+     "kind": "function",
+     "purpose": "Browsers share cookies between ports of one host, so include the application's name."
+    },
+    {
+     "name": "bearerToken",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "requestAuthenticator",
+     "kind": "function",
+     "purpose": "Accept an API token, or a session token from `login({ bearer:"
+    },
+    {
+     "name": "LocalAccess",
+     "kind": "class",
+     "purpose": "Access control for a single-user application on this machine, without accounts."
+    }
+   ]
+  },
+  {
+   "id": "backup",
+   "name": "@forge-foundation/backup",
+   "description": "Verified snapshots, restore and retention for SQLite storage.",
+   "requires": [
+    "core",
+    "storage"
+   ],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "BackupManifest",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Backup",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "CreateBackupOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "createBackup",
+     "kind": "function",
+     "purpose": "Take a consistent snapshot of a live database, verify it, and only then publish its manifest."
+    },
+    {
+     "name": "readBackup",
+     "kind": "function",
+     "purpose": "Accepts the path of either the snapshot or its manifest."
+    },
+    {
+     "name": "listBackups",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "verifyBackup",
+     "kind": "function",
+     "purpose": "Prove that a backup is complete and usable:"
+    },
+    {
+     "name": "RestoreOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "RestoreResult",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "restoreBackup",
+     "kind": "function",
+     "purpose": "Verify a backup, then put a copy in place with a rename."
+    },
+    {
+     "name": "RetentionPolicy",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "pruneBackups",
+     "kind": "function",
+     "purpose": "Delete old backups of one database."
+    },
+    {
+     "name": "BackupService",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Backups",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "backupCapability",
+     "kind": "function",
+     "purpose": ""
+    }
+   ]
+  },
+  {
+   "id": "config",
+   "name": "@forge-foundation/config",
+   "description": "Layered, validated configuration and secret resolution.",
+   "requires": [
+    "core"
+   ],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "ConfigFile",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ConfigMigration",
+     "kind": "type",
+     "purpose": "Upgrades a file written for version `from` to `from + 1`."
+    },
+    {
+     "name": "LoadConfigOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ConfigSetting",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "LoadedConfig",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "loadConfig",
+     "kind": "function",
+     "purpose": "Resolve configuration."
+    },
+    {
+     "name": "secretReference",
+     "kind": "const",
+     "purpose": "Schema for a setting that points at a secret:"
+    },
+    {
+     "name": "CommandRunner",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "ResolveSecretOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "resolveSecret",
+     "kind": "function",
+     "purpose": "Read a secret at the moment it is needed."
+    }
+   ]
+  },
+  {
+   "id": "core",
+   "name": "@forge-foundation/core",
+   "description": "Kernel: capabilities, lifecycle, errors, events, health, redaction.",
+   "requires": [],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "CapabilityKey",
+     "kind": "interface",
+     "purpose": "A typed name for a service."
+    },
+    {
+     "name": "capabilityKey",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "HealthResult",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "CapabilityContext",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Capability",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "defineCapability",
+     "kind": "function",
+     "purpose": "Preserves the service type while letting capabilities live in one array."
+    },
+    {
+     "name": "AppState",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "AppEvents",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "AppHooks",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "AppOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "CapabilityDescription",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "HealthReport",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "App",
+     "kind": "class",
+     "purpose": "Owns a set of capabilities:"
+    },
+    {
+     "name": "createApp",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "ErrorCategory",
+     "kind": "type",
+     "purpose": "Broad class of failure."
+    },
+    {
+     "name": "ForgeErrorOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "SafeError",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ForgeError",
+     "kind": "class",
+     "purpose": "The one error type FORGE packages throw on purpose."
+    },
+    {
+     "name": "isForgeError",
+     "kind": "function",
+     "purpose": "Matches by shape as well as identity, so two installed copies of core still interoperate."
+    },
+    {
+     "name": "toSafeError",
+     "kind": "function",
+     "purpose": "Turn anything thrown into something safe to send across a trust boundary."
+    },
+    {
+     "name": "errorMessage",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "EventEnvelope",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "EventListener",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "EventBus",
+     "kind": "class",
+     "purpose": "In-process notifications."
+    },
+    {
+     "name": "LogLevel",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Logger",
+     "kind": "interface",
+     "purpose": "The logging contract every package accepts."
+    },
+    {
+     "name": "silentLogger",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "Clock",
+     "kind": "interface",
+     "purpose": "Time source."
+    },
+    {
+     "name": "systemClock",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "IdSource",
+     "kind": "type",
+     "purpose": "Returns a new identifier such as `job_0mf3k2p9x7q1…`."
+    },
+    {
+     "name": "randomId",
+     "kind": "const",
+     "purpose": "Time-ordered, 80 random bits."
+    },
+    {
+     "name": "RequestContext",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "runWithContext",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "currentContext",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "correlationId",
+     "kind": "function",
+     "purpose": "The active correlation id, or a new one when called outside any request."
+    },
+    {
+     "name": "canonicalJson",
+     "kind": "function",
+     "purpose": "Deterministic JSON with sorted keys, used to bind approvals to exact arguments."
+    },
+    {
+     "name": "sha256",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "sleep",
+     "kind": "function",
+     "purpose": "Resolves after `ms`, or rejects with the abort reason."
+    },
+    {
+     "name": "withTimeout",
+     "kind": "function",
+     "purpose": "Run `fn` with a deadline."
+    },
+    {
+     "name": "abortError",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "describeIssues",
+     "kind": "function",
+     "purpose": "One line per problem, naming the path but never echoing the rejected value."
+    },
+    {
+     "name": "parseWith",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "REDACTED",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "Secret",
+     "kind": "class",
+     "purpose": "Holds a sensitive string so that logging, JSON and string conversion never print it."
+    },
+    {
+     "name": "RedactOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "redactString",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "redact",
+     "kind": "function",
+     "purpose": "Produce a bounded, JSON-safe copy with likely secrets removed."
+    },
+    {
+     "name": "SemVer",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "parseVersion",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "compareVersions",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "satisfies",
+     "kind": "function",
+     "purpose": "Supports the forms FORGE manifests use:"
+    }
+   ]
+  },
+  {
+   "id": "http",
+   "name": "@forge-foundation/http",
+   "description": "Small secure-by-default HTTP server with SSE.",
+   "requires": [
+    "core",
+    "permissions"
+   ],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Http",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "healthRoutes",
+     "kind": "function",
+     "purpose": "Liveness says the process answers."
+    },
+    {
+     "name": "HttpCapabilityOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "httpCapability",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "Identity",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Authenticator",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Access",
+     "kind": "type",
+     "purpose": "Who may call a route."
+    },
+    {
+     "name": "Method",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Route",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Reply",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "EventStream",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "RequestContext",
+     "kind": "class",
+     "purpose": ""
+    },
+    {
+     "name": "HttpServerOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "CSRF_HEADER",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "HttpServer",
+     "kind": "class",
+     "purpose": "A deliberately small server:"
+    }
+   ]
+  },
+  {
+   "id": "jobs",
+   "name": "@forge-foundation/jobs",
+   "description": "Durable local job queue with leases, retries and schedules.",
+   "requires": [
+    "core",
+    "storage"
+   ],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "JobsService",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Jobs",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "JobsCapabilityOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "jobsCapability",
+     "kind": "function",
+     "purpose": "Register job types with `queue.register` during the setup of capabilities that require this one."
+    },
+    {
+     "name": "JOB_STATUSES",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "JobStatus",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "JobSchema",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "Job",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "JobContext",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "JobDefinition",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "defineJob",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "jobMigrations",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "EnqueueOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "JobLogEntry",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Lease",
+     "kind": "interface",
+     "purpose": "A claimed job."
+    },
+    {
+     "name": "JobQueue",
+     "kind": "class",
+     "purpose": "A durable queue in SQLite with at-least-once execution."
+    },
+    {
+     "name": "JobWorkerOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "JobWorker",
+     "kind": "class",
+     "purpose": ""
+    }
+   ]
+  },
+  {
+   "id": "lifecycle",
+   "name": "@forge-foundation/lifecycle",
+   "description": "Instance locks, signals, ports and child processes.",
+   "requires": [
+    "core"
+   ],
+   "external": [],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Instance",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "instanceCapability",
+     "kind": "function",
+     "purpose": "Holds the single-instance lock for as long as the application runs."
+    },
+    {
+     "name": "InstanceInfo",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "InstanceLock",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "readInstanceInfo",
+     "kind": "function",
+     "purpose": "What the holder of a lock published."
+    },
+    {
+     "name": "acquireInstanceLock",
+     "kind": "function",
+     "purpose": "Prevent two copies of an application from using the same data directory."
+    },
+    {
+     "name": "isLocked",
+     "kind": "function",
+     "purpose": "Whether some process holds the lock right now."
+    },
+    {
+     "name": "RunOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "runMain",
+     "kind": "function",
+     "purpose": "Run an application as the main process:"
+    },
+    {
+     "name": "findPort",
+     "kind": "function",
+     "purpose": "Find a port that is free now."
+    },
+    {
+     "name": "SHUTDOWN_MESSAGE",
+     "kind": "const",
+     "purpose": "Sent over IPC because Windows has no signal a child can handle."
+    },
+    {
+     "name": "ManagedProcessOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "safeEnvironment",
+     "kind": "function",
+     "purpose": "Environment variables that programs need to run, without the credentials a shell often holds."
+    },
+    {
+     "name": "ManagedProcess",
+     "kind": "class",
+     "purpose": "A child process that is started without a shell and is never left behind."
+    }
+   ]
+  },
+  {
+   "id": "mcp",
+   "name": "@forge-foundation/mcp",
+   "description": "MCP client and server bridges for the tool gateway.",
+   "requires": [
+    "core",
+    "permissions",
+    "tools"
+   ],
+   "external": [
+    "@modelcontextprotocol/client",
+    "@modelcontextprotocol/server",
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Mcp",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "mcpCapability",
+     "kind": "function",
+     "purpose": "Connect to external MCP servers and register their allowed tools."
+    },
+    {
+     "name": "McpTransportConfig",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "McpServerConfig",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "McpToolResult",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "McpConnection",
+     "kind": "class",
+     "purpose": "A connection to one external MCP server."
+    },
+    {
+     "name": "McpServerOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "mcpToolName",
+     "kind": "const",
+     "purpose": "MCP names allow fewer characters than FORGE ids in some clients, so dots become underscores."
+    },
+    {
+     "name": "createMcpServer",
+     "kind": "function",
+     "purpose": "Publish selected tools over MCP."
+    },
+    {
+     "name": "serveMcpOverStdio",
+     "kind": "function",
+     "purpose": "Serve over this process's standard input and output."
+    }
+   ]
+  },
+  {
+   "id": "models",
+   "name": "@forge-foundation/models",
+   "description": "Ollama, OpenAI-compatible and fixture model providers.",
+   "requires": [
+    "core"
+   ],
+   "external": [],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Models",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "modelsCapability",
+     "kind": "function",
+     "purpose": "An unreachable model degrades the application but does not stop it from starting."
+    },
+    {
+     "name": "FixtureReply",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "FixtureScript",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "FixtureProvider",
+     "kind": "class",
+     "purpose": "Scripted answers for tests."
+    },
+    {
+     "name": "OllamaOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "OllamaProvider",
+     "kind": "class",
+     "purpose": "Talks to Ollama's native API."
+    },
+    {
+     "name": "OpenAICompatibleOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "OpenAICompatibleProvider",
+     "kind": "class",
+     "purpose": "Any server that implements `/models` and streaming `/chat/completions`."
+    },
+    {
+     "name": "ToolCallRequest",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ChatMessage",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "ToolSpec",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ChatRequest",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Usage",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "FinishReason",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "ChatEvent",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "ChatResult",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Support",
+     "kind": "type",
+     "purpose": "`unknown` means that nobody has said."
+    },
+    {
+     "name": "ModelInfo",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ProviderHealth",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ModelProvider",
+     "kind": "interface",
+     "purpose": "One inference endpoint."
+    },
+    {
+     "name": "complete",
+     "kind": "function",
+     "purpose": "Collect a stream into one result."
+    },
+    {
+     "name": "requireCapability",
+     "kind": "function",
+     "purpose": "Refuse early when a request needs something the model is known to lack, or has never claimed."
+    },
+    {
+     "name": "estimateTokens",
+     "kind": "function",
+     "purpose": "A rough size for budgeting, at about four characters per token."
+    },
+    {
+     "name": "fitToContext",
+     "kind": "function",
+     "purpose": "Drop the oldest turns until the estimate fits."
+    }
+   ]
+  },
+  {
+   "id": "observability",
+   "name": "@forge-foundation/observability",
+   "description": "Structured logs, spans and measured metrics.",
+   "requires": [
+    "core"
+   ],
+   "external": [],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "LogRecord",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "LogSink",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "LoggerOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "jsonSink",
+     "kind": "function",
+     "purpose": "One JSON object per line."
+    },
+    {
+     "name": "prettySink",
+     "kind": "function",
+     "purpose": "Compact output for a developer's terminal."
+    },
+    {
+     "name": "createLogger",
+     "kind": "function",
+     "purpose": "Structured logger."
+    },
+    {
+     "name": "SpanRecord",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Tracer",
+     "kind": "class",
+     "purpose": "Times real work."
+    },
+    {
+     "name": "Metrics",
+     "kind": "class",
+     "purpose": "Counters, gauges and histograms with Prometheus text output."
+    },
+    {
+     "name": "Observability",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Observability",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "observabilityCapability",
+     "kind": "function",
+     "purpose": ""
+    }
+   ]
+  },
+  {
+   "id": "permissions",
+   "name": "@forge-foundation/permissions",
+   "description": "Principals, roles, capability permissions and ownership checks.",
+   "requires": [
+    "core"
+   ],
+   "external": [],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "PrincipalKind",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Principal",
+     "kind": "interface",
+     "purpose": "Who is acting."
+    },
+    {
+     "name": "Resource",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Decision",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "RoleDefinition",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "permissionMatches",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "Policy",
+     "kind": "class",
+     "purpose": "Role-based permissions with ownership and delegation."
+    },
+    {
+     "name": "ownerOf",
+     "kind": "function",
+     "purpose": "The person or service at the root of a delegation chain."
+    },
+    {
+     "name": "delegate",
+     "kind": "function",
+     "purpose": "Give an agent a subset of someone's authority."
+    },
+    {
+     "name": "systemPrincipal",
+     "kind": "function",
+     "purpose": "For work the application itself starts, such as scheduled maintenance."
+    },
+    {
+     "name": "describePrincipal",
+     "kind": "function",
+     "purpose": "A flat form for audit records and API responses."
+    }
+   ]
+  },
+  {
+   "id": "project",
+   "name": "@forge-foundation/project",
+   "description": "Manifests, generation, upgrades, diagnostics and release checks.",
+   "requires": [
+    "core",
+    "storage",
+    "backup",
+    "lifecycle"
+   ],
+   "external": [
+    "zod",
+    "node-diff3"
+   ],
+   "shipped": false,
+   "exports": [
+    {
+     "name": "ApplyOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "applyPlan",
+     "kind": "function",
+     "purpose": "Carry out a plan so that the project ends up entirely new or entirely as it was."
+    },
+    {
+     "name": "pendingTransaction",
+     "kind": "function",
+     "purpose": "An interrupted change, if there is one."
+    },
+    {
+     "name": "recover",
+     "kind": "function",
+     "purpose": "Undo an interrupted change."
+    },
+    {
+     "name": "rollback",
+     "kind": "function",
+     "purpose": "Undo the latest completed change, as long as nothing it wrote has been edited since."
+    },
+    {
+     "name": "Owner",
+     "kind": "const",
+     "purpose": "`forge` files are kept up to date by upgrades."
+    },
+    {
+     "name": "Owner",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "RelativePath",
+     "kind": "const",
+     "purpose": "Forward slashes only, no empty, `.` or `..` parts, and no drive letters or streams of Windows."
+    },
+    {
+     "name": "CapabilityAsset",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "BlueprintAsset",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "CatalogAsset",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Assets",
+     "kind": "interface",
+     "purpose": "Everything one FORGE release can put into a project."
+    },
+    {
+     "name": "loadAssets",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "getCapability",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "getBlueprint",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "resolveCapabilities",
+     "kind": "function",
+     "purpose": "The chosen capabilities and everything they need, dependencies first."
+    },
+    {
+     "name": "resolvePackages",
+     "kind": "function",
+     "purpose": "FORGE packages for a set of direct ones, with everything those depend on."
+    },
+    {
+     "name": "listFiles",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "CheckStatus",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Check",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "check",
+     "kind": "function",
+     "purpose": "Run one check."
+    },
+    {
+     "name": "environmentChecks",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "projectChecks",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "MANIFEST_PATH",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "BASE_DIR",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "ManifestSchema",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "Manifest",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "isBinary",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "contentHash",
+     "kind": "function",
+     "purpose": "Git may convert line endings on checkout, which must not look like an edit."
+    },
+    {
+     "name": "findProject",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "readManifest",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "checkNode",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "envPrefixFor",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "checkName",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "Creation",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "planCreate",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "create",
+     "kind": "function",
+     "purpose": "Build the project beside its destination and move it into place, so a failure leaves nothing."
+    },
+    {
+     "name": "sourceFiles",
+     "kind": "function",
+     "purpose": "The project's own source, for finding uses of something that is about to be removed."
+    },
+    {
+     "name": "planInit",
+     "kind": "function",
+     "purpose": "Start using FORGE in an existing project."
+    },
+    {
+     "name": "planAdd",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "planRemove",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "planUpgrade",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "FileState",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "fileStates",
+     "kind": "function",
+     "purpose": "How each generated file compares with what FORGE wrote."
+    },
+    {
+     "name": "ChangeKind",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Change",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Resolution",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Plan",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "PlanInput",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "makePlan",
+     "kind": "function",
+     "purpose": "Compare what FORGE would write with what is there and what it wrote last time."
+    },
+    {
+     "name": "conflicts",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "writes",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "ReleaseReport",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "RELEASE_CHECKS",
+     "kind": "const",
+     "purpose": "Every check of a release, in the order in which they run."
+    },
+    {
+     "name": "trackedFiles",
+     "kind": "function",
+     "purpose": "Files that would be shared:"
+    },
+    {
+     "name": "smokeTest",
+     "kind": "function",
+     "purpose": "Start the application on a free port with an empty data folder, wait until ready, then stop it."
+    },
+    {
+     "name": "releaseChecks",
+     "kind": "function",
+     "purpose": "Check whether a project is ready to release."
+    },
+    {
+     "name": "RenderedFile",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Selection",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "Rendered",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "NODE_RANGE",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "vendorPath",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "render",
+     "kind": "function",
+     "purpose": "Work out the complete contents of a project."
+    },
+    {
+     "name": "RunResult",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "RunOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "run",
+     "kind": "function",
+     "purpose": "Run a program without a shell, so that arguments are never interpreted."
+    },
+    {
+     "name": "npmCommand",
+     "kind": "function",
+     "purpose": "How to start npm."
+    },
+    {
+     "name": "npm",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "installDependencies",
+     "kind": "function",
+     "purpose": "Install without running packages' install scripts:"
+    },
+    {
+     "name": "AppFacts",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "describeApp",
+     "kind": "function",
+     "purpose": "Ask the application itself, so that its configuration is read in one way only."
+    },
+    {
+     "name": "SecretFinding",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "scanForSecrets",
+     "kind": "function",
+     "purpose": "Look for likely secrets."
+    }
+   ]
+  },
+  {
+   "id": "storage",
+   "name": "@forge-foundation/storage",
+   "description": "SQLite storage with migrations, transactions, export and import.",
+   "requires": [
+    "core"
+   ],
+   "external": [],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Storage",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "StorageCapabilityOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "storageCapability",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "SqlValue",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "SqlParams",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "Row",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "OpenOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "SqliteDatabase",
+     "kind": "class",
+     "purpose": "One SQLite connection."
+    },
+    {
+     "name": "openDatabase",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "Migration",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "MigrationSet",
+     "kind": "interface",
+     "purpose": "Each package owns a namespace, so packages can evolve their tables independently."
+    },
+    {
+     "name": "AppliedMigration",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "PlannedMigration",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "MigrationEvent",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "appliedMigrations",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "schemaVersions",
+     "kind": "function",
+     "purpose": "The current version of every namespace present in the database."
+    },
+    {
+     "name": "supportedVersions",
+     "kind": "function",
+     "purpose": "The versions this code understands, for comparison with a database or a backup."
+    },
+    {
+     "name": "planMigrations",
+     "kind": "function",
+     "purpose": "Work out what would run, and refuse databases this code must not touch."
+    },
+    {
+     "name": "MigrateOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "migrate",
+     "kind": "function",
+     "purpose": "Apply pending migrations, each in its own transaction."
+    },
+    {
+     "name": "DataExport",
+     "kind": "interface",
+     "purpose": "A portable JSON export."
+    },
+    {
+     "name": "exportData",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "importData",
+     "kind": "function",
+     "purpose": "Load an export into a migrated database whose target tables are empty."
+    }
+   ]
+  },
+  {
+   "id": "testing",
+   "name": "@forge-foundation/testing",
+   "description": "Deterministic clocks, ids, temp directories and test databases.",
+   "requires": [
+    "core",
+    "storage"
+   ],
+   "external": [],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Cleanup",
+     "kind": "interface",
+     "purpose": "The part of `node:test`'s context that these helpers use."
+    },
+    {
+     "name": "onCleanup",
+     "kind": "function",
+     "purpose": "Undo something after the test, last registered first, so that an application stops before its folder is deleted."
+    },
+    {
+     "name": "ManualClock",
+     "kind": "class",
+     "purpose": "A clock that moves only when told to."
+    },
+    {
+     "name": "sequentialIds",
+     "kind": "function",
+     "purpose": "`job_1`, `job_2`, `apr_1`…"
+    },
+    {
+     "name": "tempDir",
+     "kind": "function",
+     "purpose": "A private directory that is removed after the test."
+    },
+    {
+     "name": "testDatabase",
+     "kind": "function",
+     "purpose": "A migrated database."
+    },
+    {
+     "name": "CapturedLog",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "captureLogger",
+     "kind": "function",
+     "purpose": "Collects raw log calls, before any redaction."
+    },
+    {
+     "name": "Truthy",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "waitFor",
+     "kind": "function",
+     "purpose": "Poll until `check` returns something truthy."
+    }
+   ]
+  },
+  {
+   "id": "tools",
+   "name": "@forge-foundation/tools",
+   "description": "Typed tool registry and the execution gateway.",
+   "requires": [
+    "core",
+    "permissions",
+    "approvals",
+    "audit"
+   ],
+   "external": [
+    "zod"
+   ],
+   "shipped": true,
+   "exports": [
+    {
+     "name": "Tools",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "toolsCapability",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "resolveInside",
+     "kind": "function",
+     "purpose": "Resolve a relative path inside `root`, following symlinks before deciding."
+    },
+    {
+     "name": "workspaceTools",
+     "kind": "function",
+     "purpose": "File tools confined to one directory."
+    },
+    {
+     "name": "ToolOutcome",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "ToolCall",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ToolGatewayOptions",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ToolGateway",
+     "kind": "class",
+     "purpose": "The only path from a request to a tool's code:"
+    },
+    {
+     "name": "renderToolResult",
+     "kind": "function",
+     "purpose": "Text for a model."
+    },
+    {
+     "name": "ToolContext",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ApprovalRule",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "ToolDefinition",
+     "kind": "interface",
+     "purpose": ""
+    },
+    {
+     "name": "ToolDescriptorSchema",
+     "kind": "const",
+     "purpose": ""
+    },
+    {
+     "name": "ToolDescriptor",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "AnyTool",
+     "kind": "type",
+     "purpose": ""
+    },
+    {
+     "name": "defineTool",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "approvalRule",
+     "kind": "function",
+     "purpose": ""
+    },
+    {
+     "name": "ToolRegistry",
+     "kind": "class",
+     "purpose": ""
+    }
+   ]
+  }
+ ],
+ "commands": [
+  {
+   "name": "create",
+   "purpose": "Create an application from a blueprint"
+  },
+  {
+   "name": "init",
+   "purpose": "Start using FORGE in an existing Node.js project"
+  },
+  {
+   "name": "add",
+   "purpose": "Add capabilities to this project"
+  },
+  {
+   "name": "remove",
+   "purpose": "Remove capabilities from this project"
+  },
+  {
+   "name": "list",
+   "purpose": "List blueprints and capabilities"
+  },
+  {
+   "name": "inspect",
+   "purpose": "Show what this project, or one capability, consists of"
+  },
+  {
+   "name": "doctor",
+   "purpose": "Check this computer and, inside a project, the project"
+  },
+  {
+   "name": "dev",
+   "purpose": "Run this application and restart it when a file changes"
+  },
+  {
+   "name": "test",
+   "purpose": "Run the tests of this application"
+  },
+  {
+   "name": "build",
+   "purpose": "Compile this application to dist/"
+  },
+  {
+   "name": "backup",
+   "purpose": "Back up the database of this application"
+  },
+  {
+   "name": "restore",
+   "purpose": "Restore a backup"
+  },
+  {
+   "name": "upgrade",
+   "purpose": "Bring this project up to the version of this CLI"
+  },
+  {
+   "name": "release",
+   "purpose": "Check whether this application is ready to release"
+  },
+  {
+   "name": "workbench",
+   "purpose": "Open a local web view of blueprints, capabilities and your projects"
+  }
+ ]
+}
