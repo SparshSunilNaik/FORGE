@@ -1,5 +1,5 @@
 import { release } from '../data.ts';
-import { html, raw, type Html, type Part } from './html.ts';
+import { command, html, raw, type Html, type Part } from './html.ts';
 
 export const SITE = 'https://sparshsunilnaik.github.io';
 export const BASE = process.env['BASE'] ?? '/FORGE/';
@@ -17,7 +17,7 @@ export const sign = (face: string) => raw(`<svg class="sign" viewBox="0 0 100 10
 /** A command or a small program that can be copied. */
 export const code = (text: string, label: string, options: { prompt?: boolean; id?: string } = {}): Html => html`
 <div class="code"${options.id ? raw(` id="${options.id}"`) : ''}>
-  <pre tabindex="0" aria-label="${label}"><code${options.prompt === false ? '' : raw(' class="prompt"')}>${raw(text.split('\n').map((line) => `<span>${html`${line}`.text}</span>`).join('\n'))}</code></pre>
+  <pre tabindex="0" aria-label="${label}"><code${options.prompt === false ? '' : raw(' class="prompt"')}>${raw(text.split('\n').map((line) => command(line).text).join('\n'))}</code></pre>
   <button type="button" class="copy" data-copy>Copy<span class="hidden"> ${label}</span></button>
 </div>`;
 
@@ -30,6 +30,7 @@ export function page({ title, description, path, script, body, tone = '', index 
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${title}</title>
 <meta name="description" content="${description}">
 <meta name="color-scheme" content="dark light">

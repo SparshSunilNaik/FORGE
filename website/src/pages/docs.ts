@@ -18,7 +18,7 @@ export const GROUPS: Array<[title: string, text: string, pages: Array<[slug: str
     ['capabilities', 'capabilities.md', 'Capabilities', 'Add and remove parts, and write your own'],
     ['models', 'models.md', 'Models', 'Ollama and endpoints like OpenAI’s'],
     ['data', 'data.md', 'Data, jobs and backups', 'Storage, migrations, queues and copies'],
-    ['access', 'access.md', 'People, permissions and approvals', 'Who may do what, and who decides'],
+    ['access', 'access.md', 'Tools, access and approvals', 'Who may do what, and who decides'],
     ['python', 'python.md', 'Python client', 'Use an agent from Python'],
   ]],
   ['Maintaining applications', 'Keep it safe, current and running.', [
@@ -48,7 +48,10 @@ const linkFrom = (source: string) => (target: string): string => {
   return `${own ? to(`docs/${own.slug}/`) : full.endsWith('/') || !/\.\w+$/.test(full) && !/LICENSE|NOTICE/.test(full) ? `${REPO}/tree/main/${full}` : file(full)}${hash ? `#${hash}` : ''}`;
 };
 
-const side = (current: string) => html`<nav class="side" aria-label="Documentation"><details><summary>All pages</summary><div>${GROUPS.map(([group, , pages]) => html`<h2>${group}</h2>${pages.map(([slug, , name]) => html`<a href="${to(`docs/${slug}/`)}"${slug === current ? raw(' aria-current="page"') : ''}>${name}</a>`)}`)}<h2>Look up</h2><a href="${to('reference/')}">Capabilities and packages</a></div></details></nav>`;
+const side = (current: string) => {
+  const list = html`${GROUPS.map(([group, , pages]) => html`<h2>${group}</h2>${pages.map(([slug, , name]) => html`<a href="${to(`docs/${slug}/`)}"${slug === current ? raw(' aria-current="page"') : ''}>${name}</a>`)}`)}<h2>Look up</h2><a href="${to('reference/')}">Capabilities and packages</a>`;
+  return html`<nav class="side" aria-label="Documentation"><div class="on-wide">${list}</div><details class="on-narrow"><summary>All pages</summary>${list}</details></nav>`;
+};
 const searchBox = html`<div class="search"><label for="search">Search the documentation</label><input id="search" type="search" placeholder="For example: approval, backup, port" data-index="${to('search.json')}" autocomplete="off"><div id="found" role="status"></div></div>`;
 
 export const index: Array<{ page: string; title: string; text: string; url: string }> = [];
@@ -76,9 +79,9 @@ export function referencePage(): string {
   return page({
     title: 'Capabilities and packages | FORGE', description: `All ${capabilities.length} capabilities and ${packages.length} packages of FORGE ${release.version}, with their needs, settings, files and exports.`, path: 'reference/', script: 'docs', tone: 'light doc',
     body: html`<div class="reference">
-<header><h1>Capabilities and packages</h1><p>Made from the published version ${release.version}. A capability is what you choose for a project. Packages are the code behind it.</p>
+<header><h1>Capabilities and packages</h1><p>Made from the published version ${release.version}. A capability is what you choose for a project, and there are ${capabilities.length}. The ${packages.length} packages are the code behind them.</p>
 <div class="search"><label for="filter">Look up</label><input id="filter" type="search" placeholder="For example: sqlite, token, retry" autocomplete="off"><p id="none" role="status"></p></div></header>
-<section aria-labelledby="capabilities"><h2 id="capabilities">${capabilities.length} capabilities</h2>
+<section aria-labelledby="capabilities"><h2 id="capabilities">Capabilities</h2>
 ${capabilities.map((item) => html`<article id="${item.id}" data-entry="${words(item.id, item.title, item.description, item.guide.plain, item.guide.technical, ...item.guide.usefulFor, ...item.packages, ...item.settings.map((entry) => entry.path))}">
   <header>${signOf(item.id)}<h3><a href="#${item.id}">${item.title}</a></h3><code>${item.id}</code></header>
   <p>${item.guide.plain} ${item.guide.technical}</p>
@@ -92,7 +95,7 @@ ${capabilities.map((item) => html`<article id="${item.id}" data-entry="${words(i
     ${item.id === 'foundation' ? '' : html`<div class="code"><pre tabindex="0" aria-label="Command that adds ${item.title}"><code>forge add ${item.id}</code></pre><button type="button" class="copy" data-copy>Copy<span class="hidden"> command</span></button></div>`}
   </details></article>`)}
 </section>
-<section aria-labelledby="packages"><h2 id="packages">${packages.length} packages</h2><p>${packages.filter((item) => item.shipped).length} can be part of an application. The project engine works only inside the <code>forge</code> command.</p>
+<section aria-labelledby="packages"><h2 id="packages">Packages</h2><p>${packages.filter((item) => item.shipped).length} of ${packages.length} can be part of an application. The project engine works only inside the <code>forge</code> command.</p>
 ${packages.map((item) => html`<article id="package-${item.id}" data-entry="${words(item.name, item.description, ...item.external, ...item.exports.map((entry) => entry.name))}">
   <header><h3><a href="#package-${item.id}">${item.name}</a></h3></header><p>${item.description}${item.shipped ? '' : ' Only inside the forge command.'}</p>
   <dl><div><dt>Uses</dt><dd>${item.requires.length ? item.requires.map((id, i) => html`${i ? ', ' : ''}<a href="#package-${id}"><code>${id}</code></a>`) : 'No other FORGE package'}</dd></div><div><dt>From others</dt><dd>${item.external.length ? item.external.map((id, i) => html`${i ? ', ' : ''}<code>${id}</code>`) : 'Nothing'}</dd></div></dl>

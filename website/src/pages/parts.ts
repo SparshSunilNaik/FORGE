@@ -61,15 +61,15 @@ export function tree(files: Recipe['files']): Html {
 export function extras(id: string, chosen: readonly string[]): Html {
   const base = recipe(id, [], 'x').capabilities;
   const all = withNeeds([...base, ...chosen]);
-  return html`${capabilities.filter((item) => item.id !== 'foundation').map((item) => {
-    const own = base.includes(item.id);
+  const own = capabilities.filter((item) => base.includes(item.id) || item.id === 'foundation');
+  return html`${capabilities.filter((item) => !own.includes(item)).map((item) => {
     const picked = chosen.includes(item.id);
-    const by = !own && !picked && all.includes(item.id) ? chosen.find((other) => withNeeds([other]).includes(item.id)) : undefined;
-    return html`<label class="extra${own ? ' own' : ''}">
-      <input type="checkbox" name="with" value="${item.id}"${own || picked || by ? raw(' checked') : ''}${own || by ? raw(' disabled') : ''}>
-      ${signOf(item.id)}<span><strong>${item.title}</strong><small>${own ? 'Part of this blueprint' : by ? `Needed by ${title(by)}` : item.guide.plain}</small></span>
+    const by = !picked && all.includes(item.id) ? chosen.find((other) => withNeeds([other]).includes(item.id)) : undefined;
+    return html`<label class="extra">
+      <input type="checkbox" name="with" value="${item.id}"${picked || by ? raw(' checked') : ''}${by ? raw(' disabled') : ''}>
+      ${signOf(item.id)}<span><strong>${item.title}</strong><small>${by ? `Needed by ${title(by)}` : item.guide.plain}</small></span>
     </label>`;
-  })}`;
+  })}<p class="included-title">Already included</p><ul class="made-of">${own.map((item) => html`<li>${signOf(item.id)}${item.title}</li>`)}</ul>`;
 }
 
 /** The answer of the builder, apart from the drawing. */

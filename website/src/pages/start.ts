@@ -36,7 +36,7 @@ const architecture = html`
       <button type="button" class="button quiet" id="assemble" aria-pressed="false">Put together</button>
     </div>
     <div class="stage" id="explorer-stage">${still('all', `All ${capabilities.length} capabilities of FORGE as blocks, each above the blocks that it needs`)}</div>
-    <p class="hint">Drag to turn it. Double-click to turn it back.</p>
+    <p class="hint">Drag to turn it.<span> Double-click to turn it back.</span></p>
     <div class="picker" id="picker" role="group" aria-label="Capabilities">${capabilities.map((item) => html`<button type="button" data-part="${item.id}">${signOf(item.id)}<span>${item.title}</span></button>`)}</div>
   </div>
   <div class="panel" id="panel" aria-live="polite">${capabilities.map(about)}</div>
@@ -65,7 +65,7 @@ const catalogue = html`
       <p>${item.guide.plain}</p>
       <dl>
         <div><dt>For you if</dt><dd>${item.guide.forWhom}</dd></div>
-        <div><dt>People build</dt><dd>${kind.apps}</dd></div>
+        <div><dt>Good for</dt><dd>${kind.apps}</dd></div>
         <div><dt>It needs</dt><dd>${item.guide.needs.join('. ')}.</dd></div>
         <div><dt>It is made of</dt><dd><ul class="made-of"><li>${signOf('foundation')}Foundation</li>${item.capabilities.map((id) => html`<li>${signOf(id)}${title(id)}</li>`)}</ul></dd></div>
       </dl>
@@ -74,7 +74,7 @@ const catalogue = html`
     </div>
     <div class="kind-view">
       <img class="render" src="${to(`stills/${item.id}.webp`)}" alt="The ${item.title} as ${count(item.capabilities.length + 1, 'block')}: ${['Foundation', ...item.capabilities.map(title)].join(', ')}" loading="lazy" width="1400" height="1200">
-      ${kind.alt ? html`<figure class="result"><img src="${to(`shots/${kind.result}.webp`)}" alt="${kind.alt}" loading="lazy" width="1680" height="${kind.result === 'agent' ? 672 : 1050}"><figcaption>${kind.result === 'agent' ? 'What you get: its console, with a run that waits for a decision. Demonstration data.' : 'What you get: its page, with a local model. Demonstration data.'}</figcaption></figure>` : html`<figure class="result terminal"><pre tabindex="0" aria-label="Output of a running service"><code>__SERVICE__</code></pre><figcaption>What you get: its health check, asked with curl.</figcaption></figure>`}
+      ${kind.alt ? html`<figure class="result"><img src="${to(`shots/${kind.result}.webp`)}" alt="${kind.alt}" loading="lazy" width="1680" height="${kind.result === 'agent' ? 806 : 1050}"><figcaption>${kind.result === 'agent' ? 'What you get: its console, with a run that waits for a decision. Demonstration data.' : 'What you get: its page, with a local model. Demonstration data.'}</figcaption></figure>` : html`<figure class="result terminal"><pre tabindex="0" aria-label="Output of a running service"><code>__SERVICE__</code></pre><figcaption>What you get: its health check, asked with curl.</figcaption></figure>`}
     </div>
   </article>`;
   })}
@@ -83,11 +83,11 @@ const catalogue = html`
 const first = recipe('agent-harness', [], 'my-agent');
 const builder = html`
 <section class="builder" id="builder" aria-labelledby="builder-title">
-  <header class="intro"><h2 id="builder-title">What will you forge?</h2><p>Put an application together and take the command with you. This page only plans: nothing is created until you run the command on your own computer.</p></header>
+  <header class="intro stack"><h2 id="builder-title">What will you forge?</h2><p>Put an application together and take the command with you. This page only plans: nothing is created until you run the command on your own computer.</p></header>
   <form id="plan" autocomplete="off">
     <fieldset class="start-from"><legend>Start from</legend>${blueprints.map((item, i) => html`<label><input type="radio" name="blueprint" value="${item.id}"${i ? '' : raw(' checked')}><span><strong>${item.title}</strong><small>${item.description}</small></span></label>`)}</fieldset>
     <label class="field"><span>Name of the project</span><input id="project-name" name="name" value="my-agent" maxlength="63" spellcheck="false" autocapitalize="none" aria-describedby="name-help"><small id="name-help">Small letters, digits and hyphens. It becomes the name of the folder.</small></label>
-    <fieldset class="extras"><legend>Capabilities</legend><div id="extras">${extras('agent-harness', [])}</div></fieldset>
+    <fieldset class="extras"><legend>Add capabilities</legend><div id="extras">${extras('agent-harness', [])}</div></fieldset>
   </form>
   <div class="outcome">
     <div class="stage" id="builder-stage">${still('agent-harness', 'The blocks of the application that you put together')}</div>
@@ -112,7 +112,7 @@ const workbench = html`
   <header class="intro"><h2 id="workbench-title">The Workbench</h2><p>All of this, on your own computer. <code>forge workbench</code> opens a local page that creates applications, explains their parts and checks them. It listens on your computer only.</p></header>
   <div class="screens">
     ${tabs('screen', 'Pages of the Workbench', SCREENS.map(([id, name]) => [id, name]))}
-    ${SCREENS.map(([id, name, text], i) => html`<figure role="tabpanel" id="screen-${id}" aria-labelledby="tab-screen-${id}"${i ? raw(' hidden') : ''}><img src="${to(`shots/${id}.webp`)}" alt="The Workbench of FORGE ${release.version}: ${name}" width="1440" height="900" loading="lazy"><figcaption>${text}</figcaption></figure>`)}
+    ${SCREENS.map(([id, name, text], i) => html`<div role="tabpanel" id="screen-${id}" aria-labelledby="tab-screen-${id}"${i ? raw(' hidden') : ''}><figure><img src="${to(`shots/${id}.webp`)}" alt="The Workbench of FORGE ${release.version}: ${name}" width="1440" height="900" loading="lazy"><figcaption>${text}</figcaption></figure></div>`)}
   </div>
   <p class="fine">Pictures of version ${release.version}, with projects made for this page. The folder names are examples.</p>
 </section>`;
@@ -123,11 +123,11 @@ const why = html`
   <header class="intro"><h2 id="why-title">The idea is yours. The plumbing is always the same.</h2></header>
   <div class="essay">
     <p>An agent needs a place for its data, a rule for what it may touch, a person who can stop it, a queue that survives a crash and a record of what happened. So does the next one. And each time these parts are written again, a little differently, with the same mistakes.</p>
-    <p>FORGE writes them once, tests them hard, and puts a copy into every application you make. Not a service that you depend on, and not a framework that you live inside: ordinary files in your folder, with a tool that can bring them up to date later.</p>
+    <p>FORGE has them once, with their tests, and puts a copy into every application you make. Not a service that you depend on, and not a framework that you live inside: ordinary files in your folder, with a tool that can bring them up to date later.</p>
   </div>
   <div class="compare">
-    <figure><div class="apps before" aria-hidden="true">${[0, 1, 2].map((app) => html`<div><b></b>${INFRA.map((id, i) => html`<i style="--r:${String(((app * 7 + i * 5) % 9) - 4)}deg;--h:${String(1 + ((app * 3 + i * 2) % 4) * 0.22)}">${signOf(id)}</i>`)}</div>`)}</div><figcaption><strong>From scratch.</strong> Three applications, three storage layers, three ideas of a permission. A fix in one stays there.</figcaption></figure>
-    <figure><div class="apps after" aria-hidden="true">${[0, 1, 2].map(() => html`<div><b></b>${INFRA.map((id) => html`<i>${signOf(id)}</i>`)}</div>`)}<span></span></div><figcaption><strong>With FORGE.</strong> Three applications, each with its own copy of the same tested parts. <code>forge upgrade</code> brings a fix to each, and leaves your code alone.</figcaption></figure>
+    <figure><div class="apps before" aria-hidden="true">${[0, 1, 2].map((app) => html`<div><b>Your idea</b>${INFRA.map((id, i) => html`<i style="--r:${String(((app * 7 + i * 5) % 9) - 4)}deg;--h:${String(1 + ((app * 3 + i * 2) % 4) * 0.22)}">${signOf(id)}</i>`)}</div>`)}</div><figcaption><strong>From scratch.</strong> Three applications, three storage layers, three ideas of a permission. A fix in one stays there.</figcaption></figure>
+    <figure><div class="apps after" aria-hidden="true">${[0, 1, 2].map(() => html`<div><b>Your idea</b>${INFRA.map((id) => html`<i>${signOf(id)}</i>`)}</div>`)}</div><figcaption><strong>With FORGE.</strong> Three applications, each with its own copy of the same tested parts. <code>forge upgrade</code> brings a fix to each, and leaves your code alone.</figcaption></figure>
   </div>
 </section>`;
 
@@ -163,7 +163,7 @@ const proof: Array<[string, string, string]> = [
 ];
 const evidence = html`
 <section class="evidence light" id="evidence" aria-labelledby="evidence-title">
-  <header class="intro"><h2 id="evidence-title">What was checked, and what was not</h2><p>All of this ran for version ${release.version} on one computer: macOS on Apple silicon, Node.js 26. Some checks cover the same code, so there is no grand total.</p></header>
+  <header class="intro stack"><h2 id="evidence-title">What was checked, and what was not</h2><p>All of this ran for version ${release.version} on one computer: macOS on Apple silicon, Node.js 26. Some checks cover the same code, so there is no grand total.</p></header>
   <div class="wide"><table class="proof"><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th></tr></thead><tbody>${proof.map(([name, result, text]) => html`<tr><th scope="row">${name}</th><td class="result-cell">${result}</td><td>${text}</td></tr>`)}</tbody></table></div>
   <div class="open-points">
     <div><h3>Not verified for ${release.version}</h3><p>Linux, Windows, and Node.js 22 and 24. They last passed in CI for <a href="${REPO}/actions/runs/51280292600">an earlier commit</a>, before the changes of this version. That run says nothing about them.</p></div>
@@ -174,7 +174,7 @@ const evidence = html`
 
 const limits = html`
 <section class="limits" id="security" aria-labelledby="security-title">
-  <header class="intro"><h2 id="security-title">Know where it ends</h2><p>FORGE decides what an agent may ask for. It does not contain code that you do not trust.</p></header>
+  <header class="intro stack"><h2 id="security-title">Know where it ends</h2><p>FORGE decides what an agent may ask for. It does not contain code that you do not trust.</p></header>
   <div class="two">
     <div><h3>What it does</h3><ul>
       <li><strong>Checks every tool call</strong> against the rights of the person the agent works for.</li>

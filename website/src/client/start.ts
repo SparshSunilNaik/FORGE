@@ -1,5 +1,6 @@
 import './common.ts';
 import { blueprints, capabilities } from '../data.ts';
+import { command } from '../pages/html.ts';
 import { answer, count, extras } from '../pages/parts.ts';
 import { goodName, recipe, withNeeds } from '../recipe.ts';
 import { Stage } from '../scene/stage.ts';
@@ -20,7 +21,7 @@ const everything = capabilities.map((item) => item.id);
     room: () => {
       if (narrow.matches) return [8, 4, 8, 4];
       const side = Math.max(300, box.clientWidth * 0.24);
-      return [ask.offsetTop + ask.offsetHeight + 4 - box.offsetTop, side, 30, side];
+      return [ask.offsetTop + ask.offsetHeight + 4 - box.offsetTop, side, 30, side + 24];
     },
     ends: () => [lead.offsetTop - 34, reply.offsetTop - 24],
     onSelect: (id) => explore(id, true),
@@ -84,7 +85,7 @@ function update(all = true): void {
   field.setAttribute('aria-invalid', String(!good));
   help.textContent = good ? usual : name === '' ? 'Give it a name, for example my-agent.' : 'Use only small letters, digits and hyphens, with a letter first and no hyphen at the end.';
   const made = recipe(from, picked, good ? name : names[from]!);
-  $('command').querySelector('code')!.innerHTML = `<span>${made.command}</span>`;
+  $('command').querySelector('code')!.innerHTML = command(made.command).text;
   $('command').classList.toggle('waits', !good);
   $('command').querySelector('button')!.disabled = !good;
   if (!all) return;

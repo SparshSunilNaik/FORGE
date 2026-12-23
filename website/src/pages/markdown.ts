@@ -59,7 +59,7 @@ export function markdown(source: string, link: (target: string) => string): { ht
           note(lines[i]!.replace(/\|/g, ' '));
           rows.push(lines[i]!.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|')));
         }
-        html += `<div class="wide" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${rows[0]!.map((cell) => `<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        html += `<div class="wide" tabindex="0" role="group" aria-label="Table"><table><thead><tr>${rows[0]!.map((cell) => `<th scope="col">${inline(cell)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map((row) => `<tr>${row.map((cell) => `<td>${inline(cell)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
         continue;
       }
       if (line.startsWith('>')) {

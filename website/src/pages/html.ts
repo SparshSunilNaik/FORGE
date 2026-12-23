@@ -14,4 +14,6 @@ export const escape = (text: string) => text.replace(/[&<>"]/g, (sign) => ({ '&'
 const show = (part: Part): string => (part instanceof Html ? part.text : Array.isArray(part) ? part.map(show).join('') : part === false || part === null || part === undefined ? '' : escape(String(part)));
 
 export const html = (strings: TemplateStringsArray, ...parts: Part[]) => new Html(strings.reduce((all, text, i) => all + show(parts[i - 1]) + text));
+/** A line of a command. It breaks only between words, not inside `--option`. */
+export const command = (line: string) => new Html(`<span>${line.split(' ').map((word) => `<i>${escape(word)}</i>`).join(' ')}</span>`);
 export const raw = (text: string) => new Html(text);
