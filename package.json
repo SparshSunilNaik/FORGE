@@ -13,12 +13,15 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "typecheck": "tsc -b && tsc -p tsconfig.test.json && tsc -p apps/workbench/web",
+    "typecheck": "tsc -b && tsc -p tsconfig.test.json && tsc -p apps/workbench/web && tsc -p website",
     "test": "node scripts/test.mjs",
     "check": "node scripts/check.mjs",
     "smoke": "node scripts/smoke.mjs",
     "reference": "node scripts/reference.mjs",
-    "upgrade-check": "node scripts/upgrade-check.mjs"
+    "upgrade-check": "node scripts/upgrade-check.mjs",
+    "website": "node website/build.mjs",
+    "website:preview": "node website/preview.mjs",
+    "website:test": "node --test website/test/website.test.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

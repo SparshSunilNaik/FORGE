@@ -39,6 +39,16 @@ npm install --global ./build/forge-foundation-cli-1.0.1.tgz
 four steps. [Getting started](docs/getting-started.md) continues from here, and
 [the documentation](docs/README.md) covers the rest.
 
+## What you can start from
+
+| Blueprint | What it builds | It needs |
+| --- | --- | --- |
+| `agent-harness` | An agent with tools, permissions, human approval, durable runs, an audit log and a console | A model that supports tools, and one account |
+| `local-ai-web` | A private chat page with saved conversations | Any chat model |
+| `minimal-service` | A small HTTP service with health checks, settings and logs | Nothing apart from Node.js |
+
+Each is ordinary TypeScript with its own tests. Add [capabilities](docs/capabilities.md) at any time with `forge add`.
+
 ## State
 
 The latest release is 1.0.0. It is complete for its [documented scope](docs/PROGRESS.md) and not published to a package
@@ -58,7 +68,7 @@ npm run smoke
 ```
 
 `packages/` holds the libraries, `capabilities/` and `blueprints/` the templates, `apps/` the CLI and
-the workbench, and `python/` the Python client. See [Contributing](CONTRIBUTING.md) and
+the workbench, `python/` the Python client, and `website/` the website. See [Contributing](CONTRIBUTING.md) and
 [Architecture](docs/architecture.md).
 
 ## License

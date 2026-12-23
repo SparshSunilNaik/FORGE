@@ -61,8 +61,8 @@ outcome instead of trying again.
 
 ## Existing harnesses
 
-AEGIS, NEMESIS, ORACLE, COGNITION, MIDAS, GENESIS and SENTIENT were not opened, changed or examined for
-FORGE. If their owner wants to, there are three independent ways, from small to large:
+FORGE does not look for other harnesses on your computer, and never changes one by itself. To bring an existing one
+closer to it, there are three independent ways, from small to large:
 
 1. **Watch.** An application that offers `/api/session`, `/api/runs`, `/api/approvals`, `/api/jobs` and
    `/api/audit` as in `contracts/` can be shown by the workbench, if it is also a FORGE project.
@@ -70,5 +70,3 @@ FORGE. If their owner wants to, there are three independent ways, from small to 
    round, through the same permissions and approvals.
 3. **Adopt parts.** `forge init --with audit` adds single capabilities to a Node.js project and leaves
    its source files alone. Do it on a branch. Moving data needs a migration written for that harness.
-
-Nothing here is a plan to migrate them.

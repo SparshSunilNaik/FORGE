@@ -5,7 +5,15 @@
 You need Node.js 22.18 or newer, with npm. Git is needed for release checks. FORGE needs no
 administrator rights, no account and no paid service.
 
-FORGE is not on npm. Build it from source:
+FORGE is not on npm. Install the [latest release](https://github.com/SparshSunilNaik/FORGE/releases/latest):
+
+```sh
+gh release download v1.0.0 -R SparshSunilNaik/FORGE
+npm install --global ./forge-foundation-cli-1.0.0.tgz
+forge doctor
+```
+
+Or build the repository, which is newer and carries the Apache license:
 
 ```sh
 npm ci
@@ -55,7 +63,6 @@ a model yourself, because FORGE never downloads one: `ollama pull qwen3:4b`.
 forge create my-agent --blueprint agent-harness
 cd my-agent
 npm run admin -- create-user ann --role admin
-npm start
 ```
 
 Set the model in `config/local.json`:
@@ -64,7 +71,7 @@ Set the model in `config/local.json`:
 { "schemaVersion": 1, "models": { "model": "qwen3:4b" } }
 ```
 
-Open http://127.0.0.1:4330, sign in, and give the agent a goal such as "Create a file named note.txt
+Then run `npm start`, open http://127.0.0.1:4330, sign in, and give the agent a goal such as "Create a file named note.txt
 that says hello". It asks for approval before it writes.
 
 ## What is yours
