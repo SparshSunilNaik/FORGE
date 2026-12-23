@@ -11,7 +11,7 @@ fixed, and no features are planned. Nothing is published to npm or PyPI.
 | Part | State | Verified by |
 | --- | --- | --- |
 | Core packages (15) | Complete for the documented scope | Unit, integration, crash and security tests |
-| Project engine | Create, init, add, remove, upgrade, rollback, recovery | Tests with modified projects and killed processes, and a [real upgrade](evidence/upgrade.json) to a copy of FORGE with version 0.10.0 |
+| Project engine | Create, init, add, remove, upgrade, rollback, recovery | Tests with modified projects and killed processes, and a [real upgrade](evidence/upgrade.json) to a copy of FORGE with version 1.1.0 |
 | Command line | 15 commands | Tests, and a smoke test of the packed archive |
 | Blueprints (3) | Complete | Their own tests, `forge release --check`, and their pages in a real browser |
 | Model providers | Ollama's own protocol and the OpenAI-compatible one | Scripted servers, and 11 live tests with Ollama and `qwen3:4b`. No hosted service was used |
