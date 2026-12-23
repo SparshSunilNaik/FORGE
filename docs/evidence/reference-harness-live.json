@@ -1,7 +1,7 @@
 {
   "what": "forge-reference-harness",
   "ok": true,
-  "at": "2026-12-23T06:39:44.102Z",
+  "at": "2026-12-23T06:53:16.761Z",
   "node": "26.15.1",
   "platform": "darwin-arm64",
   "model": "qwen3:4b, real inference with Ollama",
@@ -9,42 +9,42 @@
     {
       "step": "Install the packed CLI away from the repository",
       "ok": true,
-      "ms": 387,
+      "ms": 250,
       "detail": "0.9.0"
     },
     {
       "step": "Create the harness with the documented command",
       "ok": true,
-      "ms": 1373,
+      "ms": 1492,
       "detail": "54 files"
     },
     {
       "step": "Creating it again elsewhere gives identical files",
       "ok": true,
-      "ms": 365,
-      "detail": "c29572fa15d7a454"
+      "ms": 382,
+      "detail": "39a42e1869d20504"
     },
     {
       "step": "Its own tests pass",
       "ok": true,
-      "ms": 2880,
-      "detail": "20 passed"
+      "ms": 13826,
+      "detail": "23 passed"
     },
     {
       "step": "Create an account and tokens with the admin command",
       "ok": true,
-      "ms": 588
+      "ms": 584
     },
     {
       "step": "Doctor finds no problem",
       "ok": true,
-      "ms": 205,
+      "ms": 221,
       "detail": "10 checks passed"
     },
     {
       "step": "A run uses a read-only tool without approval",
       "ok": true,
-      "ms": 72098,
+      "ms": 70206,
       "detail": {
         "steps": 2,
         "answer": "There are 0 files in the workspace."
@@ -53,7 +53,7 @@
     {
       "step": "A write waits, survives kill -9, and happens once after approval",
       "ok": true,
-      "ms": 14998,
+      "ms": 15782,
       "detail": {
         "steps": 2,
         "file": "hello"
@@ -62,12 +62,12 @@
     {
       "step": "A refused write never happens",
       "ok": true,
-      "ms": 23619
+      "ms": 32549
     },
     {
       "step": "The audit log links request, approval, tool and outcome",
       "ok": true,
-      "ms": 5,
+      "ms": 2,
       "detail": [
         "run.created success",
         "tool.invoke pending",
@@ -79,25 +79,25 @@
     {
       "step": "The Python client starts a run and reads its answer",
       "ok": true,
-      "ms": 44749,
-      "detail": "The workspace contains the following file: note.txt."
+      "ms": 43685,
+      "detail": "The workspace contains the following files: note.txt"
     },
     {
       "step": "A run that was thinking during kill -9 continues",
       "ok": true,
-      "ms": 20278,
-      "detail": "Tides exist primarily due to the gravitational interaction between the Moon and Earth's oceans. The Moon's gravitational pull creates two tidal bulges—one on the side of Earth facing the Moon and anot"
+      "ms": 39107,
+      "detail": "Tides exist because the gravitational pull of the Moon on Earth's oceans creates a bulge of water on the side closest to the Moon. As Earth rotates, this bulge moves under different coastal areas, res"
     },
     {
       "step": "Cancelling stops a run",
       "ok": true,
-      "ms": 514
+      "ms": 517
     },
     {
       "step": "Back up while running",
       "ok": true,
-      "ms": 195,
-      "detail": "196608 bytes"
+      "ms": 198,
+      "detail": "204800 bytes"
     },
     {
       "step": "A clean stop exits with 0",
@@ -107,18 +107,18 @@
     {
       "step": "A damaged database is reported, and restoring the backup recovers it",
       "ok": true,
-      "ms": 988
+      "ms": 953
     },
     {
       "step": "With no model server, a run fails clearly and the application stays up",
       "ok": true,
-      "ms": 13755,
+      "ms": 13270,
       "detail": "Cannot reach the model endpoint at 127.0.0.1:9."
     },
     {
       "step": "Release checks pass on a committed tree",
       "ok": true,
-      "ms": 4946,
+      "ms": 15952,
       "detail": "16 checks, none failed"
     }
   ]

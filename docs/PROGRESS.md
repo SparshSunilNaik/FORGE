@@ -44,6 +44,8 @@ and the review were done by hand on macOS only.
 - With its thinking switched off, `qwen3:4b` wrote its thoughts into the answer. The setting is now left
   to the server.
 - The CLI could not be built on Windows when the temporary folder was on another drive.
+- In Node.js 22, files stayed open when visitors left in the middle of a download. CI found it, after
+  local tests with Node.js 26 had passed.
 - A workbench link opened in a tab that already showed the workbench did nothing.
 
 ## Open
