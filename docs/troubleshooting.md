@@ -15,7 +15,7 @@ has a code, which `--json` shows.
 | The database is newer than the application | Upgrade the application, or restore a backup from before |
 | `forge upgrade` exits with 3 | Something overlaps. See [Upgrades](upgrades.md) |
 | A change was interrupted | `forge upgrade --recover` |
-| A Local AI assistant made with 1.0.0 opens with “session is not defined” and an empty menu of models | A defect in 1.0.0. Add the line `let session;` to `public/app.js`, next to the other `let` lines. Without it, the page works once you send a first message |
+| A Local AI assistant made with 1.0.0 opens with “session is not defined” and an empty menu of models | Fixed in 1.0.1 for new projects. In yours, add the line `let session;` to `public/app.js`, next to the other `let` lines. See [Upgrades](upgrades.md) |
 | The workbench asks for a link | Run `forge workbench` and open what it prints |
 | An approval is `interrupted` | The application stopped during the action. Check whether it happened, then ask again |
 | A setting has no effect | `forge inspect --settings` shows each value and where it comes from |

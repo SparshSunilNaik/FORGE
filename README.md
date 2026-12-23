@@ -21,13 +21,13 @@ You need Node.js 22.18 or newer. FORGE is not on npm. Download the
 [latest release](https://github.com/SparshSunilNaik/FORGE/releases/latest) and install it:
 
 ```sh
-gh release download v1.0.0 -R SparshSunilNaik/FORGE
-npm install --global ./forge-foundation-cli-1.0.0.tgz
+gh release download v1.0.1 -R SparshSunilNaik/FORGE
+npm install --global ./forge-foundation-cli-1.0.1.tgz
 forge doctor
 forge workbench
 ```
 
-Or build this repository, which is newer and carries the Apache license:
+Or build this repository:
 
 ```sh
 npm ci
@@ -51,10 +51,10 @@ Each is ordinary TypeScript with its own tests. Add [capabilities](docs/capabili
 
 ## State
 
-The latest release is 1.0.0. It is complete for its [documented scope](docs/PROGRESS.md) and not published to a package
+The latest release is 1.0.1. It is complete for its [documented scope](docs/PROGRESS.md) and not published to a package
 registry. That page says what was tested, how, and what is missing. FORGE is in maintenance: fixes, but no
 planned features. The main limits: one computer with SQLite, no sandbox for tools, and model support
-verified with Ollama only. Version 1.0.0 was tested on macOS with Node.js 26. Linux, Windows and older versions
+verified with Ollama only. Version 1.0.1 was tested on macOS with Node.js 26. Linux, Windows and older versions
 of Node.js were last tested with an earlier commit.
 
 ## Work on FORGE
@@ -80,5 +80,5 @@ license. Copyright 2026 Sparsh Sunil Naik. The parts of others that it includes 
 Applications that you create contain code from FORGE. Keep `vendor/forge/LICENSE` and `vendor/forge/NOTICE` when you
 pass them on. For your own code, choose any license you like.
 
-The license holds for this repository from version 1.0.1 on. The published archives of 0.9.0 and 1.0.0 are older and
+The license holds from version 1.0.1 on. The published archives of 0.9.0 and 1.0.0 are older and
 do not contain it.

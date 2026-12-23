@@ -8,12 +8,12 @@ administrator rights, no account and no paid service.
 FORGE is not on npm. Install the [latest release](https://github.com/SparshSunilNaik/FORGE/releases/latest):
 
 ```sh
-gh release download v1.0.0 -R SparshSunilNaik/FORGE
-npm install --global ./forge-foundation-cli-1.0.0.tgz
+gh release download v1.0.1 -R SparshSunilNaik/FORGE
+npm install --global ./forge-foundation-cli-1.0.1.tgz
 forge doctor
 ```
 
-Or build the repository, which is newer and carries the Apache license:
+Or build the repository:
 
 ```sh
 npm ci

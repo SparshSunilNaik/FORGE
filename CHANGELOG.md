@@ -1,7 +1,15 @@
 # Changelog
 
-## 1.0.1, not released yet
+## 1.0.1, 2026-12-23
 
+A correction for the Local AI assistant, and the first release with a license.
+
+- **Fixed:** the page of `local-ai-web` opened with “session is not defined” and an empty menu of models, until a
+  first message was sent. It now opens with its models. **Projects made with 1.0.0 keep the defect**, because the page
+  is theirs: see [Upgrades](docs/upgrades.md).
+- **Fixed:** the menu starts with the model from the settings, `models.model`, as its guide says. It would have started
+  with the first model that is installed. A model that you choose in the page still counts more.
+- A test in a real browser covers the first page, and `npm run check` finds undeclared names in the pages of blueprints.
 - FORGE is open source, under the [Apache License 2.0](LICENSE). This holds for the repository from this version
   on. The archives of 0.9.0 and 1.0.0 were published before and do not contain the license.
 - Generated applications contain `vendor/forge/LICENSE` and `vendor/forge/NOTICE`, which cover the parts that come

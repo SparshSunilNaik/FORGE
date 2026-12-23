@@ -4,8 +4,8 @@ Updated 2026-12-23. This page records what exists and what was verified, and by 
 
 ## State
 
-Version 1.0.0 is the first stable release, and the latest one. The repository is at 1.0.1, which adds the license
-and is not released. FORGE is in **maintenance mode**: defects and security problems get
+Version 1.0.1 is the latest release. It corrects the Local AI assistant of 1.0.0, the first stable version, and is the
+first one with a license. FORGE is in **maintenance mode**: defects and security problems get
 fixed, and no features are planned. Nothing is published to npm or PyPI.
 
 | Part | State | Verified by |
@@ -22,14 +22,15 @@ fixed, and no features are planned. Nothing is published to npm or PyPI.
 | Documentation | Complete | Examples run as tests. Links and commands are checked |
 | Security review | [Three reviews by AI models with 28 findings, all fixed](evidence/security-review.md). No review by a human | Tests, and the reviewers' most serious attacks repeated after the fixes |
 
-**Version 1.0.0 was verified on one computer only**, with macOS on Apple silicon and Node.js 26. GitHub Actions was
-switched off for it, because the monthly quota was used up. The last run of CI on Linux, macOS and
+**Versions 1.0.0 and 1.0.1 were verified on one computer only**, with macOS on Apple silicon and Node.js 26. GitHub Actions was
+switched off for them, because the monthly quota was used up. The last run of CI on Linux, macOS and
 Windows, with Node.js 22, 24 and 26, passed for [commit `27105bd`](https://github.com/SparshSunilNaik/FORGE/commit/27105bd4f1ce3f72d6237375e642c313145101a4), before the
 changes of 1.0.0 (run 51280292600, which GitHub does not show while Actions are switched off). It says nothing about them.
 
 ## Decisions
 
-- FORGE is under the Apache License 2.0 since 2026-12-23. The releases 0.9.0 and 1.0.0 are older and carry no license.
+- FORGE is under the Apache License 2.0 since 2026-12-23. Release 1.0.1 is the first that carries it. The archives of 0.9.0 and
+  1.0.0 are older and do not.
 - Packages use the scope `@forge-foundation`, because `@forge` belongs to another company on npm.
 - Generated projects carry the FORGE packages as archives in `vendor/forge`. They need no FORGE
   registry, service or CLI to run.
@@ -57,14 +58,15 @@ changes of 1.0.0 (run 51280292600, which GitHub does not show while Actions are 
 - The workbench ran code of a project just to show whether it was running.
 - The page that creates a project kept saying “Building” after the installation had ended.
 - The palette of the new workbench broke the page in browsers whose `scrollIntoView` returns a promise.
+- The page of a Local AI assistant made with 1.0.0 used a variable that it did not declare. It opened with an error and
+  an empty menu of models, until a first message was sent. The browser test started with a message and missed it. It was
+  found while the pictures for the website were made, and fixed in 1.0.1. [Projects made with 1.0.0](upgrades.md)
+  need one line.
+- The same menu ignored the model from the settings. This showed once it worked again. Fixed in 1.0.1.
 
 ## Open
 
-- **A known defect in 1.0.0:** the page of a Local AI assistant uses a variable that it does not declare. It opens with
-  an error and an empty menu of models, until a first message is sent. The browser test starts with a message and
-  missed it. It was found on 2026-12-23, while the pictures for the website were made. One line
-  [corrects it](troubleshooting.md). The blueprint in this repository still has the defect.
-- **Not verified for 1.0.0:** Linux, Windows, and Node.js 22 and 24. Run CI when it is available again.
+- **Not verified for 1.0.0 and 1.0.1:** Linux, Windows, and Node.js 22 and 24. Run CI when it is available again.
 - **Not verified:** hosted model services, MCP servers over HTTP in real use, and power loss.
 - **Not offered:** PostgreSQL, a sandbox for tools, encryption of databases, and a Python SDK beyond the client.
 - The fixes that followed the security reviews were not reviewed independently.

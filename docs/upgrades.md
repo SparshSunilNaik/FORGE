@@ -27,6 +27,19 @@ forge upgrade --resolve src/forge/http.ts=mine
 forge upgrade --resolve src/forge/http.ts=theirs
 ```
 
+## From 1.0.0 to 1.0.1
+
+The page of a Local AI assistant made with 1.0.0 opens with “session is not defined” and an empty menu of models.
+`public/app.js` is yours, so the upgrade leaves it alone. Add one line to it, before `let conversationId;`:
+
+```js
+let session;
+```
+
+Then reload the page. The menu now works, and starts with the first model that is installed. To start with the model from
+your settings, take over the changes in `public/app.js`, `src/server.ts` and `src/chat.ts` from a fresh project,
+as described below. The other blueprints had no such defect.
+
 ## From 0.9 to 1.0
 
 Projects made with 0.9 from `agent-harness` or `local-ai-web` keep the sign-in in a cookie. Browsers send
