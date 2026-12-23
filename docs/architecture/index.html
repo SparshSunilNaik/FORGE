@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Architecture | FORGE</title>
+<meta name="description" content="How the parts of the repository fit together. Documentation of FORGE.">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#141310">
+<link rel="canonical" href="https://sparshsunilnaik.github.io/FORGE/docs/architecture/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="FORGE">
+<meta property="og:title" content="Architecture | FORGE">
+<meta property="og:description" content="How the parts of the repository fit together. Documentation of FORGE.">
+<meta property="og:url" content="https://sparshsunilnaik.github.io/FORGE/docs/architecture/">
+<meta property="og:image" content="https://sparshsunilnaik.github.io/FORGE/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The FORGE wordmark beside an application taken apart into machined blocks, lit from below: Build the foundation once. Build better on top of it.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/FORGE/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/FORGE/icon-180.png">
+<link rel="preload" href="/FORGE/assets/archivo-e3a28ead.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/FORGE/assets/martian-mono-f9c1655c.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/FORGE/assets/style-1d839c4e.css">
+<script type="module" src="/FORGE/assets/docs-IJPXVTC7.js"></script>
+</head>
+<body class="light doc">
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="home" href="/FORGE/" aria-label="FORGE, start page"><svg class="wordmark" viewBox="0 0 91 20" role="img" aria-label="FORGE"><path d="M4 0h11v5H5v3h8v5H5v7H0V4z"/><path fill-rule="evenodd" d="M22 0h8l4 4v12l-4 4h-8l-4-4V4zm2 5-1 1v8l1 1h4l1-1V6l-1-1z"/><path class="hearth" d="m24 5-1 1v8l1 1h4l1-1V6l-1-1z"/><path fill-rule="evenodd" d="M37 0h12l4 4v5l-2.500 2.500L53 14v6h-5v-5l-2-2h-4v7h-5zm5 5v3h5l1-1V6l-1-1z"/><path d="M60 0h8l4 4v2h-5V5h-5l-1 1v8l1 1h5v-2h-3V9h8v7l-4 4h-8l-4-4V4z"/><path d="M75 0h16v5H80v3h9v4h-9v3h11v5H75z"/></svg></a>
+  <a class="version" href="https://github.com/SparshSunilNaik/FORGE/releases/tag/v1.0.1">1.0.1<span class="hidden"> is the current release</span></a>
+  <button class="menu" type="button" aria-expanded="false" aria-controls="nav">Menu</button>
+  <nav id="nav" aria-label="Main">
+    <a href="/FORGE/#architecture">Architecture</a><a href="/FORGE/#blueprints">Blueprints</a><a href="/FORGE/#workbench">Workbench</a><a href="/FORGE/#start">Get started</a><a href="/FORGE/docs/">Docs</a><a href="/FORGE/reference/">Reference</a>
+    <a class="button quiet" href="https://github.com/SparshSunilNaik/FORGE">GitHub</a>
+  </nav>
+</header>
+<main id="main" tabindex="-1"><div class="doc-frame"><nav class="side" aria-label="Documentation"><div class="on-wide"><h2>Getting started</h2><a href="/FORGE/docs/getting-started/">Getting started</a><a href="/FORGE/docs/workbench/">The Workbench</a><a href="/FORGE/docs/blueprints/">Blueprints</a><h2>Building with FORGE</h2><a href="/FORGE/docs/capabilities/">Capabilities</a><a href="/FORGE/docs/models/">Models</a><a href="/FORGE/docs/data/">Data, jobs and backups</a><a href="/FORGE/docs/access/">Tools, access and approvals</a><a href="/FORGE/docs/python/">Python client</a><h2>Maintaining applications</h2><a href="/FORGE/docs/upgrades/">Upgrades</a><a href="/FORGE/docs/security/">Security</a><a href="/FORGE/docs/troubleshooting/">Troubleshooting</a><h2>Reference</h2><a href="/FORGE/docs/cli/">Command line</a><a href="/FORGE/docs/sdk/">SDK</a><a href="/FORGE/docs/architecture/" aria-current="page">Architecture</a><a href="/FORGE/docs/progress/">What was verified</a><a href="/FORGE/docs/releasing/">Releasing FORGE</a><h2>Look up</h2><a href="/FORGE/reference/">Capabilities and packages</a></div><details class="on-narrow"><summary>All pages</summary><h2>Getting started</h2><a href="/FORGE/docs/getting-started/">Getting started</a><a href="/FORGE/docs/workbench/">The Workbench</a><a href="/FORGE/docs/blueprints/">Blueprints</a><h2>Building with FORGE</h2><a href="/FORGE/docs/capabilities/">Capabilities</a><a href="/FORGE/docs/models/">Models</a><a href="/FORGE/docs/data/">Data, jobs and backups</a><a href="/FORGE/docs/access/">Tools, access and approvals</a><a href="/FORGE/docs/python/">Python client</a><h2>Maintaining applications</h2><a href="/FORGE/docs/upgrades/">Upgrades</a><a href="/FORGE/docs/security/">Security</a><a href="/FORGE/docs/troubleshooting/">Troubleshooting</a><h2>Reference</h2><a href="/FORGE/docs/cli/">Command line</a><a href="/FORGE/docs/sdk/">SDK</a><a href="/FORGE/docs/architecture/" aria-current="page">Architecture</a><a href="/FORGE/docs/progress/">What was verified</a><a href="/FORGE/docs/releasing/">Releasing FORGE</a><h2>Look up</h2><a href="/FORGE/reference/">Capabilities and packages</a></details></nav><article class="prose"><h1 id="architecture-and-decisions">Architecture and decisions</h1><div class="code"><pre tabindex="0" aria-label="Example"><code>   forge (CLI)  ──────────────  workbench (optional, in the browser)
+        │                            │
+        └────── project engine ──────┘        creates, checks, upgrades
+                     │
+          blueprints + capabilities           templates, copied into projects
+                     │
+   ─ ─ ─ ─ ─ ─ ─ ─ ─ ┼ ─ ─ ─ ─ ─ ─ ─ ─        below: inside your application
+                     │
+   your code ── src/forge/ ── packages in vendor/forge/</code></pre><button type="button" class="copy" data-copy>Copy<span class="hidden"> example</span></button></div><p>A generated application contains everything it needs. It has no connection to the CLI, the workbench
+or any FORGE server, because there is none.</p><p><strong>Packages.</strong> <code>core</code> has the life cycle and errors, and depends only on zod. <code>permissions</code>, <code>storage</code>,
+<code>http</code> and <code>config</code> stand on it, and the others on those. <code>npm run check</code> refuses circular
+dependencies, undeclared imports and packages without tests.</p><p><strong>One request, one id.</strong> A correlation id begins with a request and is stored with its run, approvals,
+jobs and audit events.</p><h2 id="decisions">Decisions</h2><p>Each one states what was given up.</p><p><strong>TypeScript on Node.js for everything.</strong> The CLI, applications and browser share one language and one
+set of types, and Node.js 22 runs TypeScript directly. Python programs use the
+<a href="/FORGE/docs/python/">HTTP API</a> instead of a second implementation that would lag behind.</p><p><strong>SQLite, through <code>node:sqlite</code>.</strong> Nothing to install, one file to back up, real transactions. One
+computer only. Node.js 22 and 24 still call the module experimental, so <code>storage</code> is the only package
+that touches it. PostgreSQL was left out, because an interface without a tested second implementation
+is a guess.</p><p><strong>Packages travel inside the project.</strong> <code>vendor/forge/*.tgz</code> makes a project work without a registry
+and keeps old projects buildable. It adds about a quarter of a megabyte to a repository.</p><p><strong>Two owners of files.</strong> FORGE maintains <code>src/forge/</code>, you own the rest. This is what makes upgrades
+safe: there is no guessing about whose change wins. The price is that improvements to files you own
+reach new projects only.</p><p><strong>Three-way merges, all or nothing.</strong> <code>.forge/base</code> keeps what was generated, so that a merge knows
+your changes. A journal makes the change of many files recoverable.</p><p><strong>A small HTTP server instead of a framework.</strong> Routes must state who may call them, and there is no
+default. It does JSON, event streams and files, and nothing else. Use a framework when you need one.</p><p><strong>Jobs in the same database.</strong> Work and data commit together. Throughput is limited to what one SQLite
+file can take, which is plenty for one computer.</p><p><strong>At least once for jobs, at most once for tools and approvals.</strong> Repeating a job is safe if it is
+written for that. Repeating a tool call that an agent asked for may not be. So FORGE reports an unknown
+outcome instead of trying again.</p><p><strong>A CLI first.</strong> Everything can be scripted, and the workbench adds views, not abilities.</p><p><strong>The name <code>@forge-foundation</code>.</strong> The scope <code>@forge</code> on npm belongs to another company.</p><h2 id="existing-harnesses">Existing harnesses</h2><p>FORGE does not look for other harnesses on your computer, and never changes one by itself. To bring an existing one
+closer to it, there are three independent ways, from small to large:</p><ol><li><strong>Watch.</strong> An application that offers <code>/api/session</code>, <code>/api/runs</code>, <code>/api/approvals</code>, <code>/api/jobs</code> and
+<code>/api/audit</code> as in <code>contracts/</code> can be shown by the workbench, if it is also a FORGE project.</li><li><strong>Offer or use tools.</strong> An MCP server lets a FORGE agent use another harness, and the other way
+round, through the same permissions and approvals.</li><li><strong>Adopt parts.</strong> <code>forge init --with audit</code> adds single capabilities to a Node.js project and leaves
+its source files alone. Do it on a branch. Moving data needs a migration written for that harness.</li></ol><p class="source"><a href="https://github.com/SparshSunilNaik/FORGE/blob/main/docs/architecture.md">This page on GitHub</a></p></article></div></main>
+<footer class="foot">
+  <div class="foot-top">
+    <a class="license" href="https://github.com/SparshSunilNaik/FORGE/blob/main/LICENSE">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 4h24l16 16v24L44 60H20L4 44V20z"/><path class="fill" d="M27 22h10l5 5v10l-5 5H27l-5-5V27z"/></svg>
+      <span><strong>Apache License 2.0</strong><span>Free and open source, for commercial use too, under the terms of the license.</span></span>
+    </a>
+    <nav aria-label="More">
+      <div><h2>Use</h2><a href="/FORGE/docs/getting-started/">Getting started</a><a href="/FORGE/docs/">Documentation</a><a href="/FORGE/reference/">Reference</a><a href="https://github.com/SparshSunilNaik/FORGE/releases/tag/v1.0.1">Release 1.0.1</a></div>
+      <div><h2>Trust</h2><a href="/FORGE/docs/security/">Security</a><a href="/FORGE/docs/progress/">What was verified</a><a href="https://github.com/SparshSunilNaik/FORGE/blob/main/docs/evidence/security-review.md">Security reviews</a><a href="https://github.com/SparshSunilNaik/FORGE/blob/main/CHANGELOG.md">Changelog</a></div>
+      <div><h2>Take part</h2><a href="https://github.com/SparshSunilNaik/FORGE">Source code</a><a href="https://github.com/SparshSunilNaik/FORGE/blob/main/CONTRIBUTING.md">Contributing</a><a href="https://github.com/SparshSunilNaik/FORGE/issues">Issues</a><a href="https://github.com/SparshSunilNaik/FORGE/blob/main/SECURITY.md">Report a security problem</a></div>
+    </nav>
+  </div>
+  <div class="foot-mark" aria-hidden="true"><svg class="wordmark" viewBox="0 0 91 20"><path d="M4 0h11v5H5v3h8v5H5v7H0V4z"/><path fill-rule="evenodd" d="M22 0h8l4 4v12l-4 4h-8l-4-4V4zm2 5-1 1v8l1 1h4l1-1V6l-1-1z"/><path class="hearth" d="m24 5-1 1v8l1 1h4l1-1V6l-1-1z"/><path fill-rule="evenodd" d="M37 0h12l4 4v5l-2.500 2.500L53 14v6h-5v-5l-2-2h-4v7h-5zm5 5v3h5l1-1V6l-1-1z"/><path d="M60 0h8l4 4v2h-5V5h-5l-1 1v8l1 1h5v-2h-3V9h8v7l-4 4h-8l-4-4V4z"/><path d="M75 0h16v5H80v3h9v4h-9v3h11v5H75z"/></svg></div>
+  <p class="foot-line">Copyright 2026 Sparsh Sunil Naik. This website collects nothing: no cookies, no analytics, no requests to anyone else.</p>
+</footer>
+<div class="hidden" role="status" id="said"></div>
+</body>
+</html>
