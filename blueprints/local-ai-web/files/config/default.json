@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "http": { "host": "127.0.0.1", "port": 4320 },
+  "models": { "provider": "ollama", "baseUrl": "http://127.0.0.1:11434", "model": "" },
+  "chat": { "contextTokens": 8192, "reasoning": false }
+}

@@ -11,6 +11,31 @@ export interface Cleanup {
   after(fn: () => void | Promise<void>): void;
 }
 
+const cleanups = new WeakMap<Cleanup, Array<() => void | Promise<void>>>();
+
+/**
+ * Undo something after the test, last registered first, so that an application stops before its
+ * folder is deleted. `node:test` itself runs `after` hooks in the other order and skips the rest
+ * when one fails; here all of them run, and then the first error is reported.
+ */
+export function onCleanup(t: Cleanup, fn: () => void | Promise<void>): void {
+  const existing = cleanups.get(t);
+  if (existing) return void existing.push(fn);
+  const stack = [fn];
+  cleanups.set(t, stack);
+  t.after(async () => {
+    const errors: unknown[] = [];
+    for (let next = stack.pop(); next; next = stack.pop()) {
+      try {
+        await next();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length > 0) throw errors[0];
+  });
+}
+
 /** A clock that moves only when told to. */
 export class ManualClock implements Clock {
   #now: number;
@@ -39,14 +64,14 @@ export function sequentialIds(): IdSource {
 export function tempDir(t: Cleanup, prefix = 'forge-test-'): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
   // Windows can hold files briefly after a process ends.
-  t.after(() => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
+  onCleanup(t, () => rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
   return dir;
 }
 
 /** A migrated database. In memory unless a path is given. */
 export function testDatabase(t: Cleanup, migrations: readonly MigrationSet[] = [], path = ':memory:'): SqliteDatabase {
   const db = openDatabase({ path });
-  t.after(() => db.close());
+  onCleanup(t, () => db.close());
   migrate(db, migrations);
   return db;
 }

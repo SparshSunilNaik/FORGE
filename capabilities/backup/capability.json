@@ -1,0 +1,6 @@
+{
+  "id": "backup", "title": "Backup", "module": "backup",
+  "description": "Verified snapshots with retention, and safe restore.",
+  "packages": ["backup"], "requires": ["storage"],
+  "files": [{ "from": "backup.ts", "to": "src/forge/backup.ts", "owner": "forge" }]
+}

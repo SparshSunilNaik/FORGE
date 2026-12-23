@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>__FORGE_TITLE__</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>__FORGE_TITLE__</h1>
+      <nav id="nav" aria-label="Sections" hidden>
+        <a href="#runs">Runs</a>
+        <a href="#approvals">Approvals <span id="pending"></span></a>
+        <a href="#audit" id="audit-link">Audit log</a>
+      </nav>
+      <button id="logout" type="button" hidden>Sign out</button>
+    </header>
+    <p id="notice" role="alert" hidden></p>
+    <main id="main" tabindex="-1"></main>
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+{
+  "id": "local-ai-web",
+  "title": "Local AI application",
+  "description": "A private chat application in the browser, with a local model and saved conversations.",
+  "version": "1.0.0",
+  "capabilities": ["http", "storage", "backup", "local-access", "models"]
+}

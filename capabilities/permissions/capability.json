@@ -1,0 +1,6 @@
+{
+  "id": "permissions", "title": "Permissions",
+  "description": "Roles, permissions, ownership and delegation, in one policy file.",
+  "packages": ["permissions"], "requires": [],
+  "files": [{ "from": "policy.ts", "to": "src/policy.ts", "owner": "you" }]
+}

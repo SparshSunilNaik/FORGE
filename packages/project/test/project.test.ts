@@ -1,0 +1,137 @@
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { applyPlan, contentHash, create, envPrefixFor, fileStates, findProject, planAdd, planCreate, planInit, planRemove, projectChecks, readManifest, render, scanForSecrets } from '@forge-foundation/project';
+import { tempDir } from '@forge-foundation/testing';
+import { change, edit, makeAssets, newProject, put, snapshot } from './fixtures.ts';
+
+test('the same inputs give the same project, and every blueprint is complete', (t) => {
+  const assets = makeAssets(t);
+  for (const [id, blueprint] of assets.blueprints) {
+    const selection = { name: 'my-app', envPrefix: 'MY_APP_', blueprint: id, capabilities: blueprint.capabilities };
+    const [a, b] = [render(assets, selection), render(assets, selection)];
+    assert.deepEqual([...a.files.keys()], [...b.files.keys()]);
+    for (const [path, file] of a.files) {
+      assert.equal(contentHash(path, file.content), contentHash(path, b.files.get(path)!.content));
+      assert.doesNotMatch(file.content.toString('latin1'), /__FORGE_/, `${id}: ${path} has an unfilled placeholder`);
+    }
+    for (const path of ['README.md', 'SECURITY.md', 'CHANGELOG.md', '.gitignore', 'src/main.ts', 'config/default.json']) assert.ok(a.files.has(path), `${id} has ${path}`);
+  }
+});
+
+test('create refuses unsafe names and folders with content', (t) => {
+  const assets = makeAssets(t);
+  const dir = tempDir(t);
+  for (const name of ['Bad Name', '../up', 'a/b', '1st', '-x', 'x-', '']) assert.throws(() => planCreate(assets, { root: join(dir, 'x'), name, blueprint: 'minimal-service' }), { code: 'NAME_INVALID' }, name);
+  put(dir, 'taken/file.txt', 'mine');
+  assert.throws(() => planCreate(assets, { root: join(dir, 'taken'), blueprint: 'minimal-service' }), { code: 'DIRECTORY_NOT_EMPTY' });
+  assert.throws(() => planCreate(assets, { root: join(dir, 'x'), blueprint: 'nope' }), { code: 'BLUEPRINT_UNKNOWN' });
+  assert.equal(envPrefixFor('2nd-app'), 'APP_2ND_APP_');
+});
+
+test('create can start with an empty Git repository', (t) => {
+  const dir = tempDir(t);
+  put(dir, '.git/HEAD', 'ref: refs/heads/main\n');
+  create(planCreate(makeAssets(t), { root: dir, name: 'app', blueprint: 'minimal-service' }));
+  assert.ok(existsSync(join(dir, 'src/main.ts')) && existsSync(join(dir, '.git/HEAD')));
+});
+
+test('add brings requirements, and remove takes back exactly what add brought', (t) => {
+  const assets = makeAssets(t);
+  const root = newProject(t, assets);
+  const before = snapshot(root, /^\.forge\//);
+  applyPlan(root, planAdd(assets, root, ['jobs']));
+  assert.ok(existsSync(join(root, 'src/forge/storage.ts')) && existsSync(join(root, 'src/migrations.ts')));
+  assert.match(readFileSync(join(root, 'src/forge/index.ts'), 'utf8'), /migrations: \[\.\.\.jobs\.migrations\]/);
+  assert.throws(() => planAdd(assets, root, ['jobs']), { code: 'CAPABILITY_PRESENT' });
+  assert.throws(() => planAdd(assets, root, ['nope']), { code: 'CAPABILITY_UNKNOWN' });
+  assert.throws(() => planRemove(assets, root, ['storage']), { code: 'CAPABILITY_IN_USE' });
+  assert.throws(() => planRemove(assets, root, ['mcp']), { code: 'CAPABILITY_ABSENT' });
+  applyPlan(root, planRemove(assets, root, ['jobs', 'storage']));
+  assert.deepEqual(snapshot(root, /^\.forge\//), before);
+});
+
+test('remove is refused while your code uses the capability, and keeps files you changed', (t) => {
+  const assets = makeAssets(t);
+  const root = newProject(t, assets);
+  applyPlan(root, planAdd(assets, root, ['jobs']));
+  put(root, 'src/mine.ts', "import { Jobs } from '@forge-foundation/jobs';\nexport default Jobs;\n");
+  assert.equal(change(planRemove(assets, root, ['jobs']), 'src/mine.ts')!.kind, 'conflict');
+  put(root, 'src/mine.ts', "const lazy = () => import('./forge/jobs.ts');\nexport default lazy;\n");
+  assert.equal(change(planRemove(assets, root, ['jobs']), 'src/mine.ts')!.kind, 'conflict', 'dynamic imports count too');
+  put(root, 'src/mine.ts', 'export {};\n');
+  writeFileSync(join(root, 'src/jobs.ts'), 'export const jobs = () => [];\n');
+  const plan = planRemove(assets, root, ['jobs']);
+  assert.equal(change(plan, 'src/jobs.ts')!.kind, 'keep');
+  applyPlan(root, plan);
+  assert.ok(existsSync(join(root, 'src/jobs.ts')));
+});
+
+test('add does not replace a file of yours that has the same name', (t) => {
+  const assets = makeAssets(t);
+  const root = newProject(t, assets);
+  put(root, 'src/migrations.ts', '// mine\n');
+  put(root, 'src/forge/storage.ts', '// mine too\n');
+  const plan = planAdd(assets, root, ['storage']);
+  assert.equal(change(plan, 'src/migrations.ts')!.kind, 'keep');
+  assert.equal(change(plan, 'src/forge/storage.ts')!.kind, 'conflict');
+});
+
+test('init adopts a project without touching its files', (t) => {
+  const assets = makeAssets(t);
+  const root = tempDir(t);
+  put(root, 'package.json', JSON.stringify({ name: '@me/Old_App', type: 'module', scripts: { test: 'mine' }, dependencies: { a: '1.0.0' } }));
+  put(root, 'tsconfig.json', '{ "mine": true }');
+  put(root, '.gitignore', 'mine');
+  const plan = planInit(assets, { root, capabilities: ['storage'] });
+  assert.deepEqual(plan.changes.filter((item) => item.kind === 'conflict'), []);
+  applyPlan(root, plan);
+  assert.equal(readFileSync(join(root, 'tsconfig.json'), 'utf8'), '{ "mine": true }');
+  assert.equal(readFileSync(join(root, '.gitignore'), 'utf8'), 'mine');
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+  assert.deepEqual([pkg.scripts, pkg.dependencies.a], [{ test: 'mine' }, '1.0.0']);
+  assert.equal(readManifest(root).blueprint, null);
+  assert.equal(readManifest(root).name, 'old-app');
+  assert.throws(() => planInit(assets, { root, capabilities: [] }), { code: 'ALREADY_A_PROJECT' });
+  assert.equal(findProject(join(root, 'src')), root);
+});
+
+test('init needs an ES module package', (t) => {
+  const assets = makeAssets(t);
+  const root = tempDir(t);
+  assert.throws(() => planInit(assets, { root, capabilities: [] }), { code: 'PACKAGE_JSON_MISSING' });
+  put(root, 'package.json', '{ "name": "x" }');
+  assert.throws(() => planInit(assets, { root, capabilities: [] }), { code: 'PACKAGE_NOT_ESM' });
+});
+
+test('doctor reports missing, changed and altered files', async (t) => {
+  const assets = makeAssets(t);
+  const root = newProject(t, assets);
+  assert.ok(fileStates(root, readManifest(root)).every((file) => file.state === 'unchanged'));
+  const status = async (id: string) => (await projectChecks(root, assets)).find((item) => item.id === id)!;
+  assert.equal((await status('files')).status, 'pass');
+  assert.deepEqual([(await status('packages')).status, (await status('packages')).hint], ['fail', 'Run "npm install".']);
+  edit(join(root, 'src/forge/http.ts'), 'settings', 'settings ');
+  assert.equal((await status('files')).status, 'warn');
+  writeFileSync(join(root, 'vendor/forge/forge-foundation-core-1.0.0.tgz'), 'tampered');
+  assert.match((await status('packages')).message, /Altered/);
+  put(root, 'package-lock.json', JSON.stringify({ packages: { 'node_modules/@forge-foundation/core': { resolved: 'https://registry.npmjs.org/x.tgz' } } }));
+  assert.equal((await status('lockfile')).status, 'fail', 'a package of the same name from the registry is somebody else’s');
+  writeFileSync(join(root, '.forge/manifest.json'), '{');
+  assert.equal((await status('manifest')).status, 'fail');
+});
+
+test('the secret scan finds likely secrets without repeating them', (t) => {
+  const root = tempDir(t);
+  // Put together here so that this file does not look like a leak itself.
+  put(root, 'a.ts', `const ok = 1;\nconst key = '${'AKIA' + 'ABCDEFGHIJKLMNOP'}';\n`);
+  put(root, 'b.env', `URL=${'postgres://user:' + 'hunter22secret@db.example.com'}\n`);
+  put(root, 'c.pem', 'x');
+  put(root, '.env', 'A=1');
+  put(root, '.env.example', 'A=');
+  put(root, 'd.md', `${'ghp_' + 'a'.repeat(36)} forge:allow-secret\nhttps://user@example.com and env:API_KEY`);
+  const found = scanForSecrets(root, ['a.ts', 'b.env', 'c.pem', '.env', '.env.example', 'd.md', 'gone.ts']);
+  assert.deepEqual(found.map(({ path, line }) => [path, line]), [['a.ts', 2], ['b.env', 1], ['c.pem', 0], ['.env', 0]]);
+  assert.doesNotMatch(JSON.stringify(found), /AKIA|hunter/);
+});

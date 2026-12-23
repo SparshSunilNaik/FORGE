@@ -1,0 +1,9 @@
+{
+  "id": "tools", "title": "Tools", "module": "tools",
+  "description": "Typed tools behind one gateway for permissions, approval, limits and audit.",
+  "packages": ["tools"], "requires": ["permissions", "approvals", "audit"],
+  "files": [
+    { "from": "tools.ts", "to": "src/forge/tools.ts", "owner": "forge" },
+    { "from": "tools-extension.ts", "to": "src/tools.ts", "owner": "you" }
+  ]
+}

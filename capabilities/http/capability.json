@@ -1,0 +1,9 @@
+{
+  "id": "http", "title": "HTTP server", "module": "http",
+  "description": "Routes, health endpoints, event streams and static files, closed by default.",
+  "packages": ["http", "permissions"], "requires": [],
+  "files": [
+    { "from": "http.ts", "to": "src/forge/http.ts", "owner": "forge" },
+    { "from": "server.ts", "to": "src/server.ts", "owner": "you" }
+  ]
+}

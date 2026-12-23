@@ -1,0 +1,6 @@
+{
+  "id": "audit", "title": "Audit log", "module": "audit", "migrations": true,
+  "description": "Append-only, redacted record of security-relevant actions.",
+  "packages": ["audit"], "requires": ["storage"],
+  "files": [{ "from": "audit.ts", "to": "src/forge/audit.ts", "owner": "forge" }]
+}

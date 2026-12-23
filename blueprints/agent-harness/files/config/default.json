@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "http": { "host": "127.0.0.1", "port": 4330 },
+  "models": { "provider": "ollama", "baseUrl": "http://127.0.0.1:11434", "model": "" },
+  "agent": { "maxSteps": 12, "scope": ["workspace:*", "time:read"] },
+  "approvals": { "decisionMinutes": 60, "executionMinutes": 15, "requireSecondPerson": false }
+}

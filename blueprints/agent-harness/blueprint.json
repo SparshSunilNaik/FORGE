@@ -1,0 +1,8 @@
+{
+  "id": "agent-harness",
+  "title": "Agent harness",
+  "description": "An agent with typed tools, permissions, human approval, durable runs, an audit log and a small console.",
+  "version": "1.0.0",
+  "capabilities": ["http", "storage", "backup", "permissions", "auth", "audit", "approvals", "jobs", "tools", "models"],
+  "scripts": { "admin": "node src/admin.ts" }
+}

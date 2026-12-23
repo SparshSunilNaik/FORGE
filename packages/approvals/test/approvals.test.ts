@@ -7,7 +7,7 @@ import { ApprovalEngine, approvalMigrations, type ApprovalRequest } from '@forge
 import { ForgeError } from '@forge-foundation/core';
 import { Policy, delegate, type Principal } from '@forge-foundation/permissions';
 import { openDatabase } from '@forge-foundation/storage';
-import { ManualClock, tempDir, testDatabase } from '@forge-foundation/testing';
+import { ManualClock, onCleanup, tempDir, testDatabase } from '@forge-foundation/testing';
 
 const policy = new Policy({ operator: { permissions: ['approvals:decide'] }, user: { permissions: [] } });
 const ann: Principal = { id: 'ann', kind: 'user', roles: ['operator'] };
@@ -154,7 +154,7 @@ test('approvals survive a restart; one that was executing is flagged and never r
   const failure = await promisify(execFile)(process.execPath, ['--input-type=module', '-e', program], { cwd: import.meta.dirname }).then(() => assert.fail('should die'), (error: { stdout: string }) => error);
   const [crashed, waiting] = JSON.parse(failure.stdout) as [string, string];
   const db = openDatabase({ path });
-  t.after(() => db.close());
+  onCleanup(t, () => db.close());
   const engine = new ApprovalEngine({ db, policy });
   assert.deepEqual((await engine.recoverInterrupted()).map((approval) => approval.id), [crashed]);
   const requester: Principal = { id: 'svc', kind: 'service', roles: [] };

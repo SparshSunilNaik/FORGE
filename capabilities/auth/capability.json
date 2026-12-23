@@ -1,0 +1,6 @@
+{
+  "id": "auth", "title": "Accounts and tokens", "module": "auth", "migrations": true,
+  "description": "Password users, sessions and API tokens, stored only as hashes.",
+  "packages": ["auth"], "requires": ["storage", "permissions"],
+  "files": [{ "from": "auth.ts", "to": "src/forge/auth.ts", "owner": "forge" }]
+}

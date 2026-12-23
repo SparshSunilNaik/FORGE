@@ -107,9 +107,9 @@ export class LocalAccess {
     return createHmac('sha256', this.#key).update(purpose).digest('base64url');
   }
 
-  /** Print this for the user. Treat it like a password. */
+  /** Print this for the user, and serve `/open` with `redeem`. Treat the link like a password. */
   launchUrl(baseUrl: string): string {
-    const url = new URL('/', baseUrl);
+    const url = new URL('/open', baseUrl);
     url.searchParams.set('access', this.#derive('launch'));
     return url.href;
   }

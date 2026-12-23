@@ -6,7 +6,7 @@ import { test, type TestContext } from 'node:test';
 import { ApprovalEngine, approvalMigrations } from '@forge-foundation/approvals';
 import { McpConnection, createMcpServer, type McpServerConfig } from '@forge-foundation/mcp';
 import { Policy, delegate, type Principal } from '@forge-foundation/permissions';
-import { tempDir, testDatabase, waitFor } from '@forge-foundation/testing';
+import { onCleanup, tempDir, testDatabase, waitFor } from '@forge-foundation/testing';
 import { ToolGateway, ToolRegistry, defineTool } from '@forge-foundation/tools';
 import { z } from 'zod';
 
@@ -29,7 +29,7 @@ function forgeServer(t: TestContext): string {
 }
 async function connect(t: TestContext, config: Partial<McpServerConfig> & Pick<McpServerConfig, 'tools' | 'transport'>) {
   const connection = new McpConnection({ name: 'ext', ...config });
-  t.after(() => connection.close());
+  onCleanup(t, () => connection.close());
   await connection.connect();
   const registry = new ToolRegistry();
   connection.registerInto(registry);
@@ -60,7 +60,7 @@ test('interoperates with the protocol project’s own reference server', async (
 
 test('external servers do not receive this process’s environment', async (t) => {
   process.env['FORGE_TEST_LEAK'] = 'leaked-value';
-  t.after(() => void delete process.env['FORGE_TEST_LEAK']);
+  onCleanup(t, () => void delete process.env['FORGE_TEST_LEAK']);
   const { gateway } = await connect(t, { transport: { ...reference, env: { GIVEN: 'given-value' } }, tools: { 'get-env': { risk: 'low' } } });
   const outcome = await gateway.invoke({ principal: agent, tool: 'mcp.ext.get-env', args: {} });
   assert.equal(outcome.status, 'ok');

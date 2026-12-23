@@ -8,7 +8,7 @@ import { createApp } from '@forge-foundation/core';
 import {
   appliedMigrations, exportData, importData, migrate, openDatabase, planMigrations, schemaVersions, storageCapability, type MigrationEvent, type MigrationSet,
 } from '@forge-foundation/storage';
-import { tempDir, testDatabase } from '@forge-foundation/testing';
+import { onCleanup, tempDir, testDatabase } from '@forge-foundation/testing';
 
 const run = promisify(execFile);
 const v1: MigrationSet = {
@@ -81,7 +81,7 @@ test('readers see a consistent state while a writer is active; a second writer g
   const path = join(tempDir(t), 'a.db');
   const a = testDatabase(t, [v1], path);
   const b = openDatabase({ path, busyTimeoutMs: 10 });
-  t.after(() => b.close());
+  onCleanup(t, () => b.close());
   a.transaction(() => {
     a.run("INSERT INTO notes (body) VALUES ('pending')");
     assert.equal(b.all('SELECT * FROM notes').length, 0);
@@ -105,7 +105,7 @@ test('several processes can migrate and write the same database', async (t) => {
     db.close();`;
   await Promise.all([1, 2, 3, 4].map(() => child(code)));
   const db = openDatabase({ path, mustExist: true });
-  t.after(() => db.close());
+  onCleanup(t, () => db.close());
   assert.equal(db.get<{ n: number }>('SELECT count(*) AS n FROM n')!.n, 200);
   assert.deepEqual(db.integrityProblems(), []);
 });
@@ -116,7 +116,7 @@ test('committed rows survive a killed process and uncommitted ones do not', asyn
     db.exec('CREATE TABLE n (v TEXT)'); db.run("INSERT INTO n VALUES ('committed')");
     db.exec('BEGIN'); db.run("INSERT INTO n VALUES ('uncommitted')"); process.kill(process.pid, 'SIGKILL');`).catch(() => {});
   const db = openDatabase({ path, mustExist: true });
-  t.after(() => db.close());
+  onCleanup(t, () => db.close());
   assert.deepEqual(db.all<{ v: string }>('SELECT v FROM n').map((row) => row.v), ['committed']);
   assert.deepEqual(db.integrityProblems(), []);
 });
@@ -161,7 +161,7 @@ test('the capability copies existing data before migrating it, and keeps few cop
   await boot([v2]);
   assert.equal(copies().length, 1);
   const copy = openDatabase({ path: join(dir, copies()[0]!), readOnly: true });
-  t.after(() => copy.close());
+  onCleanup(t, () => copy.close());
   assert.deepEqual(schemaVersions(copy), { app: 1 });
   await boot([v2]);
   assert.equal(copies().length, 1);

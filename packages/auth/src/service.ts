@@ -1,5 +1,5 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
-import { ForgeError, Secret, randomId, sha256, systemClock, type Clock, type IdSource } from '@forge-foundation/core';
+import { EventBus, ForgeError, Secret, randomId, sha256, systemClock, type Clock, type IdSource } from '@forge-foundation/core';
 import type { Policy, Principal, PrincipalKind } from '@forge-foundation/permissions';
 import type { MigrationSet, SqliteDatabase } from '@forge-foundation/storage';
 import { DEFAULT_COST, checkPasswordRules, hashPassword, needsRehash, verifyPassword, type PasswordCost } from './password.ts';
@@ -80,8 +80,6 @@ export interface AuthServiceOptions {
   /** First lock duration; it doubles with each further failure, up to one hour. Default 30 s. */
   lockMs?: number;
   passwordCost?: PasswordCost;
-  /** Receives security events, for example to write them to the audit log. */
-  onEvent?: (event: AuthEvent) => void;
 }
 
 interface UserRow { id: string; username: string; password_hash: string; roles: string; disabled: number; created_at: number }
@@ -108,6 +106,8 @@ const toToken = (row: TokenRow): ApiToken => ({
 
 /** Password users with sessions, and API tokens for people and services. Secrets are stored only as hashes. */
 export class AuthService {
+  /** Security events, for example to copy into the audit log. */
+  readonly events = new EventBus<{ auth: AuthEvent }>();
   readonly #o: AuthServiceOptions;
   readonly #db: SqliteDatabase;
   readonly #clock: Clock;
@@ -122,7 +122,7 @@ export class AuthService {
   }
 
   #emit(event: AuthEvent): void {
-    this.#o.onEvent?.(event);
+    this.events.emit('auth', event);
   }
 
   #checkRoles(roles: readonly string[]): void {

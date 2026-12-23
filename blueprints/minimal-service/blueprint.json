@@ -1,0 +1,7 @@
+{
+  "id": "minimal-service",
+  "title": "Minimal service",
+  "description": "A small HTTP service with health checks, configuration, logs and a clean shutdown.",
+  "version": "1.0.0",
+  "capabilities": ["http"]
+}

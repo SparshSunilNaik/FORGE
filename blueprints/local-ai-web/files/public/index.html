@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>__FORGE_TITLE__</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <h1>__FORGE_TITLE__</h1>
+      <button id="history-button" type="button" popovertarget="history">Conversations</button>
+      <button id="new" type="button">New</button>
+      <label class="model">Model <select id="model"></select></label>
+    </header>
+    <div id="history" popover>
+      <p id="history-empty">No conversations yet.</p>
+      <ul id="history-list"></ul>
+    </div>
+    <p id="notice" role="status" hidden></p>
+    <main id="transcript" tabindex="-1" aria-label="Conversation"></main>
+    <form id="composer">
+      <label for="input" class="visually-hidden">Message</label>
+      <textarea id="input" rows="1" placeholder="Write a message" maxlength="200000"></textarea>
+      <button id="send" type="submit">Send</button>
+    </form>
+    <p id="announcer" class="visually-hidden" aria-live="polite"></p>
+  </body>
+</html>

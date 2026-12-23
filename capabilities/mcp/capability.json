@@ -1,0 +1,6 @@
+{
+  "id": "mcp", "title": "MCP servers", "module": "mcp",
+  "description": "Tools from external MCP servers, allowed one by one and run through the gateway.",
+  "packages": ["mcp"], "requires": ["tools"],
+  "files": [{ "from": "mcp.ts", "to": "src/forge/mcp.ts", "owner": "forge" }]
+}

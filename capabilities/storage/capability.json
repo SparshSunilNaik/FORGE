@@ -1,0 +1,9 @@
+{
+  "id": "storage", "title": "Storage", "module": "storage",
+  "description": "SQLite with migrations, transactions and integrity checks.",
+  "packages": ["storage"], "requires": [],
+  "files": [
+    { "from": "storage.ts", "to": "src/forge/storage.ts", "owner": "forge" },
+    { "from": "migrations.ts", "to": "src/migrations.ts", "owner": "you" }
+  ]
+}

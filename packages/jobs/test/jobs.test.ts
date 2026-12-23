@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { ForgeError, sleep } from '@forge-foundation/core';
 import { JobQueue, JobWorker, defineJob, jobMigrations, type JobContext } from '@forge-foundation/jobs';
-import { ManualClock, tempDir, testDatabase, waitFor } from '@forge-foundation/testing';
+import { ManualClock, onCleanup, tempDir, testDatabase, waitFor } from '@forge-foundation/testing';
 import { z } from 'zod';
 
 function setup(t: TestContext, path?: string) {
@@ -18,7 +18,7 @@ function setup(t: TestContext, path?: string) {
     worker.start();
     return worker;
   };
-  t.after(() => Promise.all(workers.map((worker) => worker.stop({ drainMs: 0 }))));
+  onCleanup(t, async () => void (await Promise.all(workers.map((worker) => worker.stop({ drainMs: 0 })))));
   const settled = (id: string) => waitFor(async () => { const job = await queue.get(id); return ['succeeded', 'dead', 'cancelled'].includes(job.status) && job; }, { what: `job ${id}` });
   return { db, queue, work, settled };
 }

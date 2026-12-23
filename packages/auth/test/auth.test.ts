@@ -17,7 +17,8 @@ async function setup(t: TestContext) {
   const db = testDatabase(t, [authMigrations]);
   const clock = new ManualClock();
   const events: AuthEvent[] = [];
-  const auth = new AuthService({ db, policy, clock, passwordCost, onEvent: (event) => events.push(event) });
+  const auth = new AuthService({ db, policy, clock, passwordCost });
+  auth.events.on('auth', ({ payload }) => void events.push(payload));
   const ann = await auth.createUser({ username: 'ann', password: PASSWORD, roles: ['user'] });
   return { db, clock, auth, ann, events };
 }

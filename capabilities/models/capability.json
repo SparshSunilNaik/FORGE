@@ -1,0 +1,6 @@
+{
+  "id": "models", "title": "Models", "module": "models",
+  "description": "Ollama or any OpenAI-compatible endpoint. Never falls back to another provider.",
+  "packages": ["models"], "requires": [],
+  "files": [{ "from": "models.ts", "to": "src/forge/models.ts", "owner": "forge" }]
+}

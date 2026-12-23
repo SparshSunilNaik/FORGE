@@ -1,0 +1,50 @@
+{
+  "id": "foundation",
+  "title": "Foundation",
+  "description": "Configuration, logging, metrics, instance lock and lifecycle. Every application has it.",
+  "packages": [
+    "core",
+    "config",
+    "observability",
+    "lifecycle",
+    "storage"
+  ],
+  "requires": [],
+  "files": [
+    {
+      "from": "foundation.ts",
+      "to": "src/forge/foundation.ts",
+      "owner": "forge"
+    },
+    {
+      "from": "settings.ts",
+      "to": "src/settings.ts",
+      "owner": "you"
+    },
+    {
+      "from": "describe.ts",
+      "to": "src/forge/describe.ts",
+      "owner": "forge"
+    },
+    {
+      "from": "tsconfig.json",
+      "to": "tsconfig.json",
+      "owner": "forge"
+    },
+    {
+      "from": "tsconfig.build.json",
+      "to": "tsconfig.build.json",
+      "owner": "forge"
+    },
+    {
+      "from": "gitignore",
+      "to": ".gitignore",
+      "owner": "you"
+    },
+    {
+      "from": "gitattributes",
+      "to": ".gitattributes",
+      "owner": "you"
+    }
+  ]
+}

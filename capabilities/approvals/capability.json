@@ -1,0 +1,6 @@
+{
+  "id": "approvals", "title": "Approvals", "module": "approvals", "migrations": true,
+  "description": "Durable human approval, bound to the exact operation and spent once.",
+  "packages": ["approvals"], "requires": ["storage", "permissions"],
+  "files": [{ "from": "approvals.ts", "to": "src/forge/approvals.ts", "owner": "forge" }]
+}

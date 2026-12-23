@@ -1,0 +1,9 @@
+{
+  "id": "jobs", "title": "Background jobs", "module": "jobs", "migrations": true,
+  "description": "Durable local queue with retries, schedules and crash recovery.",
+  "packages": ["jobs"], "requires": ["storage"],
+  "files": [
+    { "from": "jobs.ts", "to": "src/forge/jobs.ts", "owner": "forge" },
+    { "from": "jobs-extension.ts", "to": "src/jobs.ts", "owner": "you" }
+  ]
+}

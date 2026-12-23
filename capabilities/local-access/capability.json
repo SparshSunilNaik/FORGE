@@ -1,0 +1,6 @@
+{
+  "id": "local-access", "title": "Local access", "module": "local-access",
+  "description": "Lets only the person running the application use it, through a private link.",
+  "packages": ["auth"], "requires": [],
+  "files": [{ "from": "local-access.ts", "to": "src/forge/local-access.ts", "owner": "forge" }]
+}
