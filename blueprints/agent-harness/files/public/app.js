@@ -175,7 +175,7 @@ const views = {
     more.onclick = () => attempt(load);
     await load();
     main.replaceChildren(el('h2', {}, correlationId ? 'Related events' : 'Audit log'), ...(correlationId ? [el('p', {}, el('a', { href: '#audit' }, 'All events'))] : []),
-      el('div', { className: 'table' }, el('table', {}, el('thead', {}, el('tr', {}, ['Time', 'Action', 'Outcome', 'Who', 'What', ''].map((text) => el('th', { scope: 'col' }, text)))), rows)), more);
+      el('div', { className: 'table' }, el('table', {}, el('thead', {}, el('tr', {}, ['Time', 'Action', 'Outcome', 'Who', 'What', 'Request'].map((text) => el('th', { scope: 'col' }, text)))), rows)), more);
   },
 };
 

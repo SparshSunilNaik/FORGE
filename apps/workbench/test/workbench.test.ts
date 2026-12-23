@@ -4,19 +4,18 @@ import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
 import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { createRequire } from 'node:module';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test, type TestContext } from 'node:test';
 import { create, installDependencies, loadAssets, planCreate } from '@forge-foundation/project';
 import { onCleanup, tempDir } from '@forge-foundation/testing';
-import { chromium, type Browser, type Page } from 'playwright-core';
+import type { Browser } from 'playwright-core';
 import { createWorkbench, forgeHome, launchUrl, Registry } from '../dist/index.js';
+import { audit, launchChrome } from './support.ts';
 
 const assets = loadAssets(join(import.meta.dirname, '../../cli/assets'));
 const webDir = join(assets.dir, 'workbench');
-const axe = readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 
 // One real harness, created and started once. Its model endpoint does not exist, so runs fail, which is real data too.
 const work = mkdtempSync(join(tmpdir(), 'forge-workbench-'));
@@ -45,11 +44,7 @@ before(async () => {
     const { status } = await fetch(`${harnessUrl}/api/runs`, { method: 'POST', headers: { authorization: `Bearer ${requester}`, 'content-type': 'application/json' }, body: JSON.stringify({ goal, model: 'none' }) });
     assert.equal(status, 202);
   }
-  browser = await chromium.launch({ channel: 'chrome' }).catch((error: Error) => {
-    // CI has Chrome, so its absence there is a failure and not a reason to skip.
-    if (process.env['CI']) throw error;
-    return undefined;
-  });
+  browser = await launchChrome();
 });
 after(async () => {
   await browser?.close();
@@ -171,17 +166,6 @@ test('the list of projects reports damage instead of replacing it', (t) => {
   assert.equal(forgeHome({ XDG_CONFIG_HOME: '/c' }, 'linux'), join('/c', 'forge'));
 });
 
-async function audit(page: Page, name: string): Promise<void> {
-  await page.evaluate(axe);
-  const violations = await page.evaluate(async () => {
-    const { violations: found } = await (globalThis as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });
-    return found.map((item: any) => `${item.id}: ${item.nodes.map((node: any) => node.target.join(' ')).slice(0, 3).join(', ')}`);
-  });
-  assert.deepEqual(violations, [], name);
-  const [wide, room] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-  assert.ok(wide! <= room!, `${name} scrolls sideways: ${wide} > ${room}`);
-}
-
 test('every page is accessible and fits, from a wide window down to 320 pixels', async (t) => {
   if (!browser) return t.skip('Google Chrome is not installed');
   const { link, base, api } = await open(t);
@@ -217,6 +201,7 @@ test('every page is accessible and fits, from a wide window down to 320 pixels',
       if (address === 'operations') await page.getByRole('table').first().waitFor();
       await page.waitForLoadState('networkidle');
       await audit(page, `${address} at ${width}`);
+      assert.doesNotMatch(await page.locator('main').innerText(), /undefined|null|NaN|\[object/, address);
     }
   }
   assert.deepEqual(errors, []);

@@ -21,4 +21,8 @@ for (const file of ['package.json', ...globSync('{packages,apps}/*/package.json'
 for (const file of globSync('{packages,apps}/*/src/version.ts', { cwd: root })) {
   writeFileSync(join(root, file), `// Written by scripts/set-version.mjs.\nexport const VERSION = '${version}';\n`);
 }
+for (const file of ['python/pyproject.toml', 'python/forge_client/__init__.py']) {
+  const path = join(root, file);
+  writeFileSync(path, readFileSync(path, 'utf8').replace(/^((?:__)?version(?:__)? = )"[^"]*"/m, `$1"${version}"`));
+}
 console.log(`Set ${version}. Now run "npm install" to update the lockfile, and describe the version in CHANGELOG.md.`);

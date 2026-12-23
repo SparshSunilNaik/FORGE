@@ -16,13 +16,13 @@
       <button id="new" type="button">New</button>
       <label class="model">Model <select id="model"></select></label>
     </header>
-    <div id="history" popover>
+    <nav id="history" aria-label="Conversations" popover>
       <p id="history-empty">No conversations yet.</p>
       <ul id="history-list"></ul>
-    </div>
+    </nav>
     <p id="notice" role="status" hidden></p>
     <main id="transcript" tabindex="-1" aria-label="Conversation"></main>
-    <form id="composer">
+    <form id="composer" aria-label="Write a message">
       <label for="input" class="visually-hidden">Message</label>
       <textarea id="input" rows="1" placeholder="Write a message" maxlength="200000"></textarea>
       <button id="send" type="submit">Send</button>

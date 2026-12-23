@@ -220,6 +220,15 @@ try {
     assert.equal((await requester('/api/audit')).status, 403);
     return actions;
   });
+  await step('The Python client starts a run and reads its answer', async () => {
+    const python = process.platform === 'win32' ? 'python' : 'python3';
+    const token = (await admin(['create-token', 'python', '--role', 'requester'])).stdout.trim();
+    const { code, output, stdout } = await run(python, [join(root, 'python/examples/run_goal.py'), 'Use the list files tool to list the files in the workspace, then name them.'], work, {
+      env: { FORGE_URL: running.url, FORGE_TOKEN: token, PYTHONPATH: join(root, 'python'), PYTHONDONTWRITEBYTECODE: '1' },
+    });
+    assert.equal(code, 0, output);
+    return stdout.trim().slice(0, 200);
+  });
   await step('A run that was thinking during kill -9 continues', async () => {
     const { body: run } = await requester('/api/runs', { goal: live ? 'Explain in two sentences why tides exist. Do not use tools.' : 'Answer slowly' });
     await until(requester, run.id, 'running');

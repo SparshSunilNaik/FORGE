@@ -1,0 +1,137 @@
+/// <reference lib="dom" />
+// The pages that blueprints bring along, in a real browser. The model is a scripted endpoint.
+import assert from 'node:assert/strict';
+import { spawn, spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { join } from 'node:path';
+import { test, type TestContext } from 'node:test';
+import { create, installDependencies, loadAssets, planCreate } from '@forge-foundation/project';
+import { onCleanup, tempDir } from '@forge-foundation/testing';
+import type { Page } from 'playwright-core';
+import { audit, launchChrome } from './support.ts';
+
+const assets = loadAssets(join(import.meta.dirname, '../../cli/assets'));
+const WIDTHS = [1280, 320];
+
+/** Speaks enough of Ollama's protocol to drive a page. Performs no inference. */
+async function scripted(t: TestContext, reply: (messages: Array<{ role: string; content: string }>) => object): Promise<string> {
+  const server = createServer(async (request, response) => {
+    let body = '';
+    for await (const chunk of request) body += chunk;
+    const send = (value: object) => response.end(`${JSON.stringify(value)}\n`);
+    if (request.url === '/api/tags') return send({ models: [{ name: 'scripted' }] });
+    if (request.url === '/api/show') return send({ capabilities: ['completion', 'tools'], model_info: { 'x.context_length': 8192 } });
+    if (request.url === '/api/chat') return send({ message: reply(JSON.parse(body).messages), done: true, done_reason: 'stop', prompt_eval_count: 1, eval_count: 1 });
+    send({ version: 'scripted' });
+  }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  onCleanup(t, () => (server.closeAllConnections(), void server.close()));
+  return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+}
+
+async function start(t: TestContext, blueprint: string, baseUrl: string, prepare: (root: string) => void = () => {}) {
+  const root = join(tempDir(t), 'app');
+  create(planCreate(assets, { root, blueprint }));
+  await installDependencies(root);
+  writeFileSync(join(root, 'config/local.json'), JSON.stringify({ schemaVersion: 1, http: { port: 0 }, logging: { level: 'error' }, models: { baseUrl, model: 'scripted' } }));
+  prepare(root);
+  const child = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', 'src/main.ts'], { cwd: root, stdio: ['ignore', 'pipe', 'inherit', 'ipc'] });
+  let out = '';
+  child.stdout!.on('data', (data) => (out += data));
+  onCleanup(t, async () => {
+    if (child.exitCode !== null) return;
+    child.send('forge:shutdown');
+    await once(child, 'exit');
+  });
+  const info = join(root, 'data/app.lock.json');
+  for (let i = 0; i < 400; i++) {
+    await new Promise((done) => setTimeout(done, 50));
+    const found = existsSync(info) ? (JSON.parse(readFileSync(info, 'utf8')) as { pid: number; url?: string }) : undefined;
+    if (found?.pid === child.pid && found?.url) return { url: found.url, out: () => out, root };
+  }
+  throw new Error('The application did not start.');
+}
+
+async function browse(t: TestContext): Promise<{ page: Page; everywhere: (name: string) => Promise<void> } | undefined> {
+  const browser = await launchChrome();
+  if (!browser) return void t.skip('Google Chrome is not installed');
+  onCleanup(t, () => browser.close());
+  const page = await browser.newPage();
+  page.setDefaultTimeout(10_000);
+  return {
+    page,
+    everywhere: async (name) => {
+      for (const colorScheme of ['light', 'dark'] as const) {
+        for (const width of WIDTHS) {
+          await page.emulateMedia({ colorScheme });
+          await page.setViewportSize({ width, height: 720 });
+          await audit(page, `${name}, ${colorScheme}, ${width}`);
+        }
+      }
+    },
+  };
+}
+
+test('agent-harness: the console signs in, shows a run and decides an approval', { timeout: 100_000 }, async (t) => {
+  const tools = await browse(t);
+  if (!tools) return;
+  const { page, everywhere } = tools;
+  const baseUrl = await scripted(t, (messages) =>
+    messages.at(-1)!.role === 'tool' ? { content: 'The note is saved.' } : { content: '', tool_calls: [{ function: { name: 'workspace__write_file', arguments: { path: 'note.txt', content: 'hello' } } }] });
+  const { url, root } = await start(t, 'agent-harness', baseUrl, (dir) => {
+    const made = spawnSync(process.execPath, ['src/admin.ts', 'create-user', 'ann', '--role', 'admin'], { cwd: dir, input: 'a long enough password\n', encoding: 'utf8' });
+    assert.equal(made.status, 0, made.stderr);
+  });
+  await page.goto(url);
+  await page.locator('input[type=password]').waitFor();
+  await everywhere('sign in');
+  await page.locator('input:not([type=password])').first().fill('ann');
+  await page.locator('input[type=password]').fill('wrong password here');
+  await page.keyboard.press('Enter');
+  await page.getByRole('alert').waitFor();
+  await page.locator('input[type=password]').fill('a long enough password');
+  await page.keyboard.press('Enter');
+  await page.getByRole('textbox', { name: 'What should the agent do?' }).fill('Save a note');
+  await everywhere('runs');
+  await page.getByRole('button', { name: /start/i }).click();
+  await page.waitForURL(/#runs\/.+/);
+  await page.getByText('waiting', { exact: false }).first().waitFor();
+  await everywhere('one run');
+  await page.getByRole('link', { name: 'Approvals' }).click();
+  const approve = page.getByRole('button', { name: /approve/i });
+  await approve.waitFor();
+  await everywhere('approvals');
+  assert.equal(existsSync(join(root, 'data/workspace/note.txt')), false);
+  await approve.focus();
+  await page.keyboard.press('Enter');
+  for (let i = 0; i < 100 && !existsSync(join(root, 'data/workspace/note.txt')); i++) await new Promise((done) => setTimeout(done, 50));
+  assert.equal(readFileSync(join(root, 'data/workspace/note.txt'), 'utf8'), 'hello');
+  await page.getByRole('link', { name: 'Audit log' }).click();
+  await page.getByText('approval.approved').first().waitFor();
+  await everywhere('audit log');
+});
+
+test('local-ai-web: a conversation, by keyboard, that is still there after a reload', { timeout: 100_000 }, async (t) => {
+  const tools = await browse(t);
+  if (!tools) return;
+  const { page, everywhere } = tools;
+  const { url, out } = await start(t, 'local-ai-web', await scripted(t, () => ({ content: 'Four. <img src=x onerror=alert(1)>' })));
+  await page.goto(url);
+  await page.waitForLoadState('networkidle');
+  await everywhere('signed out');
+  await page.goto(/http:\S+\/open\S+/.exec(out())![0]);
+  const input = page.getByRole('textbox', { name: 'Message' });
+  await input.fill('What is two plus two?');
+  await page.keyboard.press('Enter');
+  await page.getByText('Four. <img').waitFor();
+  assert.equal(await page.locator('main img').count(), 0, 'what a model writes is text, never markup');
+  await everywhere('conversation');
+  await page.reload();
+  await page.getByRole('button', { name: 'Conversations' }).click();
+  await everywhere('list of conversations');
+  await page.locator('#history-list').getByRole('button').first().click().catch(() => page.locator('#history-list a').first().click());
+  await page.getByText('Four. <img').waitFor();
+});

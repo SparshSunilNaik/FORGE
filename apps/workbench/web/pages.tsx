@@ -322,7 +322,7 @@ function Live({ project, say }: { project: Project; say: PageProps['say'] }) {
             </div>
             <Source title="Runs" part={runs} none="No runs." rows={(data) => mine<Run>(data.runs).map((item) => [tone(item.status), <span className="goal">{item.goal}</span>, plural(item.steps, 'step'), when(item.createdAt), follow(item.correlationId)])} head={['Status', 'Goal', 'Progress', 'Started', 'Request']} />
             <Source title="Approvals" part={approvals} none="No approvals." rows={(data) => mine<Approval>(data.approvals).map((item) => [tone(item.status), <code>{item.action}</code>, item.risk, when(item.createdAt), follow(item.correlationId)])} head={['Status', 'Action', 'Risk', 'Asked', 'Request']} />
-            <Source title="Jobs" part={jobs} none="No jobs." rows={(data) => mine<Job>(data.jobs).map((item) => [tone(item.status), <code>{item.type}</code>, `Attempt ${item.attempt}`, when(item.createdAt), follow(item.correlationId)])} head={['Status', 'Type', 'Attempt', 'Created', 'Request']} />
+            <Source title="Jobs" part={jobs} none="No jobs." rows={(data) => mine<Job>(data.jobs).map((item) => [tone(item.status), <code>{item.type}</code>, `${item.attempts} of ${item.maxAttempts}`, when(item.createdAt), follow(item.correlationId)])} head={['Status', 'Type', 'Attempts', 'Created', 'Request']} />
             <Source title="Audit log" part={audit} none="No events." rows={(data) => mine<AuditEvent>(data.events).map((item) => [tone(item.outcome), <code>{item.action}</code>, <code>{item.actor.id}</code>, when(item.at), follow(item.correlationId)])} head={['Outcome', 'Action', 'Who', 'When', 'Request']} />
             <p className="quiet">Shows the latest 50 of each.</p>
           </>

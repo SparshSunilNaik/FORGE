@@ -1,3 +1,6 @@
+import type { Approval } from '@forge-foundation/approvals';
+import type { AuditEvent } from '@forge-foundation/audit';
+import type { Job } from '@forge-foundation/jobs';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface Check { id: string; title: string; status: 'pass' | 'warn' | 'fail' | 'skip'; message: string; hint?: string }
@@ -16,11 +19,9 @@ export interface ProjectDetail extends Project {
   files: Array<{ path: string; owner: 'forge' | 'you'; state: 'unchanged' | 'changed' | 'missing' }>;
   upgrade: Upgrade | null;
 }
+export type { Approval, AuditEvent, Job };
 export type Part<T> = { data: T } | { problem: string };
 export interface Run { id: string; goal: string; status: string; steps: number; createdAt: string; correlationId: string }
-export interface Approval { id: string; status: string; action: string; risk: string; createdAt: string; correlationId: string; requester: { id: string } }
-export interface Job { id: string; type: string; status: string; attempt: number; createdAt: string; correlationId: string }
-export interface AuditEvent { id: string; at: string; action: string; outcome: string; actor: { id: string }; correlationId: string }
 export type Operations =
   | { state: 'stopped' | 'locked' | 'connect'; url?: string }
   | {

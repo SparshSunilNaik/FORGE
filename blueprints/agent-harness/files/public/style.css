@@ -37,7 +37,7 @@ a { color: var(--accent); }
 
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; padding: 0.6rem 1.25rem; border-bottom: 1px solid var(--line); }
 h1 { font-size: 1rem; margin: 0; }
-nav { display: flex; gap: 0.25rem; margin-right: auto; }
+nav { display: flex; flex-wrap: wrap; gap: 0.25rem; margin-right: auto; }
 nav a { padding: 0.45rem 0.75rem; color: var(--ink); text-decoration: none; border-radius: 0.375rem; }
 nav a:hover { background: var(--code); }
 nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.45rem; font-weight: 600; }
@@ -79,9 +79,10 @@ td time { white-space: nowrap; }
 pre { margin: 0.5rem 0; padding: 0.7rem 0.9rem; overflow: auto; max-height: 20rem; background: var(--code); border-radius: 0.375rem; font: 0.8125rem/1.55 ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .request { padding: 1.25rem; margin-bottom: 1.25rem; background: var(--sheet); border: 1px solid var(--line); border-radius: 0.5rem; }
-.request dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.15rem 1rem; margin: 0.5rem 0; }
+.request dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.15rem 1rem; margin: 0.5rem 0; }
 .request dt { color: var(--quiet); }
 .request dd { margin: 0; overflow-wrap: anywhere; }
+.request dd .status { white-space: normal; }
 .decide { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; margin-top: 0.75rem; }
 .decide div { flex: 1 1 14rem; }
 

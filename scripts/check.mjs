@@ -67,10 +67,11 @@ for (const [name, entry] of Object.entries(lock.packages)) {
   if (entry.resolved && !entry.link && !entry.resolved.startsWith('https://registry.npmjs.org/')) problems.push(`package-lock.json: ${name} comes from ${entry.resolved}`);
 }
 
-if (existsSync(join(root, 'scripts/docs.mjs'))) {
-  const { status, stderr } = spawnSync(process.execPath, ['scripts/docs.mjs', '--check'], { cwd: root, encoding: 'utf8' });
+for (const script of ['contracts', 'docs']) {
+  const { status, stderr } = spawnSync(process.execPath, [`scripts/${script}.mjs`, '--check'], { cwd: root, encoding: 'utf8' });
   if (status !== 0) problems.push(stderr.trim());
 }
+for (const file of ['python/pyproject.toml', 'python/forge_client/__init__.py']) if (!read(file).includes(`version = "${version}"`) && !read(file).includes(`__version__ = "${version}"`)) problems.push(`${file}: run scripts/set-version.mjs`);
 if (problems.length) {
   console.error(problems.map((problem) => `- ${problem}`).join('\n'));
   process.exit(1);
