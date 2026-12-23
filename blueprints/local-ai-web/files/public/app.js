@@ -22,6 +22,7 @@ addEventListener('hashchange', () => {
 before ??= sessionStorage.getItem(`${KEY}-before`);
 sessionStorage.removeItem(`${KEY}-before`);
 
+let session;
 let conversationId;
 let running;
 
@@ -213,10 +214,11 @@ async function attempt(action) {
 }
 
 async function loadModels() {
-  const { models } = await json('/api/models');
+  const { models, preferred } = await json('/api/models');
   modelSelect.replaceChildren(...models.map(({ id }) => element('option', { value: id }, id)));
-  const last = localStorage.getItem('model');
-  if (models.some(({ id }) => id === last)) modelSelect.value = last;
+  // The one chosen here before, then the one in the settings, then the first.
+  const choice = [localStorage.getItem('model'), preferred].find((name) => models.some(({ id }) => id === name));
+  if (choice) modelSelect.value = choice;
   if (models.length === 0) say('No models are installed. With Ollama, run “ollama pull” and the name of a model, then reload this page.');
 }
 

@@ -19,7 +19,7 @@
       "Tools. It answers, and does not act"
     ]
   },
-  "version": "1.1.0",
+  "version": "1.1.1",
   "upgradeNotes": {
     "1.0.0": ["src/server.ts and public/app.js are yours, so they were not changed. Until you change them, they keep access in a cookie, which browsers send to every server on 127.0.0.1. The page \"Upgrades\" of the FORGE documentation shows how."]
   },

@@ -52,6 +52,11 @@ export class ChatService {
     this.#db = options.db;
   }
 
+  /** The model from the settings. Empty when there is none. */
+  get defaultModel(): string {
+    return this.#o.defaultModel;
+  }
+
   /** Answers that were being written when the application last ended will never finish. */
   recover(): void {
     const { changes } = this.#db.run("UPDATE messages SET status = 'interrupted' WHERE status = 'streaming'");

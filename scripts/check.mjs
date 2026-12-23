@@ -63,6 +63,12 @@ for (const id of readdirSync(join(root, 'capabilities'))) {
   }
 }
 
+// Pages of blueprints are plain JavaScript that no compiler sees. A name that nobody declared stops them.
+const pages = globSync('blueprints/*/files/public/**/*.js', { cwd: root });
+const compiled = spawnSync(process.execPath, ['node_modules/typescript/bin/tsc', '--ignoreConfig', '--noEmit', '--allowJs', '--checkJs', '--pretty', 'false', '--target', 'esnext', '--module', 'esnext', '--moduleDetection', 'force', '--lib', 'esnext,dom,dom.iterable', '--types', '', ...pages], { cwd: root, encoding: 'utf8' });
+if (compiled.error || !/^(blueprints.*error TS\d+|$)/m.test(compiled.stdout)) problems.push(`The pages of the blueprints could not be read: ${compiled.stdout}${compiled.stderr}`);
+for (const [, place, name] of compiled.stdout.matchAll(/^(\S+)\(\d+,\d+\): error TS(?:2304|2552|18004): .*?'([^']+)'/gm)) problems.push(`${place}: uses ${name}, which nothing declares`);
+
 const project = await import('../packages/project/dist/index.js');
 const { stdout } = spawnSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' });
 for (const { path, line, rule } of project.scanForSecrets(root, stdout.split('\0').filter(Boolean))) problems.push(`${path}:${line}: looks like a secret (${rule})`);

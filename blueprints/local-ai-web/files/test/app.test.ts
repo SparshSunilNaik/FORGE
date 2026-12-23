@@ -51,6 +51,13 @@ test('an answer streams, is saved, and informs the next one', async (t) => {
   assert.match(await (await call('/metrics')).text(), /chat_answers_total\{status="complete"\} 2/);
 });
 
+test('the page learns which models there are, and which one the settings name', async (t) => {
+  const { call } = await start(t, []);
+  const { models, preferred } = (await (await call('/api/models')).json()) as { models: Array<{ id: string }>; preferred: string };
+  assert.ok(models.length > 0);
+  assert.equal(preferred, 'fixture');
+});
+
 test('conversations survive a restart, and a backup restores them', async (t) => {
   const first = await start(t, [{ text: 'Kept' }]);
   const id = await first.create();

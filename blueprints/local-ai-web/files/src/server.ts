@@ -42,7 +42,7 @@ export const server: ServerExtension = {
         path: '/api/models',
         access: 'authenticated',
         // Embedding models cannot answer.
-        handler: async ({ signal }) => ({ json: { models: (await provider.listModels(signal)).filter((model) => model.capabilities.structuredOutput !== 'no') } }),
+        handler: async ({ signal }) => ({ json: { models: (await provider.listModels(signal)).filter((model) => model.capabilities.structuredOutput !== 'no'), preferred: chat.defaultModel } }),
       },
       { method: 'GET', path: '/api/conversations', access: 'authenticated', handler: () => ({ json: { conversations: chat.list() } }) },
       { method: 'POST', path: '/api/conversations', access: 'authenticated', handler: () => ({ status: 201, json: chat.create() }) },

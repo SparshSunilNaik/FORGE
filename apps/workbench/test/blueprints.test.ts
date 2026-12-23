@@ -17,14 +17,14 @@ const assets = loadAssets(join(import.meta.dirname, '../../cli/assets'));
 const WIDTHS = [1280, 320];
 
 /** Speaks enough of Ollama's protocol to drive a page. Performs no inference. */
-async function scripted(t: TestContext, reply: (messages: Array<{ role: string; content: string }>) => object): Promise<string> {
+async function scripted(t: TestContext, reply: (messages: Array<{ role: string; content: string }>, model: string) => object, models = ['scripted']): Promise<string> {
   const server = createServer(async (request, response) => {
     let body = '';
     for await (const chunk of request) body += chunk;
     const send = (value: object) => response.end(`${JSON.stringify(value)}\n`);
-    if (request.url === '/api/tags') return send({ models: [{ name: 'scripted' }] });
-    if (request.url === '/api/show') return send({ capabilities: ['completion', 'tools'], model_info: { 'x.context_length': 8192 } });
-    if (request.url === '/api/chat') return send({ message: reply(JSON.parse(body).messages), done: true, done_reason: 'stop', prompt_eval_count: 1, eval_count: 1 });
+    if (request.url === '/api/tags') return send({ models: models.map((name) => ({ name })) });
+    if (request.url === '/api/show') return send({ capabilities: JSON.parse(body).model.includes('embed') ? ['embedding'] : ['completion', 'tools'], model_info: { 'x.context_length': 8192 } });
+    if (request.url === '/api/chat') return send({ message: reply(JSON.parse(body).messages, JSON.parse(body).model), done: true, done_reason: 'stop', prompt_eval_count: 1, eval_count: 1 });
     send({ version: 'scripted' });
   }).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -208,4 +208,35 @@ test('local-ai-web: a conversation, by keyboard, that is still there after a rel
   await page.getByRole('button', { name: 'Conversations' }).click();
   await page.locator('#history-list').getByRole('button').first().waitFor();
   await visitThief(t, page, url, '/api/conversations');
+});
+
+test('local-ai-web: the first page is complete before anything is sent', { timeout: 190_000 }, async (t) => {
+  const tools = await browse(t);
+  if (!tools) return;
+  const { page, everywhere } = tools;
+  const asked: string[] = [];
+  const { url, out } = await start(t, 'local-ai-web', await scripted(t, (_, model) => (asked.push(model), { content: `This is ${model}.` }), ['another', 'embed-text', 'scripted']));
+  await page.goto(/http:\S+\/open\S+/.exec(out())![0]);
+  const menu = page.getByRole('combobox', { name: 'Model' });
+  await menu.locator('option').first().waitFor({ state: 'attached' });
+  assert.deepEqual(await menu.locator('option').allTextContents(), ['another', 'scripted'], 'only models that can answer');
+  assert.equal(await menu.inputValue(), 'scripted', 'the model from the settings, not the first one');
+  await page.getByRole('heading', { name: 'Ask something' }).waitFor();
+  await page.getByText('the model runs here too').waitFor();
+  assert.doesNotMatch(await page.locator('body').innerText(), /went wrong|not defined/);
+  await everywhere('before the first message');
+  const input = page.getByRole('textbox', { name: 'Message' });
+  await input.fill('Hello');
+  await page.keyboard.press('Enter');
+  await page.getByText('This is scripted.').waitFor();
+  // What a person chooses counts more than the settings, and is kept.
+  await menu.selectOption('another');
+  await page.goto(url);
+  await menu.locator('option').first().waitFor({ state: 'attached' });
+  assert.equal(await menu.inputValue(), 'another');
+  await page.getByRole('heading', { name: 'Ask something' }).waitFor();
+  await input.fill('And now?');
+  await page.keyboard.press('Enter');
+  await page.getByText('This is another.').waitFor();
+  assert.deepEqual(asked, ['scripted', 'another']);
 });
