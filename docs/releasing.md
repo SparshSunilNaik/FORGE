@@ -34,5 +34,5 @@ the report to `release/`. Neither tags, pushes or publishes. That is your decisi
    `docs/PROGRESS.md` that the version was only verified locally.
 6. With the owner's approval, tag the commit and attach `build/*.tgz` with its SHA-256 checksum.
 
-The owner decided against a license, so FORGE is not published to npm or PyPI. All packages are marked
+FORGE is under the Apache License 2.0, and the owner has not decided to publish it to npm or PyPI. All packages are marked
 private, which makes npm refuse to publish them.

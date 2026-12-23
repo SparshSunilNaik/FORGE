@@ -126,6 +126,8 @@ export function render(assets: Assets, selection: Selection): Rendered {
     dependencies[entry.name] = `file:${vendorPath(entry.file)}`;
     put(vendorPath(entry.file), 'forge', readFileSync(join(assets.dir, 'packages', entry.file)));
   }
+  // They cover what FORGE brings: the archives, src/forge and the files a blueprint starts with. The rest is the owner's to license.
+  for (const file of ['LICENSE', 'NOTICE']) put(vendorPath(file), 'forge', readFileSync(join(assets.dir, file)));
   const { zod, ...toolchain } = assets.catalog.toolchain;
   return {
     files,

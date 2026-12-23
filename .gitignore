@@ -19,3 +19,7 @@ __pycache__/
 *.db-wal
 *.db-shm
 /build/
+# Copied from the root when the packages are packed.
+/packages/*/LICENSE
+/packages/*/NOTICE
+

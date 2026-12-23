@@ -1,9 +1,9 @@
 {
   "name": "@forge-foundation/cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "The FORGE command line: create, extend, check and upgrade applications.",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22.18.0"
@@ -23,11 +23,11 @@
     "README.md"
   ],
   "dependencies": {
-    "@forge-foundation/core": "1.0.0",
-    "@forge-foundation/backup": "1.0.0",
-    "@forge-foundation/lifecycle": "1.0.0",
-    "@forge-foundation/observability": "1.0.0",
-    "@forge-foundation/project": "1.0.0",
-    "@forge-foundation/workbench": "1.0.0"
+    "@forge-foundation/core": "1.0.1",
+    "@forge-foundation/backup": "1.0.1",
+    "@forge-foundation/lifecycle": "1.0.1",
+    "@forge-foundation/observability": "1.0.1",
+    "@forge-foundation/project": "1.0.1",
+    "@forge-foundation/workbench": "1.0.1"
   }
 }

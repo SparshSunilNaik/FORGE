@@ -83,3 +83,8 @@ Put personal settings in `config/local.json`, which Git ignores, or in environme
 
 With the FORGE CLI, `forge add mcp` adds tools from MCP servers, and `forge backup` makes a verified
 copy of the data. The application also backs itself up once a day to `data/backups`.
+
+## License
+
+This application contains code from FORGE, under the Apache License 2.0. When you pass it on, keep
+`vendor/forge/LICENSE` and `vendor/forge/NOTICE`. For your own code, choose any license you like.

@@ -19,6 +19,7 @@ const { metafile } = await build({
   chunkNames: 'chunk-[hash]', metafile: true, legalComments: 'none', logLevel: 'warning',
 });
 cpSync(join(root, 'apps/cli/assets'), join(out, 'assets'), { recursive: true });
+for (const file of ['LICENSE', 'NOTICE']) cpSync(join(root, file), join(out, file));
 
 /** Licences of everything that ended up inside the bundle. */
 const homes = new Set();
@@ -37,7 +38,7 @@ const notices = [...homes].sort().map((home) => {
 writeFileSync(join(out, 'THIRD_PARTY_NOTICES.txt'), `The FORGE command line contains these packages.\n\n${notices.join(`\n${'-'.repeat(80)}\n\n`)}`);
 
 const { name, version, description, license, engines } = JSON.parse(readFileSync(join(root, 'apps/cli/package.json'), 'utf8'));
-writeFileSync(join(out, 'package.json'), `${JSON.stringify({ name, version, description, private: true, license, type: 'module', engines, bin: { forge: './dist/main.js' }, files: ['dist', 'assets', 'THIRD_PARTY_NOTICES.txt', 'README.md'] }, null, 2)}\n`);
+writeFileSync(join(out, 'package.json'), `${JSON.stringify({ name, version, description, private: true, license, type: 'module', engines, bin: { forge: './dist/main.js' }, files: ['dist', 'assets', 'NOTICE', 'THIRD_PARTY_NOTICES.txt', 'README.md'] }, null, 2)}\n`);
 if (existsSync(join(root, 'apps/cli/README.md'))) cpSync(join(root, 'apps/cli/README.md'), join(out, 'README.md'));
 chmodSync(join(out, 'dist/main.js'), 0o755);
 

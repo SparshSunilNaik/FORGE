@@ -51,3 +51,8 @@ Everything is in `data/`. With the FORGE CLI, `forge backup` makes a verified co
 - `src/server.ts` has the HTTP routes, and `public/` the page.
 - `src/migrations.ts` has the database tables. Add migrations; never edit old ones.
 - `src/forge/` is maintained by FORGE. You may edit it; upgrades then merge your changes or ask.
+
+## License
+
+This application contains code from FORGE, under the Apache License 2.0. When you pass it on, keep
+`vendor/forge/LICENSE` and `vendor/forge/NOTICE`. For your own code, choose any license you like.

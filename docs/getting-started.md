@@ -10,11 +10,11 @@ FORGE is not on npm. Build it from source:
 ```sh
 npm ci
 npm run build
-npm install --global ./build/forge-foundation-cli-1.0.0.tgz
+npm install --global ./build/forge-foundation-cli-1.0.1.tgz
 forge doctor
 ```
 
-On Windows, write the path to the archive as `.\build\forge-foundation-cli-1.0.0.tgz`. To install
+On Windows, write the path to the archive as `.\build\forge-foundation-cli-1.0.1.tgz`. To install
 without changing global packages, run `npm install <path to the archive>` in any folder and use
 `npx forge`.
 

@@ -30,6 +30,16 @@ test('create refuses unsafe names and folders with content', (t) => {
   assert.equal(envPrefixFor('2nd-app'), 'APP_2ND_APP_');
 });
 
+test('every project carries the license of FORGE, and leaves its own to its owner', (t) => {
+  const assets = makeAssets(t);
+  for (const blueprint of [...assets.blueprints.keys()]) {
+    const { files, packageJson } = render(assets, { name: 'app', envPrefix: 'APP_', blueprint, capabilities: [] });
+    for (const file of ['LICENSE', 'NOTICE']) assert.equal(files.get(`vendor/forge/${file}`)?.owner, 'forge');
+    assert.match(files.get('vendor/forge/NOTICE')!.content.toString(), /Copyright 2026 Sparsh Sunil Naik/);
+    assert.ok(!files.has('LICENSE') && !('license' in packageJson));
+  }
+});
+
 test('create can start with an empty Git repository', (t) => {
   const dir = tempDir(t);
   put(dir, '.git/HEAD', 'ref: refs/heads/main\n');

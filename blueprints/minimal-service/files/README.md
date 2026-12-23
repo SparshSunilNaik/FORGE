@@ -43,3 +43,8 @@ A setting that does not exist or has the wrong type stops the service from start
 
 With the FORGE CLI, `forge add storage` adds a database, and `forge list` shows what else there is.
 The service itself does not need the CLI.
+
+## License
+
+This application contains code from FORGE, under the Apache License 2.0. When you pass it on, keep
+`vendor/forge/LICENSE` and `vendor/forge/NOTICE`. For your own code, choose any license you like.

@@ -11,6 +11,7 @@ export function makeAssets(t: TestContext, version = '1.0.0', change: (dir: stri
   const dir = tempDir(t);
   for (const kind of ['capabilities', 'blueprints']) cpSync(join(repo, kind), join(dir, kind), { recursive: true });
   mkdirSync(join(dir, 'packages'));
+  for (const file of ['LICENSE', 'NOTICE']) cpSync(join(repo, file), join(dir, file));
   const packages: Record<string, unknown> = {};
   for (const name of readdirSync(join(repo, 'packages')).filter((item) => item !== 'project' && existsSync(join(repo, 'packages', item, 'package.json')))) {
     const pkg = JSON.parse(readFileSync(join(repo, 'packages', name, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };

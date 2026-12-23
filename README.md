@@ -17,26 +17,35 @@ models through [Ollama](https://ollama.com). No account, paid service or central
 
 ## Start
 
-You need Node.js 22.18 or newer, on macOS, Linux or Windows. FORGE is not on npm, so build it:
+You need Node.js 22.18 or newer. FORGE is not on npm. Download the
+[latest release](https://github.com/SparshSunilNaik/FORGE/releases/latest) and install it:
 
 ```sh
-npm ci
-npm run build
-npm install --global ./build/forge-foundation-cli-1.0.0.tgz
+gh release download v1.0.0 -R SparshSunilNaik/FORGE
+npm install --global ./forge-foundation-cli-1.0.0.tgz
 forge doctor
 forge workbench
 ```
 
-The last command prints a link. It opens the workbench, which explains FORGE and creates a first application in
+Or build this repository, which is newer and carries the Apache license:
+
+```sh
+npm ci
+npm run build
+npm install --global ./build/forge-foundation-cli-1.0.1.tgz
+```
+
+`forge workbench` prints a link. It opens the workbench, which explains FORGE and creates a first application in
 four steps. [Getting started](docs/getting-started.md) continues from here, and
 [the documentation](docs/README.md) covers the rest.
 
 ## State
 
-Version 1.0.0 is complete for its [documented scope](docs/PROGRESS.md) and not published to a package
+The latest release is 1.0.0. It is complete for its [documented scope](docs/PROGRESS.md) and not published to a package
 registry. That page says what was tested, how, and what is missing. FORGE is in maintenance: fixes, but no
 planned features. The main limits: one computer with SQLite, no sandbox for tools, and model support
-verified with Ollama only.
+verified with Ollama only. Version 1.0.0 was tested on macOS with Node.js 26. Linux, Windows and older versions
+of Node.js were last tested with an earlier commit.
 
 ## Work on FORGE
 
@@ -49,9 +58,17 @@ npm run smoke
 ```
 
 `packages/` holds the libraries, `capabilities/` and `blueprints/` the templates, `apps/` the CLI and
-the workbench, and `python/` the Python client. See [Architecture](docs/architecture.md).
+the workbench, and `python/` the Python client. See [Contributing](CONTRIBUTING.md) and
+[Architecture](docs/architecture.md).
 
 ## License
 
-None. All rights are reserved by the owner, and nobody else has permission to use, copy or change this
-code. The parts of others that it includes keep their own licenses.
+[Apache License 2.0](LICENSE). FORGE is free and open source, for commercial use too, under the terms of that
+license. Copyright 2026 Sparsh Sunil Naik. The parts of others that it includes keep
+[their own licenses](docs/evidence/dependencies.md).
+
+Applications that you create contain code from FORGE. Keep `vendor/forge/LICENSE` and `vendor/forge/NOTICE` when you
+pass them on. For your own code, choose any license you like.
+
+The license holds for this repository from version 1.0.1 on. The published archives of 0.9.0 and 1.0.0 are older and
+do not contain it.

@@ -1,5 +1,6 @@
 // Checks that hold for the repository as a whole and that neither the compiler nor the tests cover.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, globSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -11,11 +12,15 @@ const SCOPE = '@forge-foundation/';
 const { version } = json('package.json');
 
 const units = globSync('{packages,apps}/*/package.json', { cwd: root }).map((file) => ({ dir: file.replaceAll('\\', '/').replace('/package.json', ''), pkg: json(file) }));
+// The text of https://www.apache.org/licenses/LICENSE-2.0.txt, unchanged.
+for (const file of ['LICENSE', 'python/LICENSE']) if (createHash('sha256').update(read(file)).digest('hex') !== 'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30') problems.push(`${file}: differs from the official Apache License 2.0`);
+if (read('NOTICE') !== read('python/NOTICE')) problems.push('python/NOTICE: differs from NOTICE');
 const graph = new Map();
 for (const { dir, pkg } of units) {
   const declared = new Set(Object.keys(pkg.dependencies ?? {}));
   graph.set(pkg.name, [...declared].filter((name) => name.startsWith(SCOPE)));
   if (pkg.version !== version) problems.push(`${dir}: version ${pkg.version} differs from ${version}`);
+  if (pkg.license !== 'Apache-2.0') problems.push(`${dir}: its license must be Apache-2.0`);
   if (pkg.private !== true) problems.push(`${dir}: must stay private until the owner decides to publish`);
   if (pkg.scripts?.install || pkg.scripts?.postinstall || pkg.scripts?.preinstall) problems.push(`${dir}: install scripts are not allowed`);
   if (existsSync(join(root, dir, 'src/version.ts')) && !read(`${dir}/src/version.ts`).includes(`'${version}'`)) problems.push(`${dir}/src/version.ts: run scripts/set-version.mjs`);

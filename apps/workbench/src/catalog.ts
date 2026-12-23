@@ -18,7 +18,7 @@ export function originOf(assets: Assets, blueprint: string | null, path: string)
   const item = blueprint === null ? undefined : assets.blueprints.get(blueprint);
   if (path.startsWith('vendor/')) {
     const found = Object.entries(assets.catalog.packages).find(([, entry]) => path.endsWith(`/${entry.file}`));
-    return { kind: 'package', id: found?.[0] ?? path };
+    return found ? { kind: 'package', id: found[0] } : { kind: 'forge', id: 'forge' };
   }
   if (item && existsSync(join(item.dir, path))) return { kind: 'blueprint', id: item.id };
   const owner = [...assets.capabilities.values()].find((capability) => capability.files.some((file) => file.to === path));

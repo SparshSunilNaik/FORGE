@@ -4,7 +4,8 @@ Updated 2026-12-23. This page records what exists and what was verified, and by 
 
 ## State
 
-Version 1.0.0 is the first stable release. FORGE is in **maintenance mode**: defects and security problems get
+Version 1.0.0 is the first stable release, and the latest one. The repository is at 1.0.1, which adds the license
+and is not released. FORGE is in **maintenance mode**: defects and security problems get
 fixed, and no features are planned. Nothing is published to npm or PyPI.
 
 | Part | State | Verified by |
@@ -27,7 +28,7 @@ changes of 1.0.0. It says nothing about them.
 
 ## Decisions
 
-- FORGE has no license. All rights are reserved by the owner.
+- FORGE is under the Apache License 2.0 since 2026-12-23. The releases 0.9.0 and 1.0.0 are older and carry no license.
 - Packages use the scope `@forge-foundation`, because `@forge` belongs to another company on npm.
 - Generated projects carry the FORGE packages as archives in `vendor/forge`. They need no FORGE
   registry, service or CLI to run.

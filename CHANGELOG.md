@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1, not released yet
+
+- FORGE is open source, under the [Apache License 2.0](LICENSE). This holds for the repository from this version
+  on. The archives of 0.9.0 and 1.0.0 were published before and do not contain the license.
+- Generated applications contain `vendor/forge/LICENSE` and `vendor/forge/NOTICE`, which cover the parts that come
+  from FORGE. Your own code stays yours to license. The packages and the command line carry both files too.
+- [CONTRIBUTING.md](CONTRIBUTING.md) explains how to work on FORGE.
+
 ## 1.0.0, 2026-12-23
 
 The first stable version. It includes everything of 0.9.1, which was never released.
