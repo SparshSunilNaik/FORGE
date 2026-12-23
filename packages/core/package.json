@@ -1,0 +1,25 @@
+{
+  "name": "@forge-foundation/core",
+  "version": "0.9.0",
+  "description": "Kernel: capabilities, lifecycle, errors, events, health, redaction.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "zod": "^4.2.0"
+  }
+}

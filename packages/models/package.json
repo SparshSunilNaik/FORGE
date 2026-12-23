@@ -1,0 +1,26 @@
+{
+  "name": "@forge-foundation/models",
+  "version": "0.9.0",
+  "description": "Ollama, OpenAI-compatible and fixture model providers.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@forge-foundation/core": "0.9.0",
+    "zod": "^4.2.0"
+  }
+}

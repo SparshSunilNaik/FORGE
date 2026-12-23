@@ -1,0 +1,33 @@
+{
+  "name": "@forge-foundation/mcp",
+  "version": "0.9.0",
+  "description": "MCP client and server bridges for the tool gateway.",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "dependencies": {
+    "@forge-foundation/core": "0.9.0",
+    "@forge-foundation/permissions": "0.9.0",
+    "@forge-foundation/tools": "0.9.0",
+    "@modelcontextprotocol/client": "^2.6.0",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/server-everything": "^2.5.0"
+  }
+}
