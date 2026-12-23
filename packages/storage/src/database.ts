@@ -79,12 +79,30 @@ export class SqliteDatabase {
       this.#db.exec('PRAGMA trusted_schema = OFF;');
       if (!this.readOnly) {
         if (created && process.platform !== 'win32') chmodSync(this.path, 0o600);
-        if (!memory) this.#db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');
+        if (!memory) this.#useWal(options.busyTimeoutMs ?? 5_000);
       }
       this.#db.prepare('SELECT count(*) FROM sqlite_schema').get();
     } catch (error) {
       this.#db.close();
       throw translate(error);
+    }
+  }
+
+  /**
+   * The first switch to write-ahead logging needs the file to itself, and SQLite then reports a
+   * lock at once instead of waiting for the busy timeout. So wait here, when processes start together.
+   */
+  #useWal(timeoutMs: number): void {
+    const deadline = Date.now() + timeoutMs;
+    const pause = new Int32Array(new SharedArrayBuffer(4));
+    while (true) {
+      try {
+        this.#db.exec('PRAGMA journal_mode = WAL; PRAGMA synchronous = NORMAL;');
+        return;
+      } catch (error) {
+        if (((error as { errcode?: number }).errcode ?? 0) % 256 !== 5 || Date.now() >= deadline) throw error;
+        Atomics.wait(pause, 0, 0, 5 + Math.random() * 15);
+      }
     }
   }
 

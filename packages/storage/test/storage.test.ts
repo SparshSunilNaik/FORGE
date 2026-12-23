@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
+import { execFile, spawn } from 'node:child_process';
+import { once } from 'node:events';
 import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -108,6 +109,20 @@ test('several processes can migrate and write the same database', async (t) => {
   onCleanup(t, () => db.close());
   assert.equal(db.get<{ n: number }>('SELECT count(*) AS n FROM n')!.n, 200);
   assert.deepEqual(db.integrityProblems(), []);
+});
+
+test('opening waits for a process that holds a new database, up to the busy timeout', async (t) => {
+  const path = join(tempDir(t), 'busy.db');
+  const holder = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', `import { DatabaseSync } from 'node:sqlite';
+    const db = new DatabaseSync(${JSON.stringify(path)}); db.exec('CREATE TABLE a (b); BEGIN EXCLUSIVE');
+    process.stdout.write('held'); setTimeout(() => { db.exec('COMMIT'); db.close(); }, 1000);`], { stdio: ['ignore', 'pipe', 'inherit'] });
+  const ended = once(holder, 'exit');
+  await once(holder.stdout, 'data');
+  assert.throws(() => openDatabase({ path, busyTimeoutMs: 50 }), { code: 'STORAGE_BUSY' });
+  const db = openDatabase({ path });
+  assert.equal(db.get<{ mode: string }>('SELECT journal_mode AS mode FROM pragma_journal_mode')!.mode, 'wal');
+  db.close();
+  await ended;
 });
 
 test('committed rows survive a killed process and uncommitted ones do not', async (t) => {

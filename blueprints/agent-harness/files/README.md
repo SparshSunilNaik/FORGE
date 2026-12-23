@@ -57,7 +57,7 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
 | `POST /api/runs` | `runs:create` |
 | `POST /api/runs/:id/cancel` | Your own run, or `runs:cancel` |
 | `GET /api/approvals` | Your own, or `approvals:read` for all |
-| `POST /api/approvals/:id/decide` | `approvals:decide`, with the `digest` that was shown |
+| `POST /api/approvals/:id/decide` | A signed-in person with `approvals:decide`, and the `digest` that was shown |
 | `GET /api/tools`, `/api/jobs`, `/api/audit`, `/metrics` | `tools:list`, `jobs:read`, `audit:read`, `metrics:read` |
 | `GET /healthz`, `GET /readyz` | Nothing |
 

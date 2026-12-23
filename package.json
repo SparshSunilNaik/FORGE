@@ -16,7 +16,9 @@
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
     "test": "node scripts/test.mjs",
     "check": "node scripts/check.mjs",
-    "smoke": "node scripts/smoke.mjs"
+    "smoke": "node scripts/smoke.mjs",
+    "reference": "node scripts/reference.mjs",
+    "upgrade-check": "node scripts/upgrade-check.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",

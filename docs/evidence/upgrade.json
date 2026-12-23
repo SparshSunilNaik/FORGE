@@ -1,0 +1,15 @@
+{
+  "what": "Upgrade from 0.9.0 to 0.10.0",
+  "at": "2026-12-23T06:13:24.491Z",
+  "node": "26.15.1",
+  "platform": "darwin-arm64",
+  "steps": [
+    "Two packed CLIs: 0.9.0 and 0.10.0",
+    "A dry run shows 32 changes and writes nothing",
+    "Adding a capability and rolling it back leaves the project as it was",
+    "The upgrade kept the changes of the owner and merged the generated file",
+    "The data was migrated by the new version, and the account is still there",
+    "All release checks of the upgraded project pass, including its tests, build, start and stop",
+    "After a rollback the old version refuses the newer database, and works with the backup"
+  ]
+}

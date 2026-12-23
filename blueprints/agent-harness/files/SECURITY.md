@@ -6,7 +6,8 @@ permission. A model can still be tricked into *asking* for something harmful, an
 high-risk tools wait for a person.
 
 **What an approval covers.** One call, with exactly the arguments that were shown, once. It ends if
-it is not used in time. An agent cannot approve anything. By default the person who started a run may
+it is not used in time. Agents and API tokens cannot approve
+anything, only people who signed in. By default the person who started a run may
 approve its calls if their role allows it; set `approvals.requireSecondPerson` to prevent that.
 
 **Files.** File tools reach only `data/workspace`, including through symbolic links.

@@ -20,7 +20,7 @@ export interface OpenAICompatibleOptions {
 
 interface Chunk {
   choices?: Array<{
-    delta?: { content?: string | null; reasoning_content?: string | null; tool_calls?: Array<{ index: number; id?: string; function?: { name?: string; arguments?: string } }> };
+    delta?: { content?: string | null; reasoning_content?: string | null; reasoning?: string | null; tool_calls?: Array<{ index: number; id?: string; function?: { name?: string; arguments?: string } }> };
     finish_reason?: string | null;
   }>;
   usage?: { prompt_tokens?: number; completion_tokens?: number } | null;
@@ -95,6 +95,8 @@ export class OpenAICompatibleProvider implements ModelProvider {
         ...(request.responseSchema ? { response_format: { type: 'json_schema', json_schema: { name: 'response', strict: true, schema: request.responseSchema } } } : {}),
         ...(request.temperature === undefined ? {} : { temperature: request.temperature }),
         ...(request.maxOutputTokens === undefined ? {} : { max_tokens: request.maxOutputTokens }),
+        // Many servers refuse parameters they do not know, so this goes only to models declared to reason.
+        ...(request.reasoning === undefined || this.#declared[request.model]?.reasoning !== 'yes' ? {} : { reasoning_effort: request.reasoning ? 'medium' : 'none' }),
       },
     });
     const calls = new Map<number, { id: string; name: string; args: string }>();
@@ -120,7 +122,9 @@ export class OpenAICompatibleProvider implements ModelProvider {
         };
       }
       const choice = chunk.choices?.[0];
-      if (choice?.delta?.reasoning_content) yield { type: 'reasoning', text: choice.delta.reasoning_content };
+      // There is no standard name: DeepSeek and vLLM use the first, Ollama and OpenRouter the second.
+      const reasoning = choice?.delta?.reasoning_content ?? choice?.delta?.reasoning;
+      if (reasoning) yield { type: 'reasoning', text: reasoning };
       if (choice?.delta?.content) yield { type: 'text', text: choice.delta.content };
       for (const part of choice?.delta?.tool_calls ?? []) {
         const call = calls.get(part.index) ?? { id: part.id ?? randomId('tc'), name: '', args: '' };

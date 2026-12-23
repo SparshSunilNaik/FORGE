@@ -1,5 +1,5 @@
 // Contract tests against local HTTP servers that speak each wire format.
-// No model runs here: see test/live/ollama.live.ts for real inference.
+// No model runs here: see test/ollama.live.ts for real inference.
 import assert from 'node:assert/strict';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { once } from 'node:events';
@@ -81,6 +81,17 @@ test('OpenAI-compatible: streams text, split tool calls and usage', async (t) =>
   assert.equal(seen[0]!.path, '/v1/chat/completions');
   assert.equal(seen[0]!.headers['authorization'], 'Bearer k-123');
   assert.equal(seen[0]!.json.response_format.json_schema.schema.type, 'object');
+});
+
+test('OpenAI-compatible: reasoning is read under both names, and controlled only where declared', async (t) => {
+  const { url, seen } = await serve(t, (_, response) => void response.end(sse(
+    { choices: [{ delta: { reasoning: 'a' } }] }, { choices: [{ delta: { reasoning_content: 'b' } }] }, { choices: [{ delta: { content: 'c' }, finish_reason: 'stop' }] }, '[DONE]',
+  )));
+  const provider = new OpenAICompatibleProvider({ baseUrl: url, models: { thinker: { reasoning: 'yes' } } });
+  const { text, reasoning } = await complete(provider, { model: 'thinker', messages, reasoning: false });
+  assert.deepEqual([text, reasoning, seen[0]!.json.reasoning_effort], ['c', 'ab', 'none']);
+  await complete(provider, { model: 'other', messages, reasoning: false });
+  assert.equal('reasoning_effort' in seen[1]!.json, false);
 });
 
 test('OpenAI-compatible: capabilities are unknown until declared', async (t) => {
