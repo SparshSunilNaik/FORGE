@@ -3,7 +3,8 @@ import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
-import { pipeline } from 'node:stream';
+import type { Socket } from 'node:net';
+import { pipeline, type Readable } from 'node:stream';
 import {
   ForgeError,
   isForgeError,
@@ -197,6 +198,7 @@ const same = (a: string, b: string) => {
 
 /** A deliberately small server: JSON routes, event streams and static files, closed by default. */
 export class HttpServer {
+  readonly #files = new WeakMap<Socket, Set<Readable>>();
   readonly #o: HttpServerOptions;
   readonly #host: string;
   readonly #routes: Compiled[];
@@ -417,6 +419,23 @@ export class HttpServer {
     response.end(response.req.method === 'HEAD' ? undefined : body);
   }
 
+  /**
+   * Close a file when its visitor goes away. In Node.js 22, `pipeline` does not do so for a response
+   * that still waits behind others on its connection. One listener per connection is enough.
+   */
+  #closeWith(socket: Socket, stream: Readable): void {
+    let open = this.#files.get(socket);
+    if (!open) {
+      const files = new Set<Readable>();
+      socket.once('close', () => files.forEach((file) => file.destroy()));
+      this.#files.set(socket, (open = files));
+    }
+    const files = open;
+    files.add(stream);
+    stream.once('close', () => files.delete(stream));
+    if (socket.destroyed) stream.destroy();
+  }
+
   async #static(pathname: string, method: string, response: ServerResponse): Promise<boolean> {
     let decoded: string;
     try {
@@ -445,8 +464,11 @@ export class HttpServer {
       response.end();
       return true;
     }
-    // Unlike `pipe`, this closes the file when the visitor goes away. It refuses one who already has.
-    if (!response.destroyed) pipeline(createReadStream(file), response, () => {});
+    // `pipeline` refuses a visitor who has already gone.
+    if (response.destroyed) return true;
+    const stream = createReadStream(file);
+    this.#closeWith(response.req.socket, stream);
+    pipeline(stream, response, () => {});
     return true;
   }
 }

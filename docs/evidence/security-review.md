@@ -30,8 +30,9 @@ Before the review, 16 guards were broken on purpose, one at a time. The tests no
 too weak and were improved, for redirects of model endpoints and for opening a database from many
 processes. The third guard, for expired approvals, exists twice, and the tests notice when both are gone.
 
-After the fixes, 15 of the new guards were broken in the same way. The tests noticed 13. One test was
-improved, and one guard turned out to be unnecessary and was removed. The guards for stopping a run and
+After the fixes, 15 of the new guards were broken in the same way. The tests noticed 13. The
+test for changes during a login was improved. The other guard closes files of visitors who left. It makes
+a difference only in Node.js 22, so CI checks it there, where removing it made the test fail. The guards for stopping a run and
 for rights during a turn have tests, but were not part of this check.
 
 ## What remains

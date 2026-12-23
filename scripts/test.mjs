@@ -22,7 +22,8 @@ if (!existsSync(join(root, 'packages/core/dist/index.js'))) {
 }
 const { status } = spawnSync(
   process.execPath,
-  ['--test', '--test-timeout=120000', '--disable-warning=ExperimentalWarning', ...files],
+  // The limit is also for each file as a whole, and installing a project takes a minute on some CI machines.
+  ['--test', '--test-timeout=400000', '--disable-warning=ExperimentalWarning', ...files],
   { cwd: root, stdio: 'inherit' },
 );
 process.exit(status ?? 1);

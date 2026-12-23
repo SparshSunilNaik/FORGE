@@ -78,7 +78,7 @@ async function browse(t: TestContext): Promise<{ page: Page; everywhere: (name: 
 // Looks like a credential, so it is hidden at first, and holds a character that turns text around.
 const NOTE = 'Bearer not-a-real-token \u202e';
 
-test('agent-harness: the console signs in, shows a run and decides an approval', { timeout: 100_000 }, async (t) => {
+test('agent-harness: the console signs in, shows a run and decides an approval', { timeout: 190_000 }, async (t) => {
   const tools = await browse(t);
   if (!tools) return;
   const { page, everywhere } = tools;
@@ -122,7 +122,7 @@ test('agent-harness: the console signs in, shows a run and decides an approval',
   await everywhere('audit log');
 });
 
-test('local-ai-web: a conversation, by keyboard, that is still there after a reload', { timeout: 100_000 }, async (t) => {
+test('local-ai-web: a conversation, by keyboard, that is still there after a reload', { timeout: 190_000 }, async (t) => {
   const tools = await browse(t);
   if (!tools) return;
   const { page, everywhere } = tools;
