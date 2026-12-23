@@ -51,6 +51,9 @@
     },
     {
       "path": "packages/project"
+    },
+    {
+      "path": "apps/cli"
     }
   ]
 }

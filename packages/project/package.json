@@ -21,7 +21,6 @@
   "sideEffects": false,
   "dependencies": {
     "@forge-foundation/core": "0.9.0",
-    "@forge-foundation/config": "0.9.0",
     "@forge-foundation/storage": "0.9.0",
     "@forge-foundation/backup": "0.9.0",
     "@forge-foundation/lifecycle": "0.9.0",

@@ -35,8 +35,9 @@ const UNWANTED = /(^|\/)(node_modules|data|\.git|\.forge\/(history|transaction))
 /** Start the application on a free port with an empty data folder, wait until ready, then stop it. */
 export async function smokeTest(root: string, envPrefix: string, hasHttp: boolean): Promise<string> {
   const dataDir = mkdtempSync(join(tmpdir(), 'forge-smoke-'));
-  const env: Record<string, string> = { ...(process.env as Record<string, string>), [`${envPrefix}APP__DATA_DIR`]: dataDir, [`${envPrefix}LOGGING__FORMAT`]: 'json', ...(hasHttp ? { [`${envPrefix}HTTP__PORT`]: '0' } : {}) };
-  const url = () => /"url":"(http:[^"]+)"/.exec(child.outputTail)?.[1];
+  const env: Record<string, string> = { ...(process.env as Record<string, string>), [`${envPrefix}APP__DATA_DIR`]: dataDir, [`${envPrefix}LOGGING__FORMAT`]: 'json', [`${envPrefix}LOGGING__LEVEL`]: 'info', ...(hasHttp ? { [`${envPrefix}HTTP__PORT`]: '0' } : {}) };
+  // Published by the application beside its lock, or else found in its log.
+  const url = () => (readInstanceInfo(join(dataDir, 'app.lock')) as { url?: string } | undefined)?.url ?? /"url":"(http:[^"]+)"/.exec(child.outputTail)?.[1];
   const child: ManagedProcess = new ManagedProcess({
     command: process.execPath, args: ['src/main.ts'], cwd: root, env, ipc: true, readyTimeoutMs: 30_000, stopTimeoutMs: 15_000,
     ready: async (signal) => {

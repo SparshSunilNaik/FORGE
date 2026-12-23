@@ -9,3 +9,4 @@ config/local.json
 .DS_Store
 .forge/history/
 .forge/transaction/
+release/

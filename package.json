@@ -15,11 +15,12 @@
     "build": "node scripts/build.mjs",
     "typecheck": "tsc -b && tsc -p tsconfig.test.json",
     "test": "node scripts/test.mjs",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
     "@types/node": "^22.18.0",
-    "typescript": "^7.1.2",
-    "esbuild": "^0.28.2"
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
   }
 }
