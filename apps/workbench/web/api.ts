@@ -10,9 +10,9 @@ export interface Session { version: string; node: string; platform: string; home
 export interface Setting { path: string; allowed: string; default: unknown; description?: string }
 export interface Origin { kind: 'capability' | 'blueprint' | 'package' | 'forge'; id: string }
 export interface PlannedFile { path: string; owner: 'forge' | 'you'; bytes: number; from: Origin }
-export interface Blueprint { id: string; title: string; description: string; version: string; chosen: string[]; capabilities: string[]; files: PlannedFile[]; ownFiles: number; scripts: Record<string, string>; settings: Setting[] }
+export interface Blueprint { id: string; title: string; description: string; guide: { plain: string; forWhom: string; usefulFor: string[]; needs: string[]; notIncluded: string[] }; version: string; chosen: string[]; capabilities: string[]; files: PlannedFile[]; ownFiles: number; scripts: Record<string, string>; settings: Setting[] }
 export interface Capability {
-  id: string; title: string; description: string; requires: string[]; migrations: boolean;
+  id: string; title: string; description: string; guide: { plain: string; usefulFor: string[]; skipWhen: string; technical: string }; requires: string[]; migrations: boolean;
   /** SDK packages it uses itself, and with everything those bring along. */
   brings: string[]; packages: string[];
   files: Array<{ path: string; owner: 'forge' | 'you' }>; settings: Setting[]; blueprints: string[];
@@ -20,7 +20,7 @@ export interface Capability {
 export interface Package { id: string; name: string; version: string; requires: string[]; external: string[] }
 export interface Catalog { version: string; node: string; blueprints: Blueprint[]; capabilities: Capability[]; packages: Package[] }
 export interface Project {
-  id: string; path: string; addedAt: string; name: string; problem?: string; appVersion?: string; forgeVersion?: string; blueprint?: string | null;
+  id: string; path: string; addedAt: string; name: string; problem?: string; missing?: boolean; doctor?: { at: string; failed: number; warnings: number }; appVersion?: string; forgeVersion?: string; blueprint?: string | null;
   capabilities?: string[]; changed?: string[]; interrupted?: string | null; connected?: boolean;
 }
 export interface Upgrade { from: string; to: string; state: 'current' | 'ready' | 'conflict' | 'blocked'; changes: Array<{ path: string; kind: string; reason: string }>; notes: string[]; problem?: string }
@@ -30,8 +30,8 @@ export interface ProjectDetail extends Project {
   upgrade: Upgrade | null;
   manifest: { formatVersion: number; envPrefix: string; blueprint: { id: string; version: string } | null; chosen: string[]; node: string; scripts: string[]; packages: Array<{ id: string; version: string }> } | null;
 }
-export interface CreationPreview { root: string; name: string; blueprint: string; capabilities: string[]; files: PlannedFile[]; notes: string[]; command: string; confirm: string }
-export interface CreationRun { id: string; root: string; name: string; state: 'installing' | 'finished'; installed: boolean; project: string; scripts: string[]; enter: string; problem?: string; hint?: string }
+export interface CreationPreview { root: string; name: string; blueprint: string; capabilities: string[]; files: PlannedFile[]; dependencies: { forge: string[]; npm: string[]; development: string[] }; notes: string[]; command: string; confirm: string }
+export interface CreationRun { id: string; root: string; name: string; state: 'installing' | 'finished'; installed: boolean; project: string; scripts: string[]; files: number; enter: string; problem?: string; hint?: string }
 export type { Approval, AuditEvent, Job };
 export type Part<T> = { data: T } | { problem: string };
 export interface Run { id: string; goal: string; status: string; steps: number; model?: string; answer?: string | null; error?: unknown; createdAt: string; finishedAt?: string | null; correlationId: string }

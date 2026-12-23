@@ -1,7 +1,27 @@
 const $ = (id) => document.getElementById(id);
 const [transcript, input, send, modelSelect, notice, announcer] = ['transcript', 'input', 'send', 'model', 'notice', 'announcer'].map($);
 
-let session;
+// The link from the terminal ends here with a key. It stays in this tab, and unlike a cookie it is not
+// sent to other servers on this computer.
+const KEY = 'access-key';
+let before; // A link with a wrong key must not sign this tab out.
+function takeKey() {
+  const given = /^#key=([\w-]+)$/.exec(location.hash)?.[1];
+  if (!given) return false;
+  before = sessionStorage.getItem(KEY);
+  sessionStorage.setItem(KEY, given);
+  history.replaceState(null, '', '/');
+  return true;
+}
+takeKey();
+addEventListener('hashchange', () => {
+  if (!takeKey()) return;
+  if (before) sessionStorage.setItem(`${KEY}-before`, before);
+  location.reload();
+});
+before ??= sessionStorage.getItem(`${KEY}-before`);
+sessionStorage.removeItem(`${KEY}-before`);
+
 let conversationId;
 let running;
 
@@ -15,7 +35,7 @@ async function api(path, { method = 'GET', body, signal } = {}) {
   try {
     response = await fetch(path, {
       method, signal,
-      headers: { ...(method === 'GET' ? {} : { 'x-forge-csrf': session?.csrfToken ?? '' }), ...(body ? { 'content-type': 'application/json' } : {}) },
+      headers: { ...(sessionStorage.getItem(KEY) ? { authorization: `Bearer ${sessionStorage.getItem(KEY)}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
   } catch (error) {
@@ -217,7 +237,11 @@ $('new').addEventListener('click', () => attempt(startNew));
 $('history').addEventListener('beforetoggle', (event) => event.newState === 'open' && attempt(refreshHistory));
 
 try {
-  session = await json('/api/session');
+  session = await json('/api/session').catch((error) => {
+    if (!before || before === sessionStorage.getItem(KEY)) throw error;
+    sessionStorage.setItem(KEY, before);
+    return json('/api/session');
+  });
   welcome();
   input.focus();
   await attempt(loadModels);
@@ -226,6 +250,6 @@ try {
   transcript.replaceChildren(
     element('div', { className: 'welcome' },
       element('h2', {}, error.status === 401 ? 'Open the link from the terminal' : 'Something went wrong'),
-      element('p', {}, error.status === 401 ? 'This application is private to the person who started it. The terminal shows a link that opens it.' : error.message)),
+      element('p', {}, error.status === 401 ? 'This application is private to the person who started it. The terminal shows a link that opens it, in the tab where you follow it.' : error.message)),
   );
 }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { Auth } from '@forge-foundation/auth';
+import { Auth, sessionCookieName } from '@forge-foundation/auth';
 import { Audit } from '@forge-foundation/audit';
 import { tempDir } from '@forge-foundation/testing';
 import { ENV_PREFIX } from '../src/forge/index.ts';
@@ -10,19 +10,21 @@ import { start } from './harness.ts';
 
 const password = 'correct horse battery';
 
-test('signing in with a password gives a session that needs its CSRF token', async (t) => {
+test('signing in with a password gives a session that no other server receives', async (t) => {
   const { app, url } = await start(t, []);
   await app.get(Auth).createUser({ username: 'ann', password, roles: ['admin'] });
   const login = (body: object) => fetch(`${url}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
   assert.equal((await login({ username: 'ann', password: 'wrong password' })).status, 401);
   const response = await login({ username: 'ann', password });
-  const setCookie = response.headers.get('set-cookie')!;
-  assert.match(setCookie, /HttpOnly; SameSite=Strict/);
-  const cookie = setCookie.split(';')[0]!;
-  const { csrfToken } = (await (await fetch(`${url}/api/session`, { headers: { cookie } })).json()) as { csrfToken: string };
-  assert.equal((await fetch(`${url}/api/logout`, { method: 'POST', headers: { cookie } })).status, 403);
-  assert.equal((await fetch(`${url}/api/logout`, { method: 'POST', headers: { cookie, 'x-forge-csrf': csrfToken } })).status, 204);
-  assert.equal((await fetch(`${url}/api/session`, { headers: { cookie } })).status, 401);
+  assert.equal(response.headers.get('set-cookie'), null, 'browsers would send a cookie to every port of this computer');
+  const { token } = (await response.json()) as { token: string };
+  const session = (headers: Record<string, string>) => fetch(`${url}/api/session`, { headers });
+  for (const cookie of [token, `session=${token}`, `${sessionCookieName(app.name, false)}=${token}`]) assert.equal((await session({ cookie })).status, 401, 'a cookie authorizes nothing');
+  const headers = { authorization: `Bearer ${token}` };
+  assert.equal((await session(headers)).status, 200);
+  assert.equal((await fetch(`${url}/api/logout`, { method: 'POST', headers: { ...headers, origin: 'http://127.0.0.1:9' } })).status, 403, 'a page of another server');
+  assert.equal((await fetch(`${url}/api/logout`, { method: 'POST', headers })).status, 204);
+  assert.equal((await session(headers)).status, 401);
   const actions = (await app.get(Audit).query()).events.map((event) => event.action);
   assert.ok(['auth.login_failed', 'auth.login_succeeded', 'auth.logout'].every((action) => actions.includes(action)));
 });

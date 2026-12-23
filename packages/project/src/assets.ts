@@ -11,10 +11,13 @@ const Id = z.string().regex(/^[a-z][a-z0-9-]*$/);
 /** Forward slashes only, no empty, `.` or `..` parts, and no drive letters or streams of Windows. */
 export const RelativePath = z.string().refine((path) => !/[\\:\0]/.test(path) && path.split('/').every((part) => !['', '.', '..'].includes(part)), 'must stay inside the project');
 
+const Text = z.string().min(1);
 const Capability = z.strictObject({
   id: Id,
   title: z.string(),
   description: z.string(),
+  /** For a person who chooses. It has to be true of the code, like everything else here. */
+  guide: z.strictObject({ plain: Text, usefulFor: z.array(Text).min(1), skipWhen: Text, technical: Text }),
   /** Name of the module in `src/forge` that exports `create`. Absent when there is nothing to start. */
   module: z.string().optional(),
   migrations: z.boolean().default(false),
@@ -28,6 +31,7 @@ const Blueprint = z.strictObject({
   id: Id,
   title: z.string(),
   description: z.string(),
+  guide: z.strictObject({ plain: Text, forWhom: Text, usefulFor: z.array(Text).min(1), needs: z.array(Text).min(1), notIncluded: z.array(Text).min(1) }),
   version: z.string(),
   capabilities: z.array(Id),
   scripts: z.record(z.string(), z.string()).default({}),

@@ -1,6 +1,33 @@
 # Changelog
 
-## 0.9.1, not released yet
+## 1.0.0, 2026-12-23
+
+The first stable version. It includes everything of 0.9.1, which was never released.
+
+**Security.** Applications made from `agent-harness` and `local-ai-web` no longer sign in with a cookie.
+Browsers send cookies to every port of `127.0.0.1`, so another local server that you visited could act as you.
+The page now keeps its key in its own tab and sends it in a header. **Projects made with 0.9 have to change
+two files of their own**: see [Upgrades](docs/upgrades.md). `forge doctor` warns until they have.
+
+- The workbench explains itself: what FORGE is, what you can build, what each part does and when you need it, what
+  each check means, and what to do next.
+- Creating an application has four steps: choose, configure, review and build. It checks the name while
+  you type, says what extra parts bring along, and ends with the commands that start the application.
+- Blueprints are compared by purpose, needs and limits. They are now called AI agent, Local AI assistant and Backend
+  service. Their identifiers are the same as before.
+- The drawing shows connections when you point at a part, has a legend, and is labelled “Exploded view” and
+  “Assembled view”.
+- Projects show the latest result of doctor and have the same actions everywhere. A missing folder is explained.
+- Operations use plain words for states and events.
+- Applications send pages from `localhost` and `[::1]` to the address where they listen, usually `127.0.0.1`, and refuse
+  changes under the other names. Another program can answer there. `http.allowedHosts` allows a name.
+- The link of `local-ai-web` is new at every start. Before, it worked until its key file was deleted.
+- Pages are sent with `Cross-Origin-Opener-Policy: same-origin`.
+- SDK: `requestAuthenticator` without a cookie name accepts, in the `Authorization` header, a session from
+  `login({ bearer: true })`. `LocalAccess` has `exchange` and `authenticateHeader`. The cookie versions still work and are deprecated.
+- `capability.json` and `blueprint.json` have a `guide` with plain explanations.
+
+## 0.9.1, never released
 
 - The workbench has a new design. It draws a project as an assembly, in which every block stands on the
   capabilities that it needs.

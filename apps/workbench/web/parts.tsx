@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from 'react';
 import type { ApiError, Capability, Catalog, Check, CheckRun, CheckState, Loaded, Origin, Setting } from './api.ts';
 import { Assembly } from './assembly.tsx';
+import { checkHelp, statusWord } from './explain.ts';
 import { Glyph } from './glyphs.tsx';
 import { levels, needsOf, usersOf } from './plan.ts';
 
@@ -56,13 +57,14 @@ export function Command({ children }: { children: string }) {
   );
 }
 
-export function Field({ label, help, ...input }: { label: string; help?: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
+/** `wrong` says at once what is not right about the value. */
+export function Field({ label, help, wrong, ...input }: { label: string; help?: ReactNode; wrong?: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
   const id = useId();
   return (
     <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <input id={id} {...(help ? { 'aria-describedby': `${id}-help` } : {})} spellCheck={false} autoComplete="off" {...input} />
-      {help && <p id={`${id}-help`} className="quiet">{help}</p>}
+      <label htmlFor={id}>{label}{input.required && <small className="must"> Required</small>}</label>
+      <input id={id} {...(help || wrong ? { 'aria-describedby': `${id}-help` } : {})} {...(wrong ? { 'aria-invalid': true } : {})} spellCheck={false} autoComplete="off" {...input} />
+      {(help || wrong) && <p id={`${id}-help`} className={wrong ? 'bad' : 'quiet'}>{wrong || help}</p>}
     </div>
   );
 }
@@ -94,35 +96,49 @@ export function Table({ head, rows, label }: { head: string[]; rows: ReactNode[]
 // States of checks. Shape and word say the same as the colour.
 const STATES: Record<CheckState | 'running', [word: string, shape: ReactNode]> = {
   passed: ['Passed', <path key="p" d="m5 10.500 3.500 3.500L15 6.500" />],
-  advice: ['Advice', <path key="a" d="M10 5v6M10 14.500v.1" />],
+  advice: ['Warning', <path key="a" d="M10 5v6M10 14.500v.1" />],
   failed: ['Failed', <path key="f" d="m6 6 8 8M14 6l-8 8" />],
   skipped: ['Skipped', <path key="s" d="M6 10h8" />],
   'not-run': ['Not run', null],
   unsupported: ['Unsupported', <path key="u" d="M14 6 6 14" />],
   running: ['Running', <path key="r" d="M10 6v4l3 2" />],
 };
-export function Mark({ state }: { state: CheckState | 'running' }) {
-  const [word, shape] = STATES[state];
+export function Mark({ state, word = STATES[state][0] }: { state: CheckState | 'running'; word?: string }) {
+  const shape = STATES[state][1];
   return <span className={`mark ${state}`}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.500" />{shape}</svg>{word}</span>;
 }
 
 /** One division for each check, in order. The list below it says the same in words. */
 export const Gauge = ({ checks }: { checks: Check[] }) => <div className="gauge" aria-hidden="true">{checks.map((item) => <i key={item.id} className={item.state} title={`${item.title}: ${STATES[item.state][0]}`} />)}</div>;
 
-export function Checks({ checks }: { checks: Check[] }) {
+const GROUPS: Array<[title: string, states: CheckState[]]> = [['Needs fixing', ['failed', 'unsupported']], ['Worth a look', ['advice']], ['In order', ['passed']], ['No result', ['skipped', 'not-run']]];
+/** What needs a person comes first. */
+export function GroupedChecks({ checks, kind }: { checks: Check[]; kind: 'doctor' | 'release' }) {
+  return GROUPS.map(([title, states]) => {
+    const found = checks.filter((item) => states.includes(item.state));
+    return found.length > 0 && <section key={title} className="group"><h2>{title} <small>{found.length}</small></h2><Checks checks={found} kind={kind} /></section>;
+  });
+}
+
+export function Checks({ checks, kind }: { checks: Check[]; kind?: 'doctor' | 'release' }) {
   return (
     <ul className="checks">
-      {checks.map((item) => (
+      {checks.map((item) => {
+        const help = kind && checkHelp(item.id, kind);
+        return (
         <li key={item.id} className={item.state}>
           <Mark state={item.state} />
           <div>
             <strong>{item.title}</strong>
-            {item.message && <p>{item.message}</p>}
-            {item.hint && item.state !== 'passed' && <p className="remedy">{item.hint}</p>}
+            {help && <p className="looks">{help[0]}</p>}
+            {item.message && <p className="found">{item.message}</p>}
+            {item.hint && item.state !== 'passed' && <p className="remedy">{item.state === 'failed' || item.state === 'advice' ? 'What to do: ' : ''}{item.hint}</p>}
+            {help && (item.state === 'failed' || item.state === 'advice') && <p className="looks">Why it matters: {help[1]}</p>}
           </div>
           {item.ms !== undefined && <span className="took">{took(item.ms)}</span>}
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }
@@ -134,13 +150,13 @@ export function verdict(run: CheckRun): string {
   if (run.ready) return 'Ready to release';
   const open = count('failed') + count('unsupported') + (run.ready === undefined ? 0 : count('not-run') + count('skipped'));
   if (run.ready === false) return `Not ready: ${plural(open, 'check')} of ${run.checks.length} did not pass`;
-  return open ? `${plural(open, 'check')} failed` : count('advice') ? `No check failed, ${count('advice')} with advice` : 'All in order';
+  return open ? `${plural(open, 'check')} failed` : count('advice') ? `No check failed, ${plural(count('advice'), 'warning')}` : 'All in order';
 }
 
 const TONES: Record<string, 'good' | 'bad' | 'wait'> = {
   succeeded: 'good', executed: 'good', success: 'good', approved: 'good', failed: 'bad', failure: 'bad', denied: 'bad', dead: 'bad', interrupted: 'bad', expired: 'bad', waiting: 'wait', pending: 'wait',
 };
-export const Status = ({ children }: { children: string }) => <span className={`status ${TONES[children] ?? ''}`}>{children}</span>;
+export const Status = ({ children }: { children: string }) => <span className={`status ${TONES[children] ?? ''}`} title={children}>{statusWord(children)}</span>;
 
 export const titleOf = (catalog: Catalog, { kind, id }: Origin) =>
   kind === 'capability' ? catalog.capabilities.find((item) => item.id === id)?.title ?? id : kind === 'blueprint' ? 'Blueprint' : kind === 'package' ? `Package ${id}` : 'FORGE';
@@ -211,21 +227,29 @@ export function CapabilityPanel({ catalog, id, onSelect, onClose, children }: { 
   return (
     <section className="panel capability" aria-label={item.title}>
       <div className="nameplate"><span className="tile"><Glyph id={id} /></span><h2>{item.title}</h2>{onClose && <button className="plain" onClick={onClose}>Close</button>}</div>
-      <p>{item.description}</p>
+      <p className="plain-words">{item.guide.plain}</p>
       {children}
+      <h3>Useful for</h3>
+      <ul className="points">{item.guide.usefulFor.map((text) => <li key={text}>{text}</li>)}</ul>
+      <h3>You can leave it out when</h3>
+      <p>{item.guide.skipWhen}</p>
       <h3>Needs</h3>
       {direct.length ? <Chips catalog={catalog} ids={direct} onSelect={onSelect} /> : <p className="quiet">Nothing. Every application has it.</p>}
       {through.length > 0 && <><p className="quiet">And through those:</p><Chips catalog={catalog} ids={through} onSelect={onSelect} /></>}
       <h3>Used by</h3>
       {users.size ? <Chips catalog={catalog} ids={users} onSelect={onSelect} /> : <p className="quiet">No other capability.</p>}
-      <h3>Files it adds</h3>
+      {id !== 'foundation' && <><h3>Add it to a project</h3><p className="quiet">When you create an application, or later in its folder:</p><Command>{`forge add ${id}`}</Command></>}
+      <details className="more">
+        <summary>Technical details</summary>
+        <p>{item.guide.technical}</p>
+        <h3>Files it adds</h3>
       <ul className="lines">{item.files.map((file) => <li key={file.path}><code>{file.path}</code><span className="quiet">{file.owner === 'you' ? 'Yours' : 'Maintained'}</span></li>)}</ul>
-      <h3>SDK packages</h3>
-      <p className="mono">{item.brings.join(', ')}</p>
+        <h3>SDK packages</h3>
+        <p className="mono">{item.brings.join(', ')}</p>
       {along.length > 0 && <p className="quiet">They bring <span className="mono">{along.join(', ')}</span></p>}
       <h3>Settings</h3>
-      {item.settings.length ? <Settings settings={item.settings} /> : <p className="quiet">None. It works as it is.</p>}
-      {id !== 'foundation' && <><h3>Add it to a project</h3><Command>{`forge add ${id}`}</Command></>}
+        {item.settings.length ? <Settings settings={item.settings} /> : <p className="quiet">None. It works as it is.</p>}
+      </details>
     </section>
   );
 }
@@ -241,7 +265,7 @@ export function PartsList({ catalog, ids, selected, onSelect }: { catalog: reado
             {row.map((item) => (
               <li key={item.id}>
                 <button aria-pressed={item.id === selected} onClick={() => onSelect(item.id)}>
-                  <Glyph id={item.id} /><span><strong>{item.title}</strong><small>{item.requires.length ? `Needs ${item.requires.map(title).join(', ')}` : item.id === 'foundation' ? 'Carries everything' : 'Needs Foundation'}</small></span>
+                  <Glyph id={item.id} /><span><strong>{item.title}</strong><small>{item.guide.plain}</small><small>{item.requires.length ? `Needs ${item.requires.map(title).join(', ')}` : item.id === 'foundation' ? 'Carries everything' : 'Needs Foundation'}</small></span>
                 </button>
               </li>
             ))}
@@ -254,20 +278,34 @@ export function PartsList({ catalog, ids, selected, onSelect }: { catalog: reado
 
 export interface StageProps {
   catalog: Catalog; ids: readonly string[]; places?: boolean; selected?: string | undefined; onSelect: (id: string) => void; entrance?: boolean; building?: boolean;
+  /** What a click does here. */
+  hint?: string;
   children?: ReactNode;
 }
 /** The assembly on its bench, with its controls. */
-export function Stage({ catalog, ids, places, selected, onSelect, entrance, building, children }: StageProps) {
+export function Stage({ catalog, ids, places, selected, onSelect, entrance, building, hint = 'Click a part to see what it does.', children }: StageProps) {
   const [view, setView] = useState<'drawing' | 'list'>('drawing');
-  const [state, setState] = useState<'apart' | 'together'>('apart');
+  const [state, setState] = useState<'exploded' | 'assembled'>('exploded');
+  const [pointed, setPointed] = useState<string>();
+  const under = catalog.capabilities.find((item) => item.id === pointed);
   return (
     <section className={`stage ${view}${building ? ' building' : ''}`} aria-label="Architecture">
       {children && <div className="stage-head">{children}</div>}
-      {view === 'drawing' && <Assembly catalog={catalog.capabilities} ids={ids} places={places ?? false} selected={selected} onSelect={onSelect} open={state === 'apart'} entrance={entrance ?? false} />}
+      {view === 'drawing' && <Assembly catalog={catalog.capabilities} ids={ids} places={places ?? false} selected={selected} onSelect={onSelect} open={state === 'exploded'} entrance={entrance ?? false} onPoint={setPointed} />}
       <PartsList catalog={catalog.capabilities} ids={ids} selected={selected} onSelect={onSelect} />
+      {view === 'drawing' && (
+        <div className="caption">
+          <p aria-hidden="true">{under ? <><strong>{under.title}</strong>{under.guide.plain}{!ids.includes(under.id) && under.id !== 'foundation' && <em>{building ? 'Click to add it.' : 'Not included.'}</em>}</> : hint}</p>
+          <ul className="legend small">
+            {selected || (under && ids.includes(under.id))
+              ? <><li><i className="swatch chosen" />{selected ? 'Selected' : 'This part'}</li><li><i className="swatch needed" />It needs these</li><li><i className="swatch user" />These use it</li></>
+              : <><li><i className="swatch" />{places ? 'Included' : 'A part'}</li>{places && <li><i className="swatch place-swatch" />Can be added</li>}</>}
+          </ul>
+        </div>
+      )}
       <div className="stage-controls">
-        <Switch label="View" value={view} options={[['drawing', 'Drawing'], ['list', 'List']]} onChange={setView} />
-        {view === 'drawing' && <Switch label="Assembly" value={state} options={[['apart', 'Apart'], ['together', 'Together']]} onChange={setState} />}
+        <Switch label="View" value={view} options={[['drawing', 'Drawing'], ['list', 'Text list']]} onChange={setView} />
+        {view === 'drawing' && <Switch label="Arrangement" value={state} options={[['exploded', 'Exploded view'], ['assembled', 'Assembled view']]} onChange={setState} />}
       </div>
     </section>
   );

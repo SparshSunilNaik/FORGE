@@ -1,6 +1,12 @@
 {
   "id": "audit", "title": "Audit log", "module": "audit", "migrations": true,
   "description": "Append-only, redacted record of security-relevant actions.",
+  "guide": {
+    "plain": "Keeps a record of who did what, and how it ended.",
+    "usefulFor": ["Finding out what an agent did", "Following one request from start to end", "Applications that several people use"],
+    "skipWhen": "Ordinary logs are enough.",
+    "technical": "An SQLite table that only grows, guarded by triggers. Common kinds of secrets are removed before an entry is written."
+  },
   "packages": ["audit"], "requires": ["storage"],
   "files": [{ "from": "audit.ts", "to": "src/forge/audit.ts", "owner": "forge" }]
 }

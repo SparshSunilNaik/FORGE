@@ -7,7 +7,7 @@ import { listBackups } from '@forge-foundation/backup';
 import { pendingTransaction } from './apply.ts';
 import type { Assets } from './assets.ts';
 import { readManifest, type Manifest } from './manifest.ts';
-import { fileStates } from './operations.ts';
+import { fileStates, sourceFiles } from './operations.ts';
 import { NODE_RANGE } from './render.ts';
 import { describeApp, npm, run, type AppFacts } from './run.ts';
 
@@ -128,6 +128,17 @@ export async function projectChecks(root: string, assets?: Assets): Promise<Chec
       : ['pass', 'FORGE packages come from vendor/forge'];
   });
 
+  // Shown only when there is something to do: applications made before 1.0 kept their session in a cookie.
+  const cookies = sourceFiles(root).filter((path) => {
+    try {
+      return path.startsWith('src/') && /\b(serializeCookie|sessionCookieName)\b|\.redeem\(|['"`]set-cookie['"`]/i.test(readFileSync(join(root, path), 'utf8'));
+    } catch {
+      return false; // Not readable here. The checks of files and of the configuration say so.
+    }
+  });
+  if (cookies.length) {
+    await add('sign-in', 'Sign-in', () => ['warn', `${cookies.join(', ')} keeps the sign-in in a cookie. Browsers send it to every server on this computer, and any of them could act as you.`, 'Follow "From 0.9 to 1.0" on the page "Upgrades" of the FORGE documentation.']);
+  }
   let facts: AppFacts | undefined;
   await add('configuration', 'Configuration', async () => {
     facts = await describeApp(root);

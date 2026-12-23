@@ -1,6 +1,12 @@
 {
   "id": "models", "title": "Models", "module": "models",
   "description": "Ollama or any OpenAI-compatible endpoint. Never falls back to another provider.",
+  "guide": {
+    "plain": "Talks to an AI model, on your computer or at an address that you choose.",
+    "usefulFor": ["Chat", "Summaries and text analysis", "Agents"],
+    "skipWhen": "Your application does not use AI.",
+    "technical": "Ollama and OpenAI-compatible endpoints, with streaming and tool calls. It never downloads a model, and never switches to another provider by itself."
+  },
   "packages": ["models"], "requires": [],
   "files": [{ "from": "models.ts", "to": "src/forge/models.ts", "owner": "forge" }]
 }

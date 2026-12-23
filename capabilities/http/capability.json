@@ -1,6 +1,12 @@
 {
   "id": "http", "title": "HTTP server", "module": "http",
   "description": "Routes, health endpoints, event streams and static files, closed by default.",
+  "guide": {
+    "plain": "Answers requests from browsers and other programs.",
+    "usefulFor": ["A web page", "An API for other programs", "Health checks"],
+    "skipWhen": "Your application is a script or only works in the background.",
+    "technical": "Every route states who may call it. Event streams, static files, /healthz and /readyz are included. It listens on this computer only, unless you change that."
+  },
   "packages": ["http", "permissions"], "requires": [],
   "files": [
     { "from": "http.ts", "to": "src/forge/http.ts", "owner": "forge" },

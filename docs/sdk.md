@@ -66,6 +66,7 @@ Passwords, sessions, API tokens and local access.
 | `ApiToken` | interface |  |
 | `AuthEvent` | interface |  |
 | `AuthServiceOptions` | interface |  |
+| `BEARER_PREFIX` | const | Marks sessions that were made for a header. |
 | `AuthService` | class | Password users with sessions, and API tokens for people and services. |
 | `RequestLike` | interface | The parts of a request these helpers read. |
 | `Identity` | interface |  |
@@ -74,7 +75,7 @@ Passwords, sessions, API tokens and local access.
 | `serializeCookie` | function | Always HttpOnly and SameSite=Strict. |
 | `sessionCookieName` | function | Browsers share cookies between ports of one host, so include the application's name. |
 | `bearerToken` | function |  |
-| `requestAuthenticator` | function | Accept an API token, or a session cookie. |
+| `requestAuthenticator` | function | Accept an API token, or a session token from `login({ bearer: |
 | `LocalAccess` | class | Access control for a single-user application on this machine, without accounts. |
 
 ## backup

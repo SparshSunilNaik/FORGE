@@ -10,13 +10,25 @@ FORGE is not on npm. Build it from source:
 ```sh
 npm ci
 npm run build
-npm install --global ./build/forge-foundation-cli-0.9.1.tgz
+npm install --global ./build/forge-foundation-cli-1.0.0.tgz
 forge doctor
 ```
 
-On Windows, write the path to the archive as `.\build\forge-foundation-cli-0.9.1.tgz`. To install
+On Windows, write the path to the archive as `.\build\forge-foundation-cli-1.0.0.tgz`. To install
 without changing global packages, run `npm install <path to the archive>` in any folder and use
 `npx forge`.
+
+## In the browser
+
+```sh
+forge workbench
+```
+
+Open the link that it prints. **Create an application** leads through four steps: choose, configure, review and
+build. Nothing is written before the third step, and then only what it showed. At the end you see the commands
+that start your application. [More about the workbench](workbench.md).
+
+The rest of this page does the same in a terminal.
 
 ## Create a first project
 

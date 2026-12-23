@@ -15,12 +15,13 @@ approve its calls if their role allows it; set `approvals.requireSecondPerson` t
 
 **Accounts.** Passwords are stored as scrypt hashes, and session and API tokens as SHA-256 hashes.
 Changing a person's roles or password ends their sessions. A name is locked for a while after five
-wrong passwords. Browsers share cookies between all ports of `127.0.0.1`, so another web server that you
-run on this computer could receive the session cookie. Do not run untrusted local servers.
+wrong passwords. There is no cookie, because browsers send cookies to every port of `127.0.0.1`. The page
+keeps its session in its own tab and sends it in a header, so other servers and websites do not get it. Signing
+out ends the session. Closing the tab only forgets it, and the application ends it later, as set by `auth.idleHours`. A script inside the page could read it, so keep the content security policy, and
+insert text only as text.
 
 **Network.** The application listens on this computer only. For a network, put a TLS proxy in front,
-set `http.host` and `http.allowedHosts`, and set the environment variable
-`__FORGE_ENV_PREFIX__SECURE_COOKIES=true`.
+and set `http.host` and `http.allowedHosts`. Without TLS, others on the network can read the session.
 
 **Data.** `data/app.db` holds goals, tool arguments, results and the audit log, without encryption.
 Logs and audit entries hide common kinds of secrets, but goals and results are stored as they are.

@@ -36,11 +36,11 @@ async function serve(t: TestContext, options: Partial<HttpServerOptions> = {}) {
 
 /** fetch() does not allow setting Host, so this goes one level down. */
 const raw = (url: string, options: { method?: string; path?: string; headers?: Record<string, string> }) =>
-  new Promise<{ status: number; body: string }>((resolve, reject) => {
+  new Promise<{ status: number; headers: Record<string, unknown>; body: string }>((resolve, reject) => {
     const { hostname, port } = new URL(url);
     const req = request({ hostname, port, path: '/open/1', ...options }, (res) => {
       let body = '';
-      res.on('data', (chunk) => (body += chunk)).on('end', () => resolve({ status: res.statusCode!, body }));
+      res.on('data', (chunk) => (body += chunk)).on('end', () => resolve({ status: res.statusCode!, headers: res.headers, body }));
     });
     req.on('error', reject).end();
   });
@@ -75,7 +75,13 @@ test('other hosts and other origins are refused', async (t) => {
   const { host } = new URL(url);
   assert.equal((await raw(url, { headers: { host: 'evil.example' } })).status, 403, 'DNS rebinding');
   assert.equal((await raw(url, { headers: { host: '127.0.0.1.evil.example' } })).status, 403);
-  assert.equal((await raw(url, { headers: { host: `localhost:${new URL(url).port}` } })).status, 200);
+  // "localhost" can lead to another program on [::1], so pages move to the proper address and changes are refused.
+  for (const name of ['localhost', '[::1]']) {
+    const host = `${name}:${new URL(url).port}`;
+    const moved = await raw(url, { path: '//elsewhere.example/a?b=c', headers: { host } });
+    assert.deepEqual([moved.status, moved.headers['location']], [307, `${url}/a?b=c`]);
+    assert.equal((await raw(url, { method: 'POST', headers: { host } })).status, 403);
+  }
   const post = (headers: Record<string, string>) => raw(url, { method: 'POST', path: '/write', headers: { host, authorization: 'admin', ...headers } });
   assert.equal((await post({ origin: 'http://evil.example' })).status, 403);
   assert.equal((await post({ origin: 'null' })).status, 403);

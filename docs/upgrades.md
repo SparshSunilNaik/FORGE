@@ -27,6 +27,30 @@ forge upgrade --resolve src/forge/http.ts=mine
 forge upgrade --resolve src/forge/http.ts=theirs
 ```
 
+## From 0.9 to 1.0
+
+Projects made with 0.9 from `agent-harness` or `local-ai-web` keep the sign-in in a cookie. Browsers send
+it to **every** server on `127.0.0.1`. A local server that you visit could take it and act as you, approvals
+included. The files that decide this, `src/server.ts` and `public/app.js`, are yours, so the upgrade leaves them
+alone. `forge doctor` warns until they change.
+
+```sh
+forge create ../fresh --blueprint agent-harness --no-install
+git diff --no-index src/server.ts ../fresh/src/server.ts
+git diff --no-index public/app.js ../fresh/public/app.js
+```
+
+If you never changed the two files, copy the new ones. Otherwise take over the parts about signing in. Do the same
+for `test/` and `SECURITY.md`. Then restart the application and sign in again. The old cookie stays in the
+browser for a while, but no longer opens anything: sessions from a cookie are not accepted in the header. If
+an untrusted local server was running in the time before, look through the audit log.
+
+The warning looks for the functions that 0.9 used, and for `set-cookie`. If you wrote a sign-in of your own, no
+warning is no proof.
+
+`http://localhost:…` now leads to `http://127.0.0.1:…`, because another program can answer under
+the first name. Scripts that send changes have to use the second. To allow another name, set `http.allowedHosts`.
+
 ## When something goes wrong
 
 All files change together or not at all. FORGE writes down what it will do before it does it. If the

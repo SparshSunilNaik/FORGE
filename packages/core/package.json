@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/core",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "Kernel: capabilities, lifecycle, errors, events, health, redaction.",
   "private": true,
   "license": "UNLICENSED",

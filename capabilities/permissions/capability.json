@@ -1,6 +1,12 @@
 {
   "id": "permissions", "title": "Permissions",
   "description": "Roles, permissions, ownership and delegation, in one policy file.",
+  "guide": {
+    "plain": "Decides who may do what.",
+    "usefulFor": ["Different roles, such as reader and administrator", "Limits on what an agent may do", "Records that belong to one person"],
+    "skipWhen": "Everyone who can open the application may do everything in it.",
+    "technical": "Roles and permissions are in src/policy.ts, which you edit. An agent never gets more than the person it works for."
+  },
   "packages": ["permissions"], "requires": [],
   "files": [{ "from": "policy.ts", "to": "src/policy.ts", "owner": "you" }]
 }

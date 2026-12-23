@@ -18,14 +18,15 @@ running agent.
 ## Accounts
 
 `agent-harness` manages accounts on the command line: `npm run admin -- create-user ann --role operator`.
-Passwords are stored as scrypt hashes. Sessions use a cookie that scripts cannot read, and every
-change needs a second token against forged requests. API tokens are shown once, stored as hashes, and
+Passwords are stored as scrypt hashes. There is no cookie: browsers send cookies to every port of
+`127.0.0.1`, so another local server could take the session and act as you. The page keeps its session in
+its own tab and sends it in a header. Each tab signs in for itself. API tokens are shown once, stored as hashes, and
 can expire or be revoked. A token made for a person (`createToken({ userId })`) never has more than that
 person has at the time. No token can decide an approval. Work that continues later must keep both `id`
 and `token` of whoever started it, and ask `currentPrincipal` for what they may do now.
 
 `local-access` is for an application with one user on one computer. It has no accounts: a printed link
-signs the browser in.
+signs in the tab where you open it.
 
 ## Tools
 

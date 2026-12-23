@@ -42,6 +42,8 @@ export interface AssemblyProps {
   places?: boolean;
   selected?: string | undefined;
   onSelect?: (id: string) => void;
+  /** The part under the pointer or the keyboard. */
+  onPoint?: (id: string | undefined) => void;
   /** Apart, so that every part can be seen, or put together. */
   open?: boolean;
   /** Without names, as a picture beside a text that has them. */
@@ -50,10 +52,11 @@ export interface AssemblyProps {
   entrance?: boolean;
 }
 
-export function Assembly({ catalog, ids, places = false, selected, onSelect, open = true, small = false, entrance = false }: AssemblyProps) {
+export function Assembly({ catalog, ids, places = false, selected, onSelect, onPoint, open = true, small = false, entrance = false }: AssemblyProps) {
   const box = useRef<HTMLDivElement>(null);
   const [[width, height], setSize] = useState<Point>([0, 0]);
-  const [pointed, setPointed] = useState<string>();
+  const [pointed, setPoint] = useState<string>();
+  const setPointed = (id: string | undefined) => (setPoint(id), onPoint?.(id));
   const glide = useGlide(open ? 1 : 0, entrance ? 0 : undefined);
   const key = useId();
   useLayoutEffect(() => {
@@ -80,7 +83,9 @@ export function Assembly({ catalog, ids, places = false, selected, onSelect, ope
   const drawn = new Map(parts.map((part) => [part.item.id, solid(unit, part.foot, rise(part.level), part.level === 0 ? BASE : HEIGHT)]));
   const spread = (2 * EDGE * 0.4 + rise(top) + (top ? HEIGHT : BASE)) * unit;
   const originY = (height - spread) / 2 + (rise(top) + (top ? HEIGHT : BASE)) * unit;
-  const relation = relations(catalog, selected);
+  // Pointing shows the relations lightly, before anything is selected.
+  const shown = selected ?? (parts.some((part) => part.item.id === pointed && part.present) ? pointed : undefined);
+  const relation = relations(catalog, shown);
   const choose = (id: string) => (onSelect ? { onClick: () => onSelect(id), onPointerEnter: () => setPointed(id), onPointerLeave: () => setPointed(undefined) } : {});
 
   const rods = parts.flatMap(({ item, foot, level, present }) =>
@@ -91,11 +96,11 @@ export function Assembly({ catalog, ids, places = false, selected, onSelect, ope
       const below = levelOf(catalog, name);
       return [{ from: item.id, to: name, below, top: project(unit, at.x, at.y, rise(level)), bottom: project(unit, at.x, at.y, rise(below) + (below ? HEIGHT : BASE)) }];
     }));
-  const lit = (from: string, to: string) => selected !== undefined && ['chosen', 'needed'].includes(relation(from)) && ['chosen', 'needed'].includes(relation(to));
+  const lit = (from: string, to: string) => shown !== undefined && ['chosen', 'needed'].includes(relation(from)) && ['chosen', 'needed'].includes(relation(to));
 
   const names = named ? place(parts.filter((part) => part.present).map(({ item, foot }) => ({ id: item.id, title: item.title, side: foot.side, at: drawn.get(item.id)![foot.side] })), originY, height) : [];
   return (
-    <div className={`assembly${small ? ' small' : ''}${onSelect ? ' live' : ''}`} ref={box}>
+    <div className={`assembly${small ? ' small' : ''}${onSelect ? ' live' : ''}${shown && !selected ? ' peek' : ''}`} ref={box}>
       {width > 0 && (
         <svg width={width} height={height} aria-hidden="true">
           <defs>
@@ -120,7 +125,7 @@ export function Assembly({ catalog, ids, places = false, selected, onSelect, ope
                   return <Block key={item.id} id={item.id} shape={shape} fill={`url(#${key}${item.id})`} lid={`url(#${key}lid)`} look={`${relation(item.id)}${pointed === item.id ? ' pointed' : ''}`} face={faceMatrix(unit, foot.x + foot.w / 2, foot.y + foot.d / 2, rise(level) + (level ? HEIGHT : BASE), (Math.min(foot.w, foot.d) * (level ? 0.56 : 0.3)) / 100)} {...choose(item.id)} />;
                 })}
                 {level === 0 && <ellipse className="glow" fill={`url(#${key}glow)`} cx={0} cy={project(unit, EDGE / 2, EDGE / 2, BASE)[1]} rx={unit * 2.6} ry={unit * 1.2} />}
-                {glide > 0.05 && rods.filter((rod) => rod.below === level).map((rod) => <path key={rod.from + rod.to} className={`rod${lit(rod.from, rod.to) ? ' lit' : selected ? ' apart' : ''}`} d={`M${rod.bottom}L${rod.top}`} />)}
+                {glide > 0.05 && rods.filter((rod) => rod.below === level).map((rod) => <path key={rod.from + rod.to} className={`rod${lit(rod.from, rod.to) ? ' lit' : shown ? ' apart' : ''}`} d={`M${rod.bottom}L${rod.top}`} />)}
               </g>
             ))}
             {names.map((name) => {

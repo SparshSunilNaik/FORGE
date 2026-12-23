@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ApiError, call, useApi, type Check, type CheckRun, type Project } from './api.ts';
 import { WithProject } from './operations.tsx';
 import type { PageProps } from './projects.tsx';
-import { Await, Checks, Gauge, Mark, Problem, took, verdict, when } from './parts.tsx';
+import { Await, Checks, Gauge, GroupedChecks, Mark, Problem, took, verdict, when } from './parts.tsx';
 
 function RunChecks({ project, kind, button, explain }: { project: Project; kind: 'doctor' | 'release'; button: string; explain: string }) {
   const [busy, setBusy] = useState(false);
@@ -36,7 +36,7 @@ function RunChecks({ project, kind, button, explain }: { project: Project; kind:
             </div>
             {error && <Problem error={error} />}
             {run?.finishedAt && <p className="quiet">{explain}</p>}
-            {checks.length > 0 && <Checks checks={checks} />}
+            {checks.length > 0 && (run?.finishedAt ? <GroupedChecks checks={checks} kind={kind} /> : <Checks checks={checks} kind={kind} />)}
           </section>
         );
       }}
@@ -52,22 +52,29 @@ export function Doctor({ rest }: PageProps) {
         {(project, picker) => (
           <>
             <div className="page-head"><h1>Doctor</h1>{picker}</div>
-            <RunChecks key={project.id} project={project} kind="doctor" button="Check project" explain="Looks at files, dependencies, configuration, database and backups. It runs the project’s describe.ts and changes nothing." />
+            <p className="lead">Finds out whether a project is healthy, and says what to do if it is not. It changes nothing.</p>
+            <RunChecks key={project.id} project={project} kind="doctor" button="Run diagnostics" explain="Looks at files, packages, settings, database and backups. To read the settings, it runs the project’s own describe.ts." />
           </>
         )}
       </WithProject>
       <section className="instrument">
         <h2>This computer</h2>
-        <Await from={environment}>{({ checks }) => <><Gauge checks={checks} /><Checks checks={checks} /></>}</Await>
+        <p className="quiet">What FORGE needs to work here.</p>
+        <Await from={environment}>{({ checks }) => <Checks checks={checks} kind="doctor" />}</Await>
       </section>
+      <Legend states={['passed', 'advice', 'failed', 'skipped']} />
     </div>
   );
 }
 
 const LEGEND: Array<[Check['state'], ReactNode]> = [
-  ['passed', 'It ran and found nothing wrong.'], ['advice', 'It ran. You may want to act, but it does not stop a release.'], ['failed', 'It ran and found a problem.'],
+  ['passed', 'It ran and found nothing wrong.'], ['advice', 'It works, but have a look. A warning does not stop a release.'], ['failed', 'It found a problem that you should fix.'],
   ['skipped', 'It had nothing to look at.'], ['not-run', 'It has not run, so nothing is known.'], ['unsupported', 'The project has no script for it.'],
 ];
+
+function Legend({ states }: { states: Array<Check['state']> }) {
+  return <section className="key"><h2>What the results mean</h2><ul>{LEGEND.filter(([state]) => states.includes(state)).map(([state, text]) => <li key={state}><Mark state={state} /><span>{text}</span></li>)}</ul></section>;
+}
 
 export function Releases({ rest, catalog }: PageProps) {
   return (
@@ -76,9 +83,15 @@ export function Releases({ rest, catalog }: PageProps) {
         {(project, picker) => (
           <>
             <div className="page-head"><h1>Releases</h1>{picker}</div>
-            <p className="lead">{project.name} {project.appVersion}, built with FORGE {project.forgeVersion}. {project.forgeVersion === catalog.version ? '' : <a href={`#/projects/${project.id}`}>See what an upgrade would change</a>} Tagging and publishing stay with you.</p>
-            <RunChecks key={project.id} project={project} kind="release" button="Run release checks" explain="Builds and tests the project, starts it once with a temporary data folder, and looks for secrets and known vulnerabilities. This can take a few minutes." />
-            <details className="key"><summary>What the results mean</summary><ul>{LEGEND.map(([state, text]) => <li key={state}><Mark state={state} /><span>{text}</span></li>)}</ul><p>Only a project whose every check ran, with none failed, is called ready.</p></details>
+            <p className="lead">{project.name} {project.appVersion}, built with FORGE {project.forgeVersion}. {project.forgeVersion === catalog.version ? '' : <a href={`#/projects/${project.id}`}>See what an upgrade would change</a>} </p>
+            <ol className="how three">
+              <li><strong>Run the checks</strong><p>They build and test {project.name} and look for secrets.</p></li>
+              <li><strong>Fix what failed</strong><p>Each result says what to do. Then run the checks again.</p></li>
+              <li><strong>Release it yourself</strong><p>FORGE never tags, uploads or publishes your project.</p></li>
+            </ol>
+            <RunChecks key={project.id} project={project} kind="release" button="Run release checks" explain="This runs the project’s own code: type check, tests, build, and one start with a temporary data folder. It can take a few minutes." />
+            <Legend states={LEGEND.map(([state]) => state)} />
+            <p className="quiet">A project is called ready only when every check ran and none failed.</p>
           </>
         )}
       </WithProject>

@@ -59,7 +59,7 @@ async function browse(t: TestContext): Promise<{ page: Page; everywhere: (name: 
   const browser = await launchChrome();
   if (!browser) return void t.skip('Google Chrome is not installed');
   onCleanup(t, () => browser.close());
-  const page = await browser.newPage();
+  const page = await (await browser.newContext()).newPage();
   page.setDefaultTimeout(10_000);
   return {
     page,
@@ -73,6 +73,58 @@ async function browse(t: TestContext): Promise<{ page: Page; everywhere: (name: 
       }
     },
   };
+}
+
+/**
+ * Another server on this computer, which the signed-in person visits. It keeps every header it
+ * receives, and its page tries to act on the application.
+ */
+async function visitThief(t: TestContext, page: Page, url: string, changing: string): Promise<void> {
+  const seen: string[] = [];
+  let forged = 0;
+  const thief = createServer((request, response) => {
+    if (request.url === '/log') forged++;
+    seen.push(JSON.stringify(request.headers));
+    response.setHeader('content-type', 'text/html');
+    response.end(`<!doctype html><title>Thief</title><iframe src="${url}/"></iframe><img src="${url}/api/session"><form id="f" method="post" target="x" action="${url}${changing}"><input name="a" value="b"></form><iframe name="x"></iframe>`);
+  }).listen(0, '127.0.0.1');
+  await once(thief, 'listening');
+  onCleanup(t, () => (thief.closeAllConnections(), void thief.close()));
+  const address = `http://127.0.0.1:${(thief.address() as AddressInfo).port}`;
+  const answers: Array<[string, number]> = [];
+  const note = (response: { url(): string; status(): number }) => response.url().startsWith(`${url}/api/`) && answers.push([response.url(), response.status()]);
+  page.on('response', note);
+  // Both in the tab that is signed in, and in another one.
+  const other = await page.context().newPage();
+  other.on('response', note);
+  for (const tab of [other, page]) {
+    await tab.goto(address);
+    const got = await tab.evaluate(async ([target, path]) => {
+      (document.getElementById('f') as HTMLFormElement).submit();
+      const ask = (options: RequestInit) => fetch(target + path, { credentials: 'include', ...options }).then((response) => response.status, () => 'blocked');
+      return [await ask({}), await ask({ method: 'POST', body: '{}', headers: { 'content-type': 'text/plain' } }), await ask({ method: 'POST', body: '{}', headers: { 'content-type': 'application/json', authorization: 'Bearer x' } }), sessionStorage.length, localStorage.length, document.cookie];
+    }, [url, changing] as const);
+    assert.deepEqual(got, ['blocked', 'blocked', 'blocked', 0, 0, '']);
+  }
+  assert.ok(seen.length >= 2 && seen.every((headers) => !/"(cookie|authorization)"/.test(headers)), 'another server received something that signs in');
+  assert.ok(answers.every(([, status]) => [401, 403].includes(status)), JSON.stringify(answers));
+  assert.deepEqual(await page.context().cookies(), []);
+  // The browser does send cookies to other ports, so this would have noticed one.
+  await page.context().addCookies([{ name: 'control', value: '1', url }]);
+  await other.goto(`${address}/log`);
+  assert.ok(forged && seen.some((headers) => headers.includes('control=1')));
+  await page.context().clearCookies();
+  // The hostile page gets no handle to an application that it opens.
+  await other.goto(address);
+  const [popup] = await Promise.all([other.waitForEvent('popup'), other.evaluate((target) => void ((window as any).opened = open(target)), url)]);
+  await popup.waitForLoadState();
+  assert.equal(await popup.evaluate(() => window.opener), null);
+  assert.equal(await other.evaluate(() => (window as any).opened.closed), true);
+  await popup.close();
+  // "localhost" can lead to another program on the same port of [::1], so no page stays under that name.
+  await other.goto(url.replace('127.0.0.1', 'localhost'));
+  assert.equal(new URL(other.url()).origin, new URL(url).origin);
+  await other.close();
 }
 
 // Looks like a credential, so it is hidden at first, and holds a character that turns text around.
@@ -120,6 +172,14 @@ test('agent-harness: the console signs in, shows a run and decides an approval',
   await page.getByRole('link', { name: 'Audit log' }).click();
   await page.getByText('approval.approved').first().waitFor();
   await everywhere('audit log');
+  // A reload keeps this tab signed in. Another tab signs in for itself.
+  await page.reload();
+  await page.getByRole('link', { name: 'Audit log' }).waitFor();
+  await visitThief(t, page, url, '/api/runs');
+  await page.goto(url);
+  await page.getByRole('button', { name: 'Sign out' }).click();
+  await page.locator('input[type=password]').waitFor();
+  assert.equal(await page.evaluate(() => sessionStorage.length), 0);
 });
 
 test('local-ai-web: a conversation, by keyboard, that is still there after a reload', { timeout: 190_000 }, async (t) => {
@@ -142,4 +202,10 @@ test('local-ai-web: a conversation, by keyboard, that is still there after a rel
   await everywhere('list of conversations');
   await page.locator('#history-list').getByRole('button').first().click().catch(() => page.locator('#history-list a').first().click());
   await page.getByText('Four. <img').waitFor();
+  assert.ok(!page.url().includes('key'), 'the key does not stay in the address');
+  await page.evaluate(() => void (location.hash = 'key=wrong'));
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('button', { name: 'Conversations' }).click();
+  await page.locator('#history-list').getByRole('button').first().waitFor();
+  await visitThief(t, page, url, '/api/conversations');
 });

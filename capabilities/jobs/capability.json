@@ -1,6 +1,12 @@
 {
   "id": "jobs", "title": "Background jobs", "module": "jobs", "migrations": true,
   "description": "Durable local queue with retries, schedules and crash recovery.",
+  "guide": {
+    "plain": "Runs work that takes time, continues after a restart, or needs another try when it fails.",
+    "usefulFor": ["Research tasks", "Document processing", "Scheduled work", "Agent runs"],
+    "skipWhen": "Everything finishes while the person waits for the answer.",
+    "technical": "Durable SQLite-backed queue with leases, growing waits between tries, fixed-interval schedules and cancellation. A job can run more than once, so its effects must be safe to repeat."
+  },
   "packages": ["jobs"], "requires": ["storage"],
   "files": [
     { "from": "jobs.ts", "to": "src/forge/jobs.ts", "owner": "forge" },

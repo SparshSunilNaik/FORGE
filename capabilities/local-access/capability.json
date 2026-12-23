@@ -1,6 +1,12 @@
 {
   "id": "local-access", "title": "Local access", "module": "local-access",
   "description": "Lets only the person running the application use it, through a private link.",
+  "guide": {
+    "plain": "Keeps the application to yourself, without accounts.",
+    "usefulFor": ["Personal tools on your own computer", "A private chat page"],
+    "skipWhen": "Several people use it, or you need to know who did something. Accounts and tokens does that.",
+    "technical": "The private link in the terminal is exchanged for a key that the page keeps in its own tab. No cookies. Both are new at every start and are never written to disk."
+  },
   "packages": ["auth"], "requires": [],
   "files": [{ "from": "local-access.ts", "to": "src/forge/local-access.ts", "owner": "forge" }]
 }

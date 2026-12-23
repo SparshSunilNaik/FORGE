@@ -1,6 +1,12 @@
 {
   "id": "storage", "title": "Storage", "module": "storage",
   "description": "SQLite with migrations, transactions and integrity checks.",
+  "guide": {
+    "plain": "Saves your data in a file on your own disk.",
+    "usefulFor": ["Anything that must still be there after a restart", "Records, conversations and history"],
+    "skipWhen": "The application keeps nothing between two runs.",
+    "technical": "SQLite through Node.js, so there is nothing to install. Versioned migrations, transactions and integrity checks. Other databases are not supported."
+  },
   "packages": ["storage"], "requires": [],
   "files": [
     { "from": "storage.ts", "to": "src/forge/storage.ts", "owner": "forge" },

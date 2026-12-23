@@ -101,7 +101,10 @@ test('inspect and doctor report without an installation', async (t) => {
   const dir = tempDir(t);
   await forge(dir, ['create', 'app', '-b', 'agent-harness', '--no-install']);
   const app = join(dir, 'app');
-  assert.match((await forge(app, ['inspect'])).out, /agent-harness 1\.0\.0[\s\S]*not installed/);
+  const { version } = JSON.parse(readFileSync(join(import.meta.dirname, '../assets/blueprints/agent-harness/blueprint.json'), 'utf8')) as { version: string };
+  const { out } = await forge(app, ['inspect']);
+  assert.ok(out.includes(`agent-harness ${version}`), out);
+  assert.match(out, /not installed/);
   assert.equal((await forge(app, ['inspect', 'tools', '--json'])).json.data.requires.includes('approvals'), true);
   const { code, json } = await forge(app, ['doctor', '--json']);
   assert.equal(code, EXIT.checksFailed);

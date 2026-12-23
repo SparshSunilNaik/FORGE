@@ -9,7 +9,8 @@ import type { ServerExtension } from './forge/http.ts';
 
 export const server: ServerExtension = {
   uses: [Chat, Local, Models, Observability],
-  authenticate: (context) => (request) => context.get(Local).authenticate(request),
+  // No cookies: browsers would send them to every other server on this computer too.
+  authenticate: (context) => (request) => context.get(Local).authenticateHeader(request),
   staticDir: join(projectRoot, 'public'),
   routes: ({ get, app }) => {
     const chat = get(Chat);
@@ -21,18 +22,19 @@ export const server: ServerExtension = {
         path: '/open',
         access: 'public',
         handler: ({ query }) => {
-          const cookie = local.redeem(query.get('access') ?? '');
-          if (!cookie) return { status: 403, text: 'This link is not valid. Use the one shown in the terminal.' };
-          return { status: 303, text: '', headers: { location: '/', 'set-cookie': cookie } };
+          const key = local.exchange(query.get('access') ?? '');
+          if (!key) return { status: 403, text: 'This link is not valid. Use the one shown in the terminal.' };
+          // The part after "#" stays in the browser. The page takes it out of the address at once.
+          return { status: 303, text: '', headers: { location: `/#key=${key}` } };
         },
       },
       {
         method: 'GET',
         path: '/api/session',
         access: 'authenticated',
-        handler: async ({ identity, signal }) => {
+        handler: async ({ signal }) => {
           const health = await provider.health(signal);
-          return { json: { app: app.name, csrfToken: identity!.csrfToken, provider: { id: provider.id, locality: provider.locality, ...health } } };
+          return { json: { app: app.name, provider: { id: provider.id, locality: provider.locality, ...health } } };
         },
       },
       {

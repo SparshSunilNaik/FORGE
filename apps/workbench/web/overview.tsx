@@ -1,68 +1,74 @@
 import { useState } from 'react';
 import { useApi, type Check, type Operations, type Project } from './api.ts';
+import { Welcome } from './intro.tsx';
 import { recordsOf } from './operations.tsx';
-import { AddProject, concerns, type PageProps } from './projects.tsx';
-import { Await, CapabilityPanel, Checks, Facts, Stage, Status, plural, when } from './parts.tsx';
+import { concerns, kindOf, type PageProps } from './projects.tsx';
+import { Await, CapabilityPanel, Checks, Stage, Status, plural, when } from './parts.tsx';
 
 export function Overview(props: PageProps) {
   const projects = useApi<{ projects: Project[] }>('/api/projects');
-  return <Await from={projects}>{({ projects: all }) => (all.length ? <Workspace {...props} projects={all} /> : <FirstProject {...props} reload={projects.reload} />)}</Await>;
+  return <Await from={projects}>{({ projects: all }) => <Home {...props} projects={all} />}</Await>;
 }
 
-function Workspace({ catalog, session, projects }: PageProps & { projects: Project[] }) {
-  const urgent = projects.filter((item) => concerns(item, catalog.version).length > 0);
+function Home({ catalog, session, projects, help }: PageProps & { projects: Project[] }) {
   const readable = projects.filter((item) => item.capabilities);
   const [shownId, setShownId] = useState<string>();
   const [selected, setSelected] = useState<string>();
-  const shown = readable.find((item) => item.id === shownId) ?? readable[0];
-  const select = (id: string) => setSelected((old) => (old === id ? undefined : id));
+  // Without a project, the drawing shows what a blueprint would make.
+  const project = readable.find((item) => item.id === shownId) ?? readable[0];
+  const example = project ? undefined : catalog.blueprints.find((item) => item.id === shownId) ?? catalog.blueprints[0]!;
+  const ids = project?.capabilities ?? example!.capabilities;
+  const choices = project ? readable.map((item) => [item.id, item.name]) : catalog.blueprints.map((item) => [item.id, item.title]);
   return (
     <>
+      <Welcome />
       <div className="split">
-        <Stage catalog={catalog} ids={shown?.capabilities ?? []} places={shown !== undefined} selected={selected} onSelect={select} entrance>
-          <h1>{urgent.length ? `${urgent.length} of ${plural(projects.length, 'project')} ${urgent.length === 1 ? 'needs' : 'need'} attention` : `${plural(projects.length, 'project')} registered`}</h1>
-          {shown && (readable.length > 1
-            ? <label className="shown">Showing <select value={shown.id} onChange={(event) => setShownId(event.target.value)}>{readable.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-            : <p className="quiet">Showing <a href={`#/projects/${shown.id}`}>{shown.name}</a>, read from its files. <a href={`#/doctor/${shown.id}`}>Doctor</a> checks more.</p>)}
+        <Stage catalog={catalog} ids={ids} places selected={selected} onSelect={(id) => setSelected((old) => (old === id ? undefined : id))} entrance>
+          <h1>Build AI applications on your own computer</h1>
+          <p className="lead">FORGE makes complete applications from tested parts. The code is yours.</p>
         </Stage>
         <aside className="inspector">
-          {selected
-            ? <CapabilityPanel catalog={catalog} id={selected} onSelect={setSelected} onClose={() => setSelected(undefined)} />
-            : (
-              <>
-                <section className="panel">
-                  <h2>Workspace</h2>
-                  <Facts>{[
-                    ['Projects', <a href="#/projects">{projects.length}</a>], ['Blueprints', <a href="#/blueprints">{catalog.blueprints.length}</a>], ['Capabilities', <a href="#/capabilities">{catalog.capabilities.length}</a>],
-                    ['SDK packages', <a href="#/capabilities/packages">{catalog.packages.length}</a>], ['FORGE', session.version], ['Node.js', session.node], ['System', session.platform],
-                  ]}</Facts>
-                </section>
-                <section className="panel">
-                  <h2>Start something</h2>
-                  <a className="button primary" href="#/create">Create an application</a>
-                  <a className="button" href="#/projects">Register a project</a>
-                  {shown && <a className="button" href={`#/operations/${shown.id}`}>See what {shown.name} is doing</a>}
-                  {shown && <a className="button" href={`#/doctor/${shown.id}`}>Check {shown.name}</a>}
-                </section>
-              </>
-            )}
+          {selected ? <CapabilityPanel catalog={catalog} id={selected} onSelect={setSelected} onClose={() => setSelected(undefined)} /> : (
+            <>
+              <section className="panel">
+                <h2>What do you want to do?</h2>
+                <ul className="doors">
+                  <li><a className="first" href="#/create"><strong>Create an application</strong><span>In four steps, with a preview.</span></a></li>
+                  <li><a href={projects.length ? '#/projects' : '#/projects/add'}><strong>Open an existing project</strong><span>{projects.length ? `${plural(projects.length, 'project')} here, or add another.` : 'Add a folder that FORGE made.'}</span></a></li>
+                  <li><a href="#/blueprints"><strong>Explore blueprints</strong><span>Compare {catalog.blueprints.length} kinds of application.</span></a></li>
+                  <li><button onClick={help}><strong>Learn how FORGE works</strong><span>The idea in four short steps.</span></button></li>
+                </ul>
+              </section>
+              <section className="panel">
+                <h2>About the drawing</h2>
+                {choices.length > 1 && <label className="shown">{project ? 'Project' : 'Example'} <select value={project?.id ?? example!.id} onChange={(event) => setShownId(event.target.value)}>{choices.map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></label>}
+                <p className="quiet">It shows {project ? project.name : 'what FORGE would make'}, taken apart. Each block is a part of the application and stands on the parts that it needs.</p>
+                {project ? <a className="button" href={`#/projects/${project.id}`}>Open {project.name}</a> : <a className="button" href={`#/create/${example!.id}`}>Create this application</a>}
+              </section>
+            </>
+          )}
         </aside>
       </div>
       <div className="deck three">
         <section>
-          <h2>Projects</h2>
+          <h2>Your projects</h2>
+          {projects.length === 0 && <p className="quiet">None yet. A project appears here when you create one, or add its folder.</p>}
           <ul className="rows">
-            {[...urgent, ...projects.filter((item) => !urgent.includes(item))].map((item) => (
+            {projects.map((item) => (
               <li key={item.id}>
                 <a href={`#/projects/${item.id}`}>{item.name}</a>
-                <span className="quiet">{item.blueprint ? catalog.blueprints.find((other) => other.id === item.blueprint)?.title ?? item.blueprint : item.problem ? '' : 'Adopted project'} {item.appVersion}</span>
+                <span className="quiet">{item.problem ? item.path : `${kindOf(item, catalog)}${item.appVersion ? `, version ${item.appVersion}` : ''}`}</span>
                 {concerns(item, catalog.version).map((text) => <p key={text} className="concern">{text}</p>)}
               </li>
             ))}
           </ul>
         </section>
-        <Recent projects={projects} />
-        <Computer />
+        <section>
+          <h2>What you can build</h2>
+          <ul className="rows">{catalog.blueprints.map((item) => <li key={item.id}><a href={`#/blueprints/${item.id}`}>{item.title}</a><span className="quiet">{item.guide.plain}</span></li>)}</ul>
+        </section>
+        {projects.length ? <Recent projects={projects} /> : <Computer />}
+        <p className="workspace">FORGE {session.version} with {catalog.blueprints.length} blueprints, {catalog.capabilities.length} capabilities and {catalog.packages.length} packages. Node.js {session.node} on {session.platform}. <a href="#/doctor">Check this computer</a></p>
       </div>
     </>
   );
@@ -74,8 +80,8 @@ function Recent({ projects }: { projects: Project[] }) {
   const operations = useApi<Operations>(connected && `/api/projects/${connected.id}/operations`, 10_000);
   return (
     <section>
-      <h2>Recent operations</h2>
-      {!connected && <><p className="quiet">Nothing to show until you connect a running application. The workbench then lists its runs, approvals and audited actions here.</p><a className="button" href="#/operations">Connect an application</a></>}
+      <h2>Recent activity</h2>
+      {!connected && <><p className="quiet">When one of your applications is running, connect to it to see here what it does and what waits for a person.</p><a className="button" href="#/operations">Connect an application</a></>}
       {connected && (
         <Await from={operations}>
           {(now) => {
@@ -95,37 +101,5 @@ function Recent({ projects }: { projects: Project[] }) {
 
 function Computer() {
   const environment = useApi<{ checks: Check[] }>('/api/environment');
-  return <section><h2>This computer</h2><Await from={environment}>{({ checks }) => <Checks checks={checks} />}</Await></section>;
-}
-
-/** Nothing is registered: choose a blueprint, and see at once what it would be made of. */
-function FirstProject({ catalog, say, reload }: PageProps & { reload: () => Promise<void> }) {
-  const [chosen, setChosen] = useState(catalog.blueprints[0]!.id);
-  const [selected, setSelected] = useState<string>();
-  const blueprint = catalog.blueprints.find((item) => item.id === chosen)!;
-  return (
-    <>
-      <div className="split">
-        <Stage catalog={catalog} ids={blueprint.capabilities} places selected={selected} onSelect={(id) => setSelected((old) => (old === id ? undefined : id))} entrance building>
-          <h1>No projects yet</h1>
-          <p className="lead">Pick a blueprint and see what it is made of. Dashed places are parts that you can add.</p>
-        </Stage>
-        <aside className="inspector">
-          {selected ? <CapabilityPanel catalog={catalog} id={selected} onSelect={setSelected} onClose={() => setSelected(undefined)} /> : (
-            <section className="panel">
-              <h2>Create your first application</h2>
-              <div className="choices" role="group" aria-label="Blueprint">
-                {catalog.blueprints.map((item) => <button key={item.id} aria-pressed={item.id === chosen} onClick={() => setChosen(item.id)}><strong>{item.title}</strong><span>{item.description}</span></button>)}
-              </div>
-              <a className="button primary" href={`#/create/${chosen}`}>Create from {blueprint.title}</a>
-            </section>
-          )}
-        </aside>
-      </div>
-      <div className="deck two">
-        <section><h2>Register a project you have</h2><AddProject say={say} done={reload} /></section>
-        <Computer />
-      </div>
-    </>
-  );
+  return <section><h2>Is this computer ready?</h2><Await from={environment}>{({ checks }) => <Checks checks={checks} />}</Await></section>;
 }

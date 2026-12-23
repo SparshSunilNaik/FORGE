@@ -22,6 +22,8 @@ export interface CreationPreview {
   blueprint: string;
   capabilities: string[];
   files: PlannedFile[];
+  /** Packages in package.json. Those of FORGE come with the project, the others from the npm registry. */
+  dependencies: { forge: string[]; npm: string[]; development: string[] };
   notes: string[];
   /** The same operation on the command line. */
   command: string;
@@ -38,6 +40,8 @@ export interface CreationRun {
   /** The project's address in the workbench. */
   project: string;
   scripts: string[];
+  /** How many files were written. */
+  files: number;
   /** The command that goes to the project's folder. */
   enter: string;
   problem?: string;
@@ -122,8 +126,11 @@ export class Creations {
     const { creation: { root, plan }, confirm, blueprint } = this.#plan(request);
     const own = new Set(resolveCapabilities(this.#assets, this.#assets.blueprints.get(blueprint)!.capabilities).map((item) => item.id));
     const extra = [...new Set(request.capabilities)].filter((id) => !own.has(id));
+    const { dependencies, devDependencies } = plan.manifest.packageJson;
+    const ours = (id: string) => id.startsWith('@forge-foundation/');
     return {
       root, name: plan.manifest.name, blueprint, confirm, notes: plan.notes,
+      dependencies: { forge: Object.keys(dependencies).filter(ours), npm: Object.keys(dependencies).filter((id) => !ours(id)), development: Object.keys(devDependencies) },
       capabilities: resolveCapabilities(this.#assets, plan.manifest.capabilities).map((item) => item.id),
       files: plan.changes.map((change): PlannedFile => ({
         path: change.path, owner: plan.manifest.files[change.path]?.owner ?? 'you', bytes: change.content?.length ?? 0, from: originOf(this.#assets, blueprint, change.path),
@@ -139,7 +146,7 @@ export class Creations {
     if (now !== confirm) throw new ForgeError('PREVIEW_OUTDATED', 'This is not what the preview showed. Nothing was created.', { category: 'conflict', hint: 'Look at the preview again.' });
     create(creation, { fresh: true });
     const { id: project } = this.#registry.add(creation.root);
-    const run: CreationRun = { id: randomId('new'), root: creation.root, name: creation.plan.manifest.name, state: install ? 'installing' : 'finished', installed: false, project, scripts: Object.keys(creation.plan.manifest.packageJson.scripts), enter: `cd ${quote(creation.root)}` };
+    const run: CreationRun = { id: randomId('new'), root: creation.root, name: creation.plan.manifest.name, state: install ? 'installing' : 'finished', installed: false, project, scripts: Object.keys(creation.plan.manifest.packageJson.scripts), files: creation.plan.changes.length, enter: `cd ${quote(creation.root)}` };
     this.#runs.set(run.id, run);
     if (install) {
       void installDependencies(creation.root, { alone: true })

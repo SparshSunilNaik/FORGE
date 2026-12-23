@@ -1,7 +1,23 @@
 {
   "id": "minimal-service",
-  "title": "Minimal service",
+  "title": "Backend service",
   "description": "A small HTTP service with health checks, configuration, logs and a clean shutdown.",
+  "guide": {
+    "plain": "A small web service with health checks, settings and logs, ready for your own routes.",
+    "forWhom": "You want to write an API or a small server, with or without AI, and to add only the parts that you need.",
+    "usefulFor": [
+      "An API for another application",
+      "An internal service",
+      "A clean start to which you add parts"
+    ],
+    "needs": [
+      "Nothing apart from Node.js"
+    ],
+    "notIncluded": [
+      "A database, accounts or AI. Each can be added",
+      "A web page"
+    ]
+  },
   "version": "1.0.0",
   "capabilities": ["http"]
 }

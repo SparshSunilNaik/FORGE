@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { APPROVAL_STATUSES, Approvals } from '@forge-foundation/approvals';
 import { Audit } from '@forge-foundation/audit';
-import { Auth, parseCookies, requestAuthenticator, serializeCookie, sessionCookieName } from '@forge-foundation/auth';
+import { Auth, bearerToken, requestAuthenticator } from '@forge-foundation/auth';
 import { ForgeError } from '@forge-foundation/core';
 import { Jobs } from '@forge-foundation/jobs';
 import { Models } from '@forge-foundation/models';
@@ -14,18 +14,16 @@ import { projectRoot } from './forge/foundation.ts';
 import type { ServerExtension } from './forge/http.ts';
 import { policy } from './policy.ts';
 
-/** Browsers send `Secure` cookies only over HTTPS. Set this when a TLS proxy is in front. */
-const secure = process.env['__FORGE_ENV_PREFIX__SECURE_COOKIES'] === 'true';
 const Limit = z.strictObject({ limit: z.coerce.number().int().min(1).max(200).default(50) });
 
 export const server: ServerExtension = {
   uses: [Agent, Auth, Approvals, Audit, Jobs, Tools, Models, Observability],
   policy,
-  authenticate: ({ get, app }) => requestAuthenticator(get(Auth), sessionCookieName(app.name, secure)),
+  // No cookies: browsers would send them to every other server on this computer too.
+  authenticate: ({ get }) => requestAuthenticator(get(Auth)),
   staticDir: join(projectRoot, 'public'),
   routes: ({ get, app }) => {
     const [agent, auth, approvals] = [get(Agent), get(Auth), get(Approvals)];
-    const cookieName = sessionCookieName(app.name, secure);
     return [
       {
         method: 'POST',
@@ -33,9 +31,8 @@ export const server: ServerExtension = {
         access: 'public',
         handler: async (context) => {
           const input = await context.body(z.strictObject({ username: z.string().min(1).max(100), password: z.string().min(1).max(1000) }));
-          const previousToken = parseCookies(context.request.headers['cookie']).get(cookieName);
-          const session = await auth.login({ ...input, ...(previousToken ? { previousToken } : {}) });
-          return { json: { expiresAt: session.expiresAt }, headers: { 'set-cookie': serializeCookie(cookieName, session.token.reveal(), { secure }) } };
+          const session = await auth.login({ ...input, bearer: true });
+          return { json: { token: session.token.reveal(), expiresAt: session.expiresAt } };
         },
       },
       {
@@ -43,18 +40,17 @@ export const server: ServerExtension = {
         path: '/api/logout',
         access: 'authenticated',
         handler: async ({ request }) => {
-          const token = parseCookies(request.headers['cookie']).get(cookieName);
-          if (token) await auth.logout(token);
-          return { status: 204, headers: { 'set-cookie': serializeCookie(cookieName, '', { secure, maxAgeSeconds: 0 }) } };
+          await auth.logout(bearerToken(request)!);
+          return { status: 204 };
         },
       },
       {
         method: 'GET',
         path: '/api/session',
         access: 'authenticated',
-        handler: async ({ principal, identity }) => ({
+        handler: async ({ principal }) => ({
           json: {
-            app: app.name, version: app.version, principal: { ...describePrincipal(principal), roles: principal.roles }, csrfToken: identity!.csrfToken ?? null,
+            app: app.name, version: app.version, principal: { ...describePrincipal(principal), roles: principal.roles },
             can: { decide: policy.can(principal, 'approvals:decide'), audit: policy.can(principal, 'audit:read'), create: policy.can(principal, 'runs:create') },
           },
         }),

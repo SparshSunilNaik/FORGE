@@ -1,6 +1,12 @@
 {
   "id": "tools", "title": "Tools", "module": "tools",
   "description": "Typed tools behind one gateway for permissions, approval, limits and audit.",
+  "guide": {
+    "plain": "Gives an AI model things it can do, under rules that you set.",
+    "usefulFor": ["Agents that read and write files", "Letting a model call your own code"],
+    "skipWhen": "The model only answers with text.",
+    "technical": "Typed inputs and outputs behind one gateway, which checks permission, approval, time limit and audit on every call. Tools run inside your application and are not sandboxed."
+  },
   "packages": ["tools"], "requires": ["permissions", "approvals", "audit"],
   "files": [
     { "from": "tools.ts", "to": "src/forge/tools.ts", "owner": "forge" },

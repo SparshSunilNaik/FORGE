@@ -1,2 +1,2 @@
 // Written by scripts/set-version.mjs.
-export const VERSION = '0.9.1';
+export const VERSION = '1.0.0';

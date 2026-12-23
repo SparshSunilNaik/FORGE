@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { ApiError, call, useApi, type Approval, type AuditEvent, type Catalog, type Job, type Operations, type Project, type Run } from './api.ts';
 import { Assembly } from './assembly.tsx';
+import { eventTitle, statusMeaning, statusWord } from './explain.ts';
 import { Glyph } from './glyphs.tsx';
 import { Await, Command, Facts, Field, Problem, Status, plural, took, when } from './parts.tsx';
 import type { PageProps } from './projects.tsx';
@@ -10,15 +11,19 @@ export type Kind = keyof Sources;
 interface Common { id: string; title: string; status: string; at: string; correlationId: string }
 type Record_ = Common & ({ kind: 'runs'; data: Run } | { kind: 'approvals'; data: Approval } | { kind: 'jobs'; data: Job } | { kind: 'audit'; data: AuditEvent });
 const TITLES: Record<Kind, [many: string, one: string]> = { runs: ['Runs', 'Run'], approvals: ['Approvals', 'Approval'], jobs: ['Jobs', 'Job'], audit: ['Audit log', 'Audit event'] };
+const EMPTY: Record<Kind, string> = {
+  runs: 'No runs yet. One appears when somebody gives the agent something to do, on its own page or through its API.', approvals: 'No approvals yet. One appears when a step is risky enough to need a person.',
+  jobs: 'No background jobs yet. They appear when the application puts work into its queue.', audit: 'The audit log is empty. It fills as people and agents do things.',
+};
 const KINDS = Object.keys(TITLES) as Kind[];
 
 /** Everything the application reported, latest first. */
 export function recordsOf({ runs, approvals, jobs, audit }: Sources): Record_[] {
   const list = [
     ...('data' in runs ? runs.data.runs.map((data): Record_ => ({ kind: 'runs', id: data.id, title: data.goal, status: data.status, at: data.createdAt, correlationId: data.correlationId, data })) : []),
-    ...('data' in approvals ? approvals.data.approvals.map((data): Record_ => ({ kind: 'approvals', id: data.id, title: data.action, status: data.status, at: data.createdAt, correlationId: data.correlationId, data })) : []),
-    ...('data' in jobs ? jobs.data.jobs.map((data): Record_ => ({ kind: 'jobs', id: data.id, title: data.type, status: data.status, at: data.createdAt, correlationId: data.correlationId, data })) : []),
-    ...('data' in audit ? audit.data.events.map((data): Record_ => ({ kind: 'audit', id: data.id, title: data.action, status: data.outcome, at: data.at, correlationId: data.correlationId, data })) : []),
+    ...('data' in approvals ? approvals.data.approvals.map((data): Record_ => ({ kind: 'approvals', id: data.id, title: eventTitle(data.action), status: data.status, at: data.createdAt, correlationId: data.correlationId, data })) : []),
+    ...('data' in jobs ? jobs.data.jobs.map((data): Record_ => ({ kind: 'jobs', id: data.id, title: eventTitle(data.type), status: data.status, at: data.createdAt, correlationId: data.correlationId, data })) : []),
+    ...('data' in audit ? audit.data.events.map((data): Record_ => ({ kind: 'audit', id: data.id, title: eventTitle(data.action), status: data.outcome, at: data.at, correlationId: data.correlationId, data })) : []),
   ];
   return list.sort((a, b) => b.at.localeCompare(a.at));
 }
@@ -31,7 +36,7 @@ export function WithProject({ rest, page, children }: { rest: string[]; page: st
       {({ projects: all }) => {
         const usable = all.filter((item) => !item.problem);
         const chosen = usable.find((item) => item.id === rest[0]) ?? usable[0];
-        if (!chosen) return <div className="blank"><p>There is no project to work with yet.</p><div className="actions"><a className="button primary" href="#/create">Create an application</a><a className="button" href="#/projects">Register a project</a></div></div>;
+        if (!chosen) return <div className="blank"><p>There is no project to work with yet. Create one, or add the folder of one that you have.</p><div className="actions"><a className="button primary" href="#/create">Create an application</a><a className="button" href="#/projects/add">Add an existing project</a></div></div>;
         const picker = (
           <label className="picker"><span>Project</span>
             <select value={chosen.id} onChange={(event) => (location.hash = `#/${page}/${event.target.value}`)}>{usable.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select>
@@ -90,9 +95,9 @@ function Gate({ project, catalog, picker, rest, say }: { project: Project; catal
     <>
       {head}
       <Before project={project} catalog={catalog}>
-        <h2>Is {project.name} running?</h2>
-        <p>To find out, the workbench runs the project’s own <code>src/forge/describe.ts</code>, which reads its configuration. It does so only when you ask.</p>
-        <button className="primary" onClick={() => (allowed.add(project.id), setOpen(true))}>Look for {project.name}</button>
+        <h2>See what {project.name} is doing</h2>
+        <p>First the workbench has to find out whether it is running. For that, it runs the project’s own <code>src/forge/describe.ts</code>, which reads its configuration. It does so only when you ask.</p>
+        <button className="primary" onClick={() => (allowed.add(project.id), setOpen(true))}>Check if it is running</button>
       </Before>
     </>
   );
@@ -127,8 +132,8 @@ function Live({ head, project, catalog, rest, say }: { head: ReactNode; project:
       {head}
       <Await from={operations}>
         {(now) => {
-          if (now.state === 'stopped') return <Before project={project} catalog={catalog}><h2>{project.name} is not running</h2><p>Start it in its folder:</p><Command>npm start</Command><button onClick={() => void operations.reload()}>Look again</button></Before>;
-          if (now.state === 'locked') return <Before project={project} catalog={catalog}><h2>{project.name} is running out of reach</h2><p>It has no address on this computer that the workbench could ask.</p><button onClick={() => void operations.reload()}>Look again</button></Before>;
+          if (now.state === 'stopped') return <Before project={project} catalog={catalog}><h2>{project.name} is not running</h2><p>Operations shows a running application. Start it in a terminal, in its folder, and check again.</p><p className="mono quiet">{project.path}</p><Command>npm start</Command><button onClick={() => void operations.reload()}>Check again</button></Before>;
+          if (now.state === 'locked') return <Before project={project} catalog={catalog}><h2>{project.name} is running out of reach</h2><p>It has no address on this computer that the workbench could ask.</p><button onClick={() => void operations.reload()}>Check again</button></Before>;
           if (now.state === 'connect') {
             return (
               <Before project={project} catalog={catalog}>
@@ -158,7 +163,7 @@ function Console({ project, url, sources, rest, disconnect }: { project: Project
   const all = recordsOf(sources);
   const mine = trace ? all.filter((item) => item.correlationId === trace) : all.filter((item) => item.kind === kind);
   const words = query.trim().toLowerCase();
-  const shown = mine.filter((item) => (!status || item.status === status) && (!words || JSON.stringify(item.data).toLowerCase().includes(words)));
+  const shown = mine.filter((item) => (!status || item.status === status) && (!words || `${item.title} ${JSON.stringify(item.data)}`.toLowerCase().includes(words)));
   const chosen = all.find((item) => item.id === rest[2]) ?? shown[0];
   const statuses = [...new Set(mine.map((item) => item.status))];
   const go = (nextKind: Kind, id = '') => void (location.hash = `#/operations/${project.id}/${nextKind}${id && `/${id}`}`);
@@ -169,20 +174,20 @@ function Console({ project, url, sources, rest, disconnect }: { project: Project
         {KINDS.map((item) => {
           const source = sources[item];
           const list = all.filter((other) => other.kind === item);
-          const open = list.filter((other) => ['waiting', 'pending', 'running', 'queued'].includes(other.status)).length;
+          const open = item === 'audit' ? 0 : list.filter((other) => ['waiting', 'pending', 'running', 'queued'].includes(other.status)).length;
           const bad = list.filter((other) => ['failed', 'failure', 'dead', 'interrupted', 'denied'].includes(other.status)).length;
           return (
             <button key={item} aria-pressed={!trace && item === kind} onClick={() => (setTrace(undefined), setStatus(undefined), go(item))}>
               <span>{TITLES[item][0]}</span>
               <strong>{'problem' in source ? 'Not available' : list.length}</strong>
-              <small>{'problem' in source ? source.problem : [list.length >= 50 && 'Latest 50', open && `${open} open`, bad && `${bad} failed`].filter(Boolean).join(', ') || 'None open'}</small>
+              <small>{'problem' in source ? source.problem : [list.length >= 50 && 'Latest 50', open && `${open} open`, bad && `${bad} failed`].filter(Boolean).join(', ') || 'Nothing open'}</small>
             </button>
           );
         })}
       </div>
       <div className="bar">
         {trace
-          ? <><p>Everything that belongs to one request: <code>{trace}</code></p><button onClick={() => (setTrace(undefined), setStatus(undefined))}>Show everything</button></>
+          ? <><p>Everything that belongs to one request: <code>{trace}</code></p><button onClick={() => (setTrace(undefined), setStatus(undefined))}>Back to all</button></>
           : <p>Connected to <a href={url} target="_blank" rel="noreferrer">{url}</a>. Decide approvals there, signed in as a person.</p>}
         <button onClick={disconnect}>Disconnect</button>
       </div>
@@ -190,9 +195,9 @@ function Console({ project, url, sources, rest, disconnect }: { project: Project
         <section>
           <div className="filters">
             <label className="search"><span className="hidden">Filter</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Filter by any text" /></label>
-            {statuses.length > 1 && <div className="toggles" role="group" aria-label="Status">{statuses.map((item) => <button key={item} aria-pressed={item === status} onClick={() => setStatus(item === status ? undefined : item)}>{item}</button>)}</div>}
+            {statuses.length > 1 && <div className="toggles" role="group" aria-label="Status">{statuses.map((item) => <button key={item} aria-pressed={item === status} onClick={() => setStatus(item === status ? undefined : item)}>{statusWord(item)}</button>)}</div>}
           </div>
-          {!trace && 'problem' in part ? <p className="quiet">{part.problem}</p> : shown.length === 0 ? <p className="quiet">{mine.length ? 'Nothing matches the filter.' : `No ${TITLES[kind][0].toLowerCase()} yet.`}</p> : (
+          {!trace && 'problem' in part ? <p className="quiet">{part.problem}</p> : shown.length === 0 ? <p className="quiet">{mine.length ? 'Nothing matches the filter.' : `${EMPTY[kind]}`}</p> : (
             <div className="table" role="region" aria-label={trace ? 'One request' : TITLES[kind][0]} tabIndex={0}>
               <table className="records">
                 <thead><tr><th scope="col">Status</th>{trace && <th scope="col">Kind</th>}<th scope="col">{kind === 'runs' && !trace ? 'Goal' : 'What'}</th><th scope="col">Detail</th><th scope="col">When</th></tr></thead>
@@ -231,7 +236,7 @@ function Detail({ item, url, onTrace }: { item: Record_; url: string; onTrace: (
   const facts = ((): Array<[string, ReactNode] | false> => {
     if (item.kind === 'runs') {
       const { steps, model, finishedAt, createdAt, answer, error } = item.data;
-      return [['Steps', steps], !!model && ['Model', model], ['Started', when(createdAt)], !!finishedAt && ['Took', took(Date.parse(finishedAt) - Date.parse(createdAt))], !!answer && ['Answer', <span className="answer">{answer}</span>], filled(error) && ['Error', typeof error === 'string' ? error : json(error)]];
+      return [['Steps', steps], !!model && ['Model', model], ['Started', when(createdAt)], !!finishedAt && ['Took', took(Date.parse(finishedAt) - Date.parse(createdAt))], !!answer && ['Answer', <span className="answer">{answer}</span>], filled(error) && ['Error', typeof error === 'string' ? error : error && typeof error === 'object' && 'message' in error ? String(error.message) : json(error)]];
     }
     if (item.kind === 'approvals') {
       const { risk, resource, reason, requester, display, createdAt, expiresAt } = item.data;
@@ -249,9 +254,13 @@ function Detail({ item, url, onTrace }: { item: Record_; url: string; onTrace: (
       <p className="quiet">{TITLES[item.kind][1]}</p>
       <h2>{item.title}</h2>
       <p><Status>{item.status}</Status></p>
+      {statusMeaning(item.status) && <p className="quiet">{statusMeaning(item.status)}</p>}
       {item.kind === 'approvals' && item.status === 'pending' && <a className="button primary" href={url} target="_blank" rel="noreferrer">Decide in the application</a>}
-      <Facts>{[...facts, ['Identifier', <code>{item.id}</code>], ['Request', <code>{item.correlationId}</code>]]}</Facts>
-      {onTrace && <button onClick={onTrace}>Trace this request</button>}
+      <Facts>{facts}</Facts>
+      {onTrace && <button onClick={onTrace} title="Runs, approvals, jobs and audit events that belong together">Show everything related</button>}
+      <details className="more"><summary>Technical details</summary><Facts>{[
+        ['Status', <code>{item.status}</code>], item.kind === 'runs' && filled(item.data.error) && ['Error', json(item.data.error)], item.kind === 'jobs' && ['Type', <code>{item.data.type}</code>], item.kind === 'approvals' && ['Action', <code>{item.data.action}</code>], item.kind === 'audit' && ['Event', <code>{item.data.action}</code>], ['Identifier', <code>{item.id}</code>], ['Request', <code>{item.correlationId}</code>],
+      ]}</Facts></details>
     </>
   );
 }

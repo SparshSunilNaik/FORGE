@@ -2,6 +2,12 @@
   "id": "foundation",
   "title": "Foundation",
   "description": "Configuration, logging, metrics, instance lock and lifecycle. Every application has it.",
+  "guide": {
+    "plain": "The base of every application: settings, logs, and a clean start and stop.",
+    "usefulFor": ["Every application, so it is always included"],
+    "skipWhen": "Never. All other parts rest on it.",
+    "technical": "Validated settings from files and environment variables, structured logs, metrics, a lock against a second instance, and ordered start and stop."
+  },
   "packages": [
     "core",
     "config",

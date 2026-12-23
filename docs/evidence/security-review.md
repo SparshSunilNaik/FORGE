@@ -37,8 +37,8 @@ for rights during a turn have tests, but were not part of this check.
 
 ## What remains
 
-- Generated applications with a session cookie share it with other servers on `127.0.0.1`, as browsers do
-  not tell ports apart. Their `SECURITY.md` says so.
+- Applications made with 0.9 share their session cookie with other servers on `127.0.0.1`. [Since 1.0.0](#the-sign-in-of-100)
+  there is no cookie.
 - A tool that does not support cancelling finishes its call when a run is cancelled.
 - Registering a project in the workbench allows it to run that project's code. The page says so.
 - GitHub Actions in the workflow are pinned by version tag, not by commit.
@@ -69,3 +69,25 @@ tried by hand with a proxy that recorded requests.
 
 `forge create` still installs like npm does, so inside a workspace the packages go to the folder above.
 The fixes were checked by their author, not by the reviewer.
+
+## The sign-in of 1.0.0
+
+Version 1.0.0 replaced the session cookies of generated applications with a key that stays in one browser tab. On
+2026-12-23 another agent, again an AI model, attacked that change and the creation of projects with a
+real browser, before the release. It found no critical or high problem, two medium ones and six low ones. All are
+fixed. Its two medium attacks were repeated on newly generated applications and get nothing any more.
+
+| | Problem | Now |
+| --- | --- | --- |
+| Medium | A page opened under `localhost` could send its key to another program on the same port of `[::1]` | Pages move to the address where the application listens, and changes under another name are refused |
+| Medium | After moving a project from 0.9, the old cookie still worked as a key | Sessions for a header are marked, and no other session is accepted there |
+| Low | One unreadable file stopped all checks of doctor | It is skipped here, and reported by the checks that are about files |
+| Low | The new check of doctor missed some ways to set a cookie | It knows more of them. The upgrade guide says that no warning is no proof |
+| Low | `SECURITY.md` said that closing the tab ends a session | It says what happens: the tab forgets it, and it ends after the idle time |
+| Low | The key of `local-ai-web` was permanent and stayed in the history of the browser | It is new at every start, like the link |
+| Low | A page that opened the application kept a handle to its window | `Cross-Origin-Opener-Policy` cuts it |
+| Low | A link with a wrong key signed a tab out of `local-ai-web` | The tab returns to the key that worked |
+
+It could not get past the key or a person's approval, reach another folder through links or races, overwrite
+anything, or make the workbench run a command of its choice. It used Chrome on macOS only. The fixes have tests but were
+not reviewed independently. No human has reviewed the security of FORGE.

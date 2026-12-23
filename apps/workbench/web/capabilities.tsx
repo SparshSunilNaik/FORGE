@@ -15,13 +15,13 @@ export function Capabilities({ catalog, rest }: PageProps) {
   const words = query.trim().toLowerCase();
   const found = [...catalog.capabilities]
     .sort((a, b) => levelOf(catalog.capabilities, b.id) - levelOf(catalog.capabilities, a.id) || a.title.localeCompare(b.title))
-    .filter((item) => [item.id, item.title, item.description, ...item.brings, ...item.files.map((file) => file.path), ...item.settings.map((setting) => setting.path)].join(' ').toLowerCase().includes(words));
+    .filter((item) => [item.id, item.title, item.description, item.guide.plain, ...item.guide.usefulFor, ...item.brings, ...item.files.map((file) => file.path), ...item.settings.map((setting) => setting.path)].join(' ').toLowerCase().includes(words));
   return (
     <>
       <div className="split explorer">
         <section className="finder" aria-label="Find a capability">
           <h1>Capabilities</h1>
-          <label className="search"><span className="hidden">Search</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, file or setting" /></label>
+          <label className="search"><span className="hidden">Search</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Name, use or file" /></label>
           <ul aria-label="Found capabilities">
             {found.map((item) => <li key={item.id}><a href={`#/capabilities/${item.id}`} {...(item.id === chosen ? { 'aria-current': 'true' as const } : {})}><Glyph id={item.id} />{item.title}</a></li>)}
           </ul>
@@ -29,18 +29,22 @@ export function Capabilities({ catalog, rest }: PageProps) {
         </section>
         <Stage catalog={catalog} ids={catalog.capabilities.map((item) => item.id)} selected={chosen} onSelect={select} entrance />
         <aside className="inspector">
-          {chosen ? <CapabilityPanel catalog={catalog} id={chosen} onSelect={select} onClose={() => select(chosen)} /> : (
+          {chosen ? <CapabilityPanel catalog={catalog} id={chosen} onSelect={select} onClose={() => select(chosen)}>
+              {chosen !== 'foundation' && <p className="quiet">{catalog.blueprints.some((item) => item.capabilities.includes(chosen)) ? <>Already in {catalog.blueprints.filter((item) => item.capabilities.includes(chosen)).map((item, i) => <span key={item.id}>{i > 0 && ', '}<a href={`#/blueprints/${item.id}`}>{item.title}</a></span>)}.</> : 'In no blueprint. You can add it to any.'}</p>}
+            </CapabilityPanel> : (
             <section className="panel">
-              <h2>How to read it</h2>
-              <p>Each part stands directly above the parts it needs. The rods between them are the dependencies in the registry.</p>
-              <p>Choose a part. What it needs lights up below it, and what uses it is outlined above.</p>
+              <h2>The parts of an application</h2>
+              <p>A capability is a tested part that many applications need, such as storage or sign-in. A blueprint brings some of them, and you can add others.</p>
+              <h3>How to read the drawing</h3>
+              <p>Each part stands on the parts that it needs, joined by rods. Click one to see what it does. What it needs lights up below it, and what uses it gets a bright outline.</p>
+              <a className="button" href="#/create">Create an application</a>
             </section>
           )}
         </aside>
       </div>
       <section className="page" ref={packages}>
         <h2>SDK packages</h2>
-        <p className="lead">A capability is something you add to an application. A package is a library that its code imports. One package can serve many capabilities, and some serve none directly.</p>
+        <p className="lead">For developers who import FORGE in their own code. A capability is something you add to an application. A package is a library that its code imports. One package can serve many capabilities, and some serve none directly.</p>
         <ul className="legend"><li><i className="pin direct" /> Imported by the capability</li><li><i className="pin along" /> Comes along with another package</li></ul>
         <div className="table" role="region" aria-label="Packages by capability" tabIndex={0}>
           <table className="patch">

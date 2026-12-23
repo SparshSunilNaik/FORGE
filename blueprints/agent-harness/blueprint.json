@@ -1,8 +1,29 @@
 {
   "id": "agent-harness",
-  "title": "Agent harness",
+  "title": "AI agent",
   "description": "An agent with typed tools, permissions, human approval, durable runs, an audit log and a small console.",
-  "version": "1.0.0",
+  "guide": {
+    "plain": "An agent that works through a task step by step, uses tools, and asks a person before anything risky. It comes with a web console and an API.",
+    "forWhom": "You want AI to do things, not only answer, and you want to stay in control of what it does.",
+    "usefulFor": [
+      "Working through a folder of documents",
+      "Research and summaries that take several steps",
+      "A base for your own agent with your own tools"
+    ],
+    "needs": [
+      "Ollama, or an endpoint like OpenAI's, with a model that supports tools",
+      "One account, which you create with a single command"
+    ],
+    "notIncluded": [
+      "A model. FORGE never downloads one",
+      "A sandbox. Tools run with the rights of your user account",
+      "Web search or a shell. You add the tools that you want"
+    ]
+  },
+  "version": "1.1.0",
+  "upgradeNotes": {
+    "1.0.0": ["src/server.ts and public/app.js are yours, so they were not changed. Until you change them, they sign people in with a cookie, which browsers send to every server on 127.0.0.1. The page \"Upgrades\" of the FORGE documentation shows how."]
+  },
   "capabilities": ["http", "storage", "backup", "permissions", "auth", "audit", "approvals", "jobs", "tools", "models"],
   "scripts": { "admin": "node src/admin.ts" }
 }

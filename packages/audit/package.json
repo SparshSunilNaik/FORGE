@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/audit",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "Append-only, redacted audit events with retention.",
   "private": true,
   "license": "UNLICENSED",
@@ -20,8 +20,8 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@forge-foundation/core": "0.9.1",
-    "@forge-foundation/storage": "0.9.1",
+    "@forge-foundation/core": "1.0.0",
+    "@forge-foundation/storage": "1.0.0",
     "zod": "^4.2.0"
   }
 }

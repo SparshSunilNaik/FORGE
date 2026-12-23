@@ -104,6 +104,9 @@ const toToken = (row: TokenRow): ApiToken => ({
   revoked: row.revoked_at !== null,
 });
 
+/** Marks sessions that were made for a header. Its hash covers it, so it cannot be put before another token. */
+export const BEARER_PREFIX = 'fgs_';
+
 /** Password users with sessions, and API tokens for people and services. Secrets are stored only as hashes. */
 export class AuthService {
   /** Security events, for example to copy into the audit log. */
@@ -185,8 +188,11 @@ export class AuthService {
   /**
    * Check a password and open a new session. The token is always new, and `previousToken` is
    * revoked, so a token planted before login never becomes authenticated.
+   *
+   * With `bearer`, the token is for the `Authorization` header, as `requestAuthenticator` expects it. A
+   * session that was ever in a cookie does not count there, because other servers may have seen it.
    */
-  async login(input: { username: string; password: string; previousToken?: string }): Promise<Session> {
+  async login(input: { username: string; password: string; previousToken?: string; bearer?: boolean }): Promise<Session> {
     const refuse = () => new ForgeError('LOGIN_FAILED', 'The username or password is wrong, or the account is locked for now.', { category: 'unauthenticated' });
     const name = input.username.slice(0, 200);
     // Counted before the password is checked, and forgotten when it is right. Checking takes long
@@ -214,7 +220,7 @@ export class AuthService {
         if (upgraded !== stored) this.#db.run('UPDATE forge_users SET password_hash = ? WHERE id = ?', [upgraded, row.id]);
         this.#db.run('DELETE FROM forge_login_failures WHERE username = ?', [name]);
         if (input.previousToken) this.#db.run('DELETE FROM forge_sessions WHERE token_hash = ?', [sha256(input.previousToken)]);
-        return this.#openSession(current);
+        return this.#openSession(current, input.bearer ? BEARER_PREFIX : '');
       });
       if (session === 'refused') break;
       if (session) {
@@ -243,9 +249,9 @@ export class AuthService {
     });
   }
 
-  #openSession(user: UserRow): Session {
+  #openSession(user: UserRow, prefix: string): Session {
     const now = this.#clock.now();
-    const token = newToken();
+    const token = prefix + newToken();
     const csrf = newToken();
     const expires = now + (this.#o.sessionTtlMs ?? 7 * 86_400_000);
     this.#db.run('DELETE FROM forge_sessions WHERE expires_at <= ?', [now]);

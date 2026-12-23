@@ -5,6 +5,7 @@ import { Blueprints } from './blueprints.tsx';
 import { Capabilities } from './capabilities.tsx';
 import { Doctor, Releases } from './checks.tsx';
 import { Create } from './create.tsx';
+import { HowItWorks } from './intro.tsx';
 import { OperationsPage } from './operations.tsx';
 import { Overview } from './overview.tsx';
 import { Palette } from './palette.tsx';
@@ -43,11 +44,13 @@ function Workbench() {
   const [page, rest] = useAddress();
   const [message, setMessage] = useState('');
   const [searching, setSearching] = useState(false);
+  const [helping, setHelping] = useState(false);
+  const help = () => setHelping(true);
   const main = useRef<HTMLElement>(null);
   const first = useRef(true);
   const [title, Page] = ALL[page];
   // One project is a page of its own. A chosen capability or record is not.
-  const place = page === 'projects' ? `projects/${rest[0] ?? ''}` : page;
+  const place = page === 'projects' ? `projects/${rest[0] === 'add' ? '' : rest[0] ?? ''}` : page === 'blueprints' || page === 'create' ? `${page}/${rest[0] ?? ''}` : page;
   useEffect(() => {
     document.title = `${title} - FORGE workbench`;
     // After moving to another page, a keyboard or screen reader continues at its content.
@@ -85,13 +88,15 @@ function Workbench() {
         <nav aria-label="Main">
           {Object.entries(PAGES).map(([name, [label]]) => <a key={name} href={`#/${name}`} {...(name === page ? { 'aria-current': 'page' as const } : {})}>{label}</a>)}
         </nav>
-        <button className="goto" onClick={() => setSearching(true)} aria-keyshortcuts={MAC ? 'Meta+K' : 'Control+K'}>Go to <kbd>{MAC ? '⌘K' : 'Ctrl K'}</kbd></button>
-        <a className="button primary new" href="#/create">Create</a>
+        <button className="plain" onClick={help}>How it works</button>
+        <button className="goto" onClick={() => setSearching(true)} aria-keyshortcuts={MAC ? 'Meta+K' : 'Control+K'} title="Go to any page, project, capability or blueprint">Search <kbd>{MAC ? '⌘K' : 'Ctrl K'}</kbd></button>
+        <a className="button primary new" href="#/create">Create an application</a>
       </header>
       <main id="main" ref={main} tabIndex={-1} key={place}>
-        <Await from={session}>{(data) => <Await from={catalog}>{(all) => <Boundary><Page catalog={all} session={data} say={setMessage} rest={rest} /></Boundary>}</Await>}</Await>
+        <Await from={session}>{(data) => <Await from={catalog}>{(all) => <Boundary><Page catalog={all} session={data} say={setMessage} rest={rest} help={help} /></Boundary>}</Await>}</Await>
       </main>
-      {searching && catalog.data && <Palette catalog={catalog.data} pages={Object.entries(PAGES).map(([name, [label]]) => [name, label])} close={() => setSearching(false)} />}
+      {searching && catalog.data && <Palette catalog={catalog.data} pages={Object.entries(PAGES).map(([name, [label]]) => [name, label])} help={help} close={() => setSearching(false)} />}
+      {helping && <HowItWorks close={() => setHelping(false)} />}
       <div className="toast" role="status">{message && <p>{message}</p>}</div>
     </>
   );

@@ -1,7 +1,27 @@
 {
   "id": "local-ai-web",
-  "title": "Local AI application",
+  "title": "Local AI assistant",
   "description": "A private chat application in the browser, with a local model and saved conversations.",
-  "version": "1.0.0",
+  "guide": {
+    "plain": "A private chat page that uses a model on your own computer and remembers your conversations.",
+    "forWhom": "You want your own assistant in the browser, without accounts and without sending anything elsewhere.",
+    "usefulFor": [
+      "Writing, questions and ideas",
+      "Trying out models that run locally",
+      "A first step to your own AI page"
+    ],
+    "needs": [
+      "Ollama, or an endpoint like OpenAI's, with any chat model"
+    ],
+    "notIncluded": [
+      "A model. FORGE never downloads one",
+      "Accounts for several people",
+      "Tools. It answers, and does not act"
+    ]
+  },
+  "version": "1.1.0",
+  "upgradeNotes": {
+    "1.0.0": ["src/server.ts and public/app.js are yours, so they were not changed. Until you change them, they keep access in a cookie, which browsers send to every server on 127.0.0.1. The page \"Upgrades\" of the FORGE documentation shows how."]
+  },
   "capabilities": ["http", "storage", "backup", "local-access", "models"]
 }

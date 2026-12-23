@@ -30,7 +30,8 @@ the report to `release/`. Neither tags, pushes or publishes. That is your decisi
 
 4. Run the tests with a real model: `node scripts/test.mjs models --live`, and
    `FORGE_OLLAMA_URL=http://127.0.0.1:11434 npm run reference -- --evidence docs/evidence`.
-5. Commit, push, and wait until CI passes on macOS, Linux and Windows.
+5. Commit, push, and wait until CI passes on macOS, Linux and Windows. If GitHub Actions is switched off, say in
+   `docs/PROGRESS.md` that the version was only verified locally.
 6. With the owner's approval, tag the commit and attach `build/*.tgz` with its SHA-256 checksum.
 
 The owner decided against a license, so FORGE is not published to npm or PyPI. All packages are marked

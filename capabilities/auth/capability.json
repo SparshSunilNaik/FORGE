@@ -1,6 +1,12 @@
 {
   "id": "auth", "title": "Accounts and tokens", "module": "auth", "migrations": true,
   "description": "Password users, sessions and API tokens, stored only as hashes.",
+  "guide": {
+    "plain": "Lets people sign in with a name and password, and lets scripts use tokens.",
+    "usefulFor": ["Several people with different rights", "Scripts that call your API", "Knowing which person decided something"],
+    "skipWhen": "Only you use the application, on your own computer. Local access is simpler.",
+    "technical": "Passwords as scrypt hashes, sessions and API tokens as SHA-256 hashes, and a pause after repeated wrong passwords. No cookies."
+  },
   "packages": ["auth"], "requires": ["storage", "permissions"],
   "files": [{ "from": "auth.ts", "to": "src/forge/auth.ts", "owner": "forge" }]
 }

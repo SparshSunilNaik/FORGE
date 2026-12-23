@@ -14,6 +14,10 @@ export interface ProjectSummary extends Registration {
   name: string;
   /** Why the project cannot be read. The other fields are then missing. */
   problem?: string;
+  /** There is nothing at its path any more. */
+  missing?: boolean;
+  /** The latest doctor run since the workbench started. */
+  doctor?: { at: string; failed: number; warnings: number };
   appVersion?: string;
   forgeVersion?: string;
   blueprint?: string | null;
@@ -72,7 +76,6 @@ export type Operations =
   | { state: 'stopped' | 'locked' | 'connect'; url?: string }
   | { state: 'connected'; url: string; sources: Record<Source, { data: unknown } | { problem: string }> };
 
-/** Reads the registered projects, and runs their checks when asked. */
 /** Unlike fetch, this follows no redirect and uses no proxy, which could take the token elsewhere. */
 async function askDirectly(url: string, token: string): Promise<{ status: number; body: unknown }> {
   const request = get(url, { agent: new Agent(), headers: { authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(5_000) });
@@ -91,6 +94,7 @@ async function askDirectly(url: string, token: string): Promise<{ status: number
   }
 }
 
+/** Reads the registered projects, and runs their checks when asked. */
 export class Projects {
   readonly #registry: Registry;
   readonly #assets: Assets;
@@ -113,14 +117,16 @@ export class Projects {
     try {
       const manifest = readManifest(item.path);
       const pkg = JSON.parse(readFileSync(join(item.path, 'package.json'), 'utf8')) as { version?: unknown };
+      const run = this.#runs.get(`doctor:${item.id}`);
+      const count = (state: CheckState) => run!.checks.filter((check) => check.state === state).length;
       return {
-        ...item, name: manifest.name, ...(typeof pkg.version === 'string' && pkg.version ? { appVersion: pkg.version } : {}), forgeVersion: manifest.forgeVersion, blueprint: manifest.blueprint?.id ?? null,
+        ...item, name: manifest.name, ...(run?.finishedAt && !run.problem ? { doctor: { at: run.finishedAt, failed: count('failed'), warnings: count('advice') } } : {}), ...(typeof pkg.version === 'string' && pkg.version ? { appVersion: pkg.version } : {}), forgeVersion: manifest.forgeVersion, blueprint: manifest.blueprint?.id ?? null,
         capabilities: this.#capabilities(manifest), interrupted: pendingTransaction(item.path)?.action ?? null,
         connected: this.#tokens.has(item.id),
         changed: fileStates(item.path, manifest).filter((file) => file.owner === 'forge' && file.state !== 'unchanged').map((file) => file.path),
       };
     } catch (error) {
-      return { ...item, name: item.path.split(/[\\/]/).at(-1)!, problem: existsSync(item.path) ? toSafeError(error).message : 'The folder is gone.' };
+      return { ...item, name: item.path.split(/[\\/]/).at(-1)!, ...(existsSync(item.path) ? { problem: toSafeError(error).message } : { missing: true, problem: 'The folder is no longer there. It was moved, renamed or deleted.' }) };
     }
   }
 

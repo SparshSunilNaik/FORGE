@@ -1,6 +1,12 @@
 {
   "id": "mcp", "title": "MCP servers", "module": "mcp",
   "description": "Tools from external MCP servers, allowed one by one and run through the gateway.",
+  "guide": {
+    "plain": "Lets an agent use tools from other programs that speak MCP.",
+    "usefulFor": ["Tools that somebody has already built", "Connecting an agent to another service"],
+    "skipWhen": "The tools that you write yourself are enough.",
+    "technical": "Connects over stdio or HTTP. You allow each tool by name, and every call passes the same gateway as your own tools. The servers are not sandboxed."
+  },
   "packages": ["mcp"], "requires": ["tools"],
   "files": [{ "from": "mcp.ts", "to": "src/forge/mcp.ts", "owner": "forge" }]
 }

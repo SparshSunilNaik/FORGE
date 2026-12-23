@@ -1,5 +1,7 @@
 const $ = (id) => document.getElementById(id);
 const main = $('main');
+// Kept in this tab. Unlike a cookie, it is not sent to other servers on this computer.
+const TOKEN = 'session-token';
 let session;
 let timer;
 
@@ -13,7 +15,7 @@ async function api(path, { method = 'GET', body } = {}) {
   try {
     response = await fetch(path, {
       method,
-      headers: { ...(method === 'GET' ? {} : { 'x-forge-csrf': session?.csrfToken ?? '' }), ...(body ? { 'content-type': 'application/json' } : {}) },
+      headers: { ...(sessionStorage.getItem(TOKEN) ? { authorization: `Bearer ${sessionStorage.getItem(TOKEN)}` } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
   } catch {
@@ -54,6 +56,7 @@ async function attempt(action) {
 
 function showLogin() {
   clearTimeout(timer);
+  sessionStorage.removeItem(TOKEN);
   $('nav').hidden = $('logout').hidden = true;
   const username = el('input', { id: 'username', autocomplete: 'username', required: true });
   const password = el('input', { id: 'password', type: 'password', autocomplete: 'current-password', required: true });
@@ -62,7 +65,8 @@ function showLogin() {
   form.onsubmit = (event) => {
     event.preventDefault();
     attempt(async () => {
-      await api('/api/login', { method: 'POST', body: { username: username.value, password: password.value } });
+      const { token } = await api('/api/login', { method: 'POST', body: { username: username.value, password: password.value } });
+      sessionStorage.setItem(TOKEN, token);
       await begin();
     });
   };

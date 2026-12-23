@@ -112,10 +112,10 @@ const client = (token) => async (path, body) => {
 async function signIn(username, password) {
   const login = await fetch(`${running.url}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) });
   assert.equal(login.status, 200);
-  const cookie = login.headers.get('set-cookie').split(';')[0];
-  const { csrfToken } = await (await fetch(`${running.url}/api/session`, { headers: { cookie } })).json();
+  assert.equal(login.headers.get('set-cookie'), null, 'a cookie would reach every server on this computer');
+  const { token } = await login.json();
   return async (path, body) => {
-    const response = await fetch(running.url + path, { method: 'POST', body: JSON.stringify(body), headers: { cookie, 'x-forge-csrf': csrfToken, 'content-type': 'application/json' } });
+    const response = await fetch(running.url + path, { method: 'POST', body: JSON.stringify(body), headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' } });
     return { status: response.status, body: await response.json().catch(() => undefined) };
   };
 }

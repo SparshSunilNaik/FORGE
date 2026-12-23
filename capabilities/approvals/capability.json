@@ -1,6 +1,12 @@
 {
   "id": "approvals", "title": "Approvals", "module": "approvals", "migrations": true,
   "description": "Durable human approval, bound to the exact operation and spent once.",
+  "guide": {
+    "plain": "Stops before a risky step until a person says yes or no.",
+    "usefulFor": ["Agents that change files", "Deletions, payments and messages to others", "Steps that a second person should see"],
+    "skipWhen": "Nothing in your application needs a person's decision.",
+    "technical": "Requests are stored in SQLite and bound to one exact operation by a digest. They expire, and each can be used once."
+  },
   "packages": ["approvals"], "requires": ["storage", "permissions"],
   "files": [{ "from": "approvals.ts", "to": "src/forge/approvals.ts", "owner": "forge" }]
 }

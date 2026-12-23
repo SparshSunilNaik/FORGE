@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { TestContext } from 'node:test';
 import { Approvals } from '@forge-foundation/approvals';
-import { Auth, sessionCookieName } from '@forge-foundation/auth';
+import { Auth } from '@forge-foundation/auth';
 import { Http } from '@forge-foundation/http';
 import { FixtureProvider, modelsCapability, type FixtureScript } from '@forge-foundation/models';
 import { onCleanup, tempDir, waitFor } from '@forge-foundation/testing';
@@ -31,8 +31,8 @@ export async function start(t: TestContext, script: FixtureScript, options: { da
     const auth = app.get(Auth);
     const [username, password] = [`person-${randomUUID()}`, 'correct horse battery'];
     const user = await auth.createUser({ username, password, roles });
-    const session = await auth.login({ username, password });
-    return { id: user.id, ...caller({ cookie: `${sessionCookieName(app.name, false)}=${session.token.reveal()}`, 'x-forge-csrf': session.csrfToken }) };
+    const session = await auth.login({ username, password, bearer: true });
+    return { id: user.id, ...caller({ authorization: `Bearer ${session.token.reveal()}` }) };
   };
   const caller = (credentials: Record<string, string>) => {
     const call = (path: string, method = 'GET', body?: unknown) =>

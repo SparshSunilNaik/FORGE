@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/storage",
-  "version": "0.9.1",
+  "version": "1.0.0",
   "description": "SQLite storage with migrations, transactions, export and import.",
   "private": true,
   "license": "UNLICENSED",
@@ -20,6 +20,6 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@forge-foundation/core": "0.9.1"
+    "@forge-foundation/core": "1.0.0"
   }
 }

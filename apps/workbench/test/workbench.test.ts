@@ -131,6 +131,8 @@ test('doctor runs in the background and reports real findings', async (t) => {
   } while (run.state === 'running');
   assert.equal(run.problem, undefined);
   assert.match(run.checks.find((item: { title: string }) => item.title === 'Running instance').message, /running/i);
+  const count = (state: string) => run.checks.filter((item: { state: string }) => item.state === state).length;
+  assert.deepEqual((await api('/api/projects')).body.projects[0].doctor, { at: run.finishedAt, failed: count('failed'), warnings: count('advice') }, 'the list repeats what doctor found, and nothing else');
 });
 
 test('operations need a token that the application accepts, and never keep it on disk', async (t) => {
@@ -267,7 +269,7 @@ test('looking at a project never runs its code', async (t) => {
   }
   assert.equal(existsSync(join(root, 'it-ran')), false);
   await page.goto(`${base}/#/operations/${id}`);
-  await page.getByRole('button', { name: 'Look for watched' }).click();
+  await page.getByRole('button', { name: 'Check if it is running' }).click();
   await page.getByRole('alert').waitFor();
   assert.equal(existsSync(join(root, 'it-ran')), true, 'this test would not have noticed');
 });
@@ -304,7 +306,7 @@ test('a project with a damaged package.json can still be shown and forgotten', a
   const page = await visit(t, link);
   await page.goto(`${base}/#/projects/${id}`);
   await page.getByRole('heading', { level: 1, name: 'odd' }).waitFor();
-  await page.getByRole('button', { name: 'Forget this project' }).waitFor();
+  await page.getByRole('button', { name: 'Remove from workbench' }).waitFor();
 });
 
 test('a path is quoted so that a terminal takes it as a name', { skip: process.platform === 'win32' }, () => {
@@ -342,14 +344,18 @@ test('every page is accessible and fits, from a wide window down to 320 pixels',
 
   await page.goto(link);
   await page.waitForURL(`${base}/#/overview`); // The key does not stay in the address bar.
-  await page.getByRole('heading', { name: 'No projects yet' }).waitFor();
-  await audit(page, 'empty');
+  await page.getByRole('heading', { level: 1, name: 'Build AI applications on your own computer' }).waitFor();
+  await audit(page, 'first visit');
   const { id } = (await api('/api/projects', 'POST', { path: project })).body;
   await api(`/api/projects/${id}/connection`, 'POST', { token: auditor });
   await api(`/api/projects/${id}/checks/doctor`, 'POST');
+  const moved = join(tempDir(t), 'moved');
+  create(planCreate(assets, { root: moved, blueprint: 'minimal-service' }));
+  const { id: gone } = (await api('/api/projects', 'POST', { path: moved })).body;
+  rmSync(moved, { recursive: true });
   await page.reload();
   const pages: Array<[string, string]> = [
-    ['overview', '1 project registered'], ['projects', 'Projects'], [`projects/${id}`, 'harness'], ['blueprints/local-ai-web', 'Blueprints'], ['capabilities/approvals', 'Capabilities'], ['operations', 'Operations'], ['doctor', 'Doctor'], ['releases', 'Releases'], ['create', 'Create an application'],
+    ['overview', 'Build AI applications on your own computer'], ['projects', 'Projects'], [`projects/${id}`, 'harness'], [`projects/${id}/architecture`, 'harness'], [`projects/${gone}`, 'moved'], ['blueprints', 'Blueprints'], ['blueprints/local-ai-web', 'Local AI assistant'], ['capabilities/approvals', 'Capabilities'], ['operations', 'Operations'], ['doctor', 'Doctor'], ['releases', 'Releases'], ['create', 'What do you want to build?'], ['create/minimal-service', 'Configure your Backend service'],
   ];
   for (const width of [1920, 1440, 1024, 768, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -358,6 +364,7 @@ test('every page is accessible and fits, from a wide window down to 320 pixels',
       await page.getByRole('heading', { level: 1, name: title }).waitFor();
       if (address === 'operations') await page.getByRole('table').first().waitFor();
       await page.waitForLoadState('networkidle');
+      await page.evaluate(() => document.querySelectorAll('details').forEach((item) => (item.open = true)));
       await audit(page, `${address} at ${width}`);
       assert.doesNotMatch(await page.locator('main').innerText(), /undefined|null|NaN|\[object/, address);
     }
@@ -384,11 +391,11 @@ test('the workbench works with the keyboard alone, and explains errors', async (
   await page.getByRole('heading', { level: 1, name: 'Projects' }).waitFor();
   await page.keyboard.press('Tab');
   assert.equal(await page.evaluate(() => document.activeElement!.closest('main')?.id), 'main', 'a new page starts at its content');
-  await page.getByLabel('Project folder').focus();
+  await page.getByRole('textbox', { name: /^Project folder/ }).focus();
   await page.keyboard.type(join(work, 'nothing-here'));
   await page.keyboard.press('Enter');
   assert.match(await page.getByRole('alert').innerText(), /There is no folder at/);
-  await page.getByLabel('Project folder').fill(project);
+  await page.getByRole('textbox', { name: /^Project folder/ }).fill(project);
   await page.keyboard.press('Enter');
   await page.getByRole('link', { name: 'harness', exact: true }).waitFor();
   assert.equal(await page.getByRole('alert').count(), 0, 'the old error is gone');
@@ -400,12 +407,12 @@ test('the workbench works with the keyboard alone, and explains errors', async (
   assert.equal(await page.getByRole('button', { name: 'Approvals', exact: true }).getAttribute('aria-pressed'), 'true');
 
   await page.goto(`${base}/#/operations`);
-  await page.getByRole('button', { name: 'Look for harness' }).focus();
+  await page.getByRole('button', { name: 'Check if it is running' }).focus();
   await page.keyboard.press('Enter');
-  await page.getByLabel('Token', { exact: true }).fill('not-a-real-token');
+  await page.getByLabel(/^Token/).fill('not-a-real-token');
   await page.keyboard.press('Enter');
   assert.match(await page.getByRole('alert').innerText(), /did not accept/);
-  await page.getByLabel('Token', { exact: true }).fill(auditor);
+  await page.getByLabel(/^Token/).fill(auditor);
   await page.keyboard.press('Enter');
   const rows = (name: string) => page.getByRole('region', { name }).locator('tbody tr');
   await rows('Runs').first().waitFor();
@@ -416,12 +423,12 @@ test('the workbench works with the keyboard alone, and explains errors', async (
   await page.keyboard.press('Enter');
   const record = page.getByRole('complementary', { name: 'Record' });
   await record.getByRole('heading', { name: 'Summarise the notes' }).waitFor();
-  await record.getByRole('button', { name: 'Trace this request' }).focus();
+  await record.getByRole('button', { name: 'Show everything related' }).focus();
   await page.keyboard.press('Enter');
   await page.getByText('Everything that belongs to one request').waitFor();
   const kinds = await rows('One request').locator('td:nth-child(2)').allInnerTexts();
   assert.deepEqual([kinds.filter((kind) => kind === 'Run').length, kinds.filter((kind) => kind === 'Job').length, kinds.includes('Audit event')], [1, 1, true]);
-  await page.getByRole('button', { name: 'Show everything' }).click();
+  await page.getByRole('button', { name: 'Back to all' }).click();
   await page.getByRole('button', { name: /^Audit log/ }).click();
   await rows('Audit log').first().waitFor();
 
@@ -442,10 +449,14 @@ test('the assembly shows the relations of the registry, and its parts explain th
   const words = async (word: string) => (await stage.locator('.name', { has: page.locator('small', { hasText: word }) }).locator('span').allInnerTexts()).sort();
   assert.deepEqual(await words('needed'), ['Approvals', 'Audit log', 'Foundation', 'Permissions', 'Storage']);
   assert.deepEqual(await words('uses it'), ['MCP servers']);
+  await panel.getByText('Gives an AI model things it can do').waitFor();
+  assert.doesNotMatch(await panel.innerText(), /src\/forge\/tools\.ts/, 'details wait until somebody asks for them');
+  await panel.getByText('Technical details').click();
   assert.match(await panel.innerText(), /src\/forge\/tools\.ts/);
   await panel.getByRole('button', { name: 'Storage' }).click();
   await page.getByRole('region', { name: 'Storage', exact: true }).getByText('storage.busyTimeoutMs').waitFor();
-  await stage.getByRole('button', { name: 'List' }).click();
+  await stage.getByRole('button', { name: 'Assembled view' }).click();
+  await stage.getByRole('button', { name: 'Text list' }).click();
   await stage.getByRole('list', { name: 'Capabilities, highest first' }).getByRole('button', { name: /^MCP servers/ }).click();
   await page.waitForURL(/capabilities\/mcp$/);
   await page.getByRole('searchbox', { name: 'Search' }).fill('decisionMinutes');
@@ -459,36 +470,71 @@ test('a project is designed, reviewed and created in the browser', async (t) => 
   if (!browser) return t.skip('Google Chrome is not installed');
   const { link, createIn } = await open(t);
   const page = await visit(t, link, { viewport: { width: 1440, height: 900 } });
-  await page.getByRole('button', { name: /^Minimal service/ }).click();
-  await page.getByRole('link', { name: 'Create from Minimal service' }).click();
-  await page.getByRole('heading', { level: 1, name: 'Create an application' }).waitFor();
-  const extra = page.getByRole('group', { name: 'Extra capabilities' });
-  await extra.getByRole('button', { name: 'Audit log' }).click();
-  assert.equal(await extra.getByRole('button', { name: 'Storage' }).getAttribute('aria-pressed'), 'true', 'what it needs comes along');
-  await extra.getByRole('button', { name: 'Storage' }).click();
-  assert.equal(await extra.getByRole('button', { name: 'Audit log' }).getAttribute('aria-pressed'), 'false', 'and what rests on it leaves with it');
-  await extra.getByRole('button', { name: 'Audit log' }).click();
-  await page.getByLabel('Name', { exact: true }).fill('Not A Name');
-  await page.getByRole('button', { name: 'Preview the files' }).click();
-  await page.getByRole('alert').getByText('cannot be a project name').waitFor();
-  await page.getByLabel('Name', { exact: true }).fill('ledger');
-  await page.getByRole('button', { name: 'Preview the files' }).click();
-  await page.getByRole('heading', { level: 1, name: 'Review ledger' }).waitFor();
+  // The introduction greets a person once, and can be opened again.
+  await page.getByRole('region', { name: 'How FORGE works' }).getByRole('button', { name: 'Got it' }).click();
+  await page.reload();
+  await page.getByRole('heading', { name: 'What do you want to do?' }).waitFor();
+  assert.equal(await page.getByRole('region', { name: 'How FORGE works' }).count(), 0);
+  await page.getByRole('button', { name: /^Learn how FORGE works/ }).click();
+  await audit(page, 'introduction');
+  await page.getByRole('dialog', { name: 'How FORGE works' }).getByRole('link', { name: 'Create an application' }).click();
+  await page.getByRole('heading', { level: 1, name: 'What do you want to build?' }).waitFor();
+  await page.getByRole('button', { name: /^Choose this\s+Backend service$/ }).click();
+  await page.getByRole('heading', { level: 1, name: 'Configure your Backend service' }).waitFor();
   assert.equal(await page.evaluate(() => document.activeElement!.tagName), 'H1', 'the next step is announced');
+  const extra = page.getByRole('list', { name: 'Extra capabilities' });
+  const [log, storage] = [extra.getByRole('checkbox', { name: /^Audit log/ }), extra.getByRole('checkbox', { name: /^Storage/ })];
+  await log.check();
+  assert.equal(await storage.isChecked(), true, 'what it needs comes along');
+  await extra.getByText('Needed by Audit log').waitFor();
+  await storage.uncheck();
+  assert.equal(await log.isChecked(), false, 'and what rests on it leaves with it');
+  await log.check();
+  const name = page.getByRole('textbox', { name: /^Name/ });
+  await name.fill('Not A Name');
+  await page.getByRole('button', { name: 'Continue to review' }).click();
+  await page.getByText('For example: not-a-name').waitFor();
+  assert.deepEqual([await name.getAttribute('aria-invalid'), await name.evaluate((item) => item === document.activeElement)], ['true', true]);
+  await name.fill('ledger');
+  await page.getByText(join(createIn, 'ledger'), { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Continue to review' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Review ledger' }).waitFor();
+  // Going back keeps what was chosen.
+  await page.getByRole('list', { name: 'Steps' }).getByRole('button', { name: 'Configure' }).click();
+  assert.deepEqual([await name.inputValue(), await log.isChecked()], ['ledger', true]);
+  await page.getByRole('button', { name: 'Continue to review' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Review ledger' }).waitFor();
   await audit(page, 'review');
   await page.getByText(join(createIn, 'ledger'), { exact: true }).waitFor();
   assert.deepEqual(readdirSync(createIn), []);
-  await page.getByRole('checkbox', { name: /Install dependencies/ }).uncheck();
+  await page.getByRole('checkbox', { name: /Install the packages now/ }).uncheck();
   await page.getByRole('button', { name: 'Create ledger' }).click();
   await page.getByRole('heading', { level: 1, name: 'ledger is ready' }).waitFor();
+  await page.getByText('Packages not installed, as you chose').waitFor();
   await audit(page, 'created');
   assert.ok(existsSync(join(createIn, 'ledger/src/forge/audit.ts')));
   await page.getByRole('link', { name: 'Open ledger' }).click();
   await page.getByRole('heading', { level: 1, name: 'ledger' }).waitFor();
-  await page.getByRole('button', { name: 'Forget this project' }).click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Forget', exact: true }).click();
-  await page.getByText('No project is registered.').waitFor();
-  assert.ok(existsSync(join(createIn, 'ledger/package.json')), 'forgetting keeps the files');
+  await page.getByRole('button', { name: 'Remove from workbench' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Remove from workbench' }).click();
+  await page.getByRole('heading', { name: 'No projects yet' }).waitFor();
+  assert.ok(existsSync(join(createIn, 'ledger/package.json')), 'removing keeps the files');
+});
+
+test('the page follows an installation to its end', async (t) => {
+  if (!browser) return t.skip('Google Chrome is not installed');
+  const { link, base, createIn } = await open(t);
+  const page = await visit(t, link);
+  await page.goto(`${base}/#/create/minimal-service`);
+  await page.getByRole('textbox', { name: /^Name/ }).fill('hello');
+  await page.getByRole('button', { name: 'Continue to review' }).click();
+  await page.getByRole('button', { name: 'Create hello' }).click();
+  await page.getByRole('heading', { level: 1, name: 'hello is ready' }).waitFor({ timeout: 90_000 });
+  await page.getByText('Packages installed').waitFor();
+  assert.ok(existsSync(join(createIn, 'hello/node_modules/zod')));
+  await page.getByRole('button', { name: 'Run diagnostics' }).click();
+  await page.getByRole('heading', { level: 1, name: 'Doctor' }).waitFor();
+  await page.getByRole('status').filter({ hasText: /No check failed|All in order/ }).waitFor();
 });
 
 test('the keyboard goes anywhere, and motion can be turned off', async (t) => {
@@ -497,7 +543,7 @@ test('the keyboard goes anywhere, and motion can be turned off', async (t) => {
   const page = await visit(t, link, { reducedMotion: 'reduce' });
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   await page.keyboard.press(process.platform === 'darwin' ? 'Meta+k' : 'Control+k');
-  const dialog = page.getByRole('dialog', { name: 'Go to' });
+  const dialog = page.getByRole('dialog', { name: 'Search' });
   await dialog.waitFor();
   await page.keyboard.type('retries');
   assert.deepEqual(await dialog.getByRole('option').allInnerTexts(), ['Background jobs\nCapabilities']);

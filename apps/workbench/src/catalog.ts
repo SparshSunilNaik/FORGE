@@ -35,13 +35,13 @@ export function describeCatalog(assets: Assets) {
     blueprints: [...assets.blueprints.values()].map((item) => {
       const { files, resolved, packageJson } = render(assets, { name: 'my-app', envPrefix: 'MY_APP_', blueprint: item.id, capabilities: item.capabilities });
       return {
-        id: item.id, title: item.title, description: item.description, version: item.version, chosen: item.capabilities, capabilities: resolved.map((capability) => capability.id),
+        id: item.id, title: item.title, description: item.description, guide: item.guide, version: item.version, chosen: item.capabilities, capabilities: resolved.map((capability) => capability.id),
         files: [...files].map(([path, { owner, content }]): PlannedFile => ({ path, owner, bytes: content.length, from: originOf(assets, item.id, path) })).sort((a, b) => (a.path < b.path ? -1 : 1)),
         ownFiles: listFiles(item.dir).length, scripts: packageJson.scripts, settings: settings.blueprints[item.id] ?? [],
       };
     }),
     capabilities: capabilities.map((item) => ({
-      id: item.id, title: item.title, description: item.description, requires: item.requires, migrations: item.migrations,
+      id: item.id, title: item.title, description: item.description, guide: item.guide, requires: item.requires, migrations: item.migrations,
       brings: item.packages, packages: resolvePackages(assets, item.packages), files: item.files.map(({ to, owner }) => ({ path: to, owner })), settings: settings.capabilities[item.id] ?? [],
       blueprints: [...assets.blueprints.values()].filter((blueprint) => item.id === 'foundation' || resolveCapabilities(assets, blueprint.capabilities).some((other) => other.id === item.id)).map((blueprint) => blueprint.id),
     })),

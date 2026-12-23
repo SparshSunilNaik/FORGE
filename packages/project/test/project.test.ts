@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { applyPlan, contentHash, create, envPrefixFor, fileStates, findProject, installDependencies, planAdd, planCreate, planInit, planRemove, projectChecks, readManifest, render, scanForSecrets } from '@forge-foundation/project';
@@ -134,6 +134,19 @@ test('the secret scan finds likely secrets without repeating them', (t) => {
   const found = scanForSecrets(root, ['a.ts', 'b.env', 'c.pem', '.env', '.env.example', 'd.md', 'gone.ts']);
   assert.deepEqual(found.map(({ path, line }) => [path, line]), [['a.ts', 2], ['b.env', 1], ['c.pem', 0], ['.env', 0]]);
   assert.doesNotMatch(JSON.stringify(found), /AKIA|hunter/);
+});
+
+test('doctor warns about a sign-in that uses a cookie, and new projects have none', async (t) => {
+  const assets = makeAssets(t);
+  for (const blueprint of ['agent-harness', 'local-ai-web']) {
+    const root = newProject(t, assets, blueprint);
+    const signIn = async () => (await projectChecks(root, assets)).find((item) => item.id === 'sign-in')?.status;
+    assert.equal(await signIn(), undefined, blueprint);
+    if (process.platform !== 'win32') symlinkSync('nowhere', join(root, 'src/gone.ts'));
+    assert.equal(await signIn(), undefined, 'a file that cannot be read stops no check');
+    writeFileSync(join(root, 'src/old.ts'), "import { serializeCookie as write } from '@forge-foundation/auth';\n");
+    assert.equal(await signIn(), 'warn', blueprint);
+  }
 });
 
 test('a new project never fills a folder that appeared after its plan', (t) => {

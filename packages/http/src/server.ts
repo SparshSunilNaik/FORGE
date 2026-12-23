@@ -286,6 +286,17 @@ export class HttpServer {
     return (LOOPBACK.has(this.#host) && LOOPBACK.has(name)) || (this.#o.allowedHosts ?? []).includes(name);
   }
 
+  /**
+   * The proper address, when a request used another name of this computer. `localhost` can also mean `[::1]`,
+   * where a different program may listen on the same port. A page opened under that name would send its key there.
+   */
+  #properOrigin(header: string): string | undefined {
+    const { hostname, port } = new URL(`http://${header}`);
+    const name = hostname.replace(/^\[|\]$/g, '');
+    if (name === this.#host || (this.#o.allowedHosts ?? []).includes(name)) return undefined;
+    return `http://${this.#host.includes(':') ? `[${this.#host}]` : this.#host}${port && `:${port}`}`;
+  }
+
   /** Refuse browser requests that another site caused. */
   #checkOrigin(request: IncomingMessage): void {
     const { origin, host } = request.headers;
@@ -335,6 +346,8 @@ export class HttpServer {
     response.setHeader('referrer-policy', 'no-referrer');
     response.setHeader('x-frame-options', 'DENY');
     response.setHeader('cross-origin-resource-policy', 'same-origin');
+    // A page that opens this one gets no handle to its window.
+    response.setHeader('cross-origin-opener-policy', 'same-origin');
     response.setHeader('content-security-policy', this.#o.contentSecurityPolicy ?? DEFAULT_CSP);
     const gone = new AbortController();
     response.once('close', () => {
@@ -348,8 +361,14 @@ export class HttpServer {
       try {
         if (!this.#hostAllowed(request.headers.host)) throw new ForgeError('HOST_NOT_ALLOWED', 'This host name is not accepted.', { category: 'forbidden' });
         const safe = method === 'GET' || method === 'HEAD';
-        if (!safe) this.#checkOrigin(request);
         const url = new URL(request.url ?? '/', 'http://internal');
+        const proper = this.#properOrigin(request.headers.host!);
+        if (proper) {
+          routeName = 'other-host';
+          if (safe) return this.#send(response, { status: 307, text: '', headers: { location: `${proper}${url.pathname}${url.search}` } });
+          throw new ForgeError('HOST_NOT_ALLOWED', `Use the address ${proper} instead.`, { category: 'forbidden' });
+        }
+        if (!safe) this.#checkOrigin(request);
         const match = this.#match(method, url.pathname);
         if (match === 'method') {
           routeName = 'method-not-allowed';

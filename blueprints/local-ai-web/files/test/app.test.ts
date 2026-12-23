@@ -21,11 +21,11 @@ async function start(t: TestContext, script: FixtureScript, options: { dataDir?:
   onCleanup(t, () => app.stop());
   const { url } = app.get(Http);
   const opened = await fetch(app.get(Local).launchUrl(url), { redirect: 'manual' });
-  const cookie = opened.headers.get('set-cookie')!.split(';')[0]!;
-  const { csrfToken } = (await (await fetch(`${url}/api/session`, { headers: { cookie } })).json()) as { csrfToken: string };
+  assert.equal(opened.headers.get('set-cookie'), null, 'browsers would send a cookie to every port of this computer');
+  const key = opened.headers.get('location')!.split('#key=')[1]!;
   const call = (path: string, method = 'GET', body?: unknown, signal?: AbortSignal) =>
     fetch(url + path, {
-      method, headers: { cookie, 'x-forge-csrf': csrfToken, ...(body ? { 'content-type': 'application/json' } : {}) },
+      method, headers: { authorization: `Bearer ${key}`, ...(body ? { 'content-type': 'application/json' } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}), ...(signal ? { signal } : {}),
     });
   const create = async () => ((await (await call('/api/conversations', 'POST')).json()) as { id: string }).id;
@@ -35,7 +35,7 @@ async function start(t: TestContext, script: FixtureScript, options: { dataDir?:
     assert.equal(response.status, 200);
     return (await response.text()).split('\n\n').filter(Boolean).map((block) => JSON.parse(block.split('data: ')[1]!) as ChatUpdate);
   };
-  return { app, url, cookie, provider, dataDir, call, create, read, ask };
+  return { app, url, key, provider, dataDir, call, create, read, ask };
 }
 
 test('an answer streams, is saved, and informs the next one', async (t) => {
@@ -102,10 +102,14 @@ test('an answer cut off by a crash is marked as interrupted', async (t) => {
 });
 
 test('only the person with the link gets in', async (t) => {
-  const { url, cookie } = await start(t, []);
+  const { app, url, key } = await start(t, []);
   assert.equal((await fetch(`${url}/api/conversations`)).status, 401);
   assert.equal((await fetch(`${url}/open?access=guess`)).status, 403);
-  assert.equal((await fetch(`${url}/api/conversations`, { method: 'POST', headers: { cookie } })).status, 403, 'a cookie without the page’s token is not enough');
+  const create = (headers: Record<string, string>) => fetch(`${url}/api/conversations`, { method: 'POST', headers });
+  assert.equal((await create({ cookie: `${app.get(Local).cookieName}=${key}` })).status, 401, 'a cookie authorizes nothing');
+  assert.equal((await create({ cookie: app.get(Local).redeem(new URL(app.get(Local).launchUrl(url)).searchParams.get('access')!)! })).status, 401, 'nor does one from an earlier version');
+  assert.equal((await create({ authorization: `Bearer ${key}`, origin: 'http://127.0.0.1:9' })).status, 403, 'a page of another server');
+  assert.equal((await create({ authorization: `Bearer ${key}` })).status, 201);
   assert.equal((await fetch(`${url}/`)).status, 200, 'the page itself has nothing private');
 });
 

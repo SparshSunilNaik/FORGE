@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import {
@@ -145,6 +145,25 @@ test('a bad bearer token does not fall back to a valid cookie', async (t) => {
   assert.equal(await authenticate({ headers: {} }), undefined);
 });
 
+test('a session is accepted from a header only, and is no API token', async (t) => {
+  const { auth } = await setup(t);
+  const { token } = await auth.login({ username: 'ann', password: PASSWORD, bearer: true });
+  const authenticate = requestAuthenticator(auth);
+  // A session from a cookie may be known to other servers, so it never works in the header, with or without the prefix.
+  const old = (await auth.login({ username: 'ann', password: PASSWORD })).token.reveal();
+  for (const value of [old, `fgs_${old}`]) assert.equal(await authenticate({ headers: { authorization: `Bearer ${value}` } }), undefined);
+  const identity = await authenticate({ headers: { authorization: `Bearer ${token.reveal()}` } });
+  assert.deepEqual([identity?.principal.kind, identity?.principal.token, identity?.csrfToken], ['user', undefined, undefined]);
+  for (const name of ['sid', sessionCookieName('demo', false), sessionCookieName('demo', true)]) assert.equal(await authenticate({ headers: { cookie: `${name}=${token.reveal()}` } }), undefined, 'a cookie authorizes nothing');
+  const api = await auth.createToken({ name: 'ci', roles: ['user'] });
+  assert.equal((await authenticate({ headers: { authorization: `Bearer ${api.token.reveal()}` } }))?.principal.kind, 'service');
+  assert.equal(await authenticate({ headers: { authorization: 'Bearer nope', cookie: `sid=${token.reveal()}` } }), undefined);
+  // An application that still uses a cookie does not get a second way in.
+  assert.equal(await requestAuthenticator(auth, 'sid')({ headers: { authorization: `Bearer ${token.reveal()}` } }), undefined);
+  await auth.logout(token.reveal());
+  assert.equal(await authenticate({ headers: { authorization: `Bearer ${token.reveal()}` } }), undefined);
+});
+
 test('weak passwords, odd names, duplicates and unknown roles are refused', async (t) => {
   const { auth } = await setup(t);
   const user = { username: 'bob', password: PASSWORD, roles: ['user'] };
@@ -171,8 +190,22 @@ test('local access: only the launch link opens the application, across restarts'
   assert.equal((await access.authenticate({ headers: { cookie } }))?.principal.id, 'user:local');
   const restarted = new LocalAccess({ file, app: 'demo' });
   assert.ok(await restarted.authenticate({ headers: { cookie } }));
+  assert.equal(restarted.redeem(link.searchParams.get('access')!), undefined, 'a link ends with the application');
   assert.ok(!cookie.includes(readFileSync(file, 'utf8')));
   if (process.platform !== 'win32') assert.equal(statSync(file).mode & 0o777, 0o600);
+});
+
+test('local access: the page gets a key for its header, and a cookie does nothing there', async (t) => {
+  const file = join(tempDir(t), 'access.key');
+  const access = new LocalAccess({ file, app: 'demo' });
+  const given = new URL(access.launchUrl('http://127.0.0.1:1234')).searchParams.get('access')!;
+  const key = access.exchange(given)!;
+  assert.equal(access.exchange('wrong'), undefined);
+  assert.equal(existsSync(file), false, 'nothing is stored');
+  assert.equal(await new LocalAccess({ file, app: 'demo' }).authenticateHeader({ headers: { authorization: `Bearer ${key}` } }), undefined, 'a key ends with the application');
+  assert.notEqual(key, given);
+  assert.equal((await access.authenticateHeader({ headers: { authorization: `Bearer ${key}` } }))?.principal.id, 'user:local');
+  for (const headers of [{}, { authorization: `Bearer ${given}` }, { cookie: access.redeem(given)! }, { cookie: `${access.cookieName}=${key}` }]) assert.equal(await access.authenticateHeader({ headers }), undefined, JSON.stringify(headers));
 });
 
 test('current authority follows the account, not the moment work began', async (t) => {
