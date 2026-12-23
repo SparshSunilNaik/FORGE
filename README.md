@@ -13,6 +13,9 @@ The second line gives you an agent that uses tools within the permissions of the
 approval before risky steps, continues after a crash, and records what happened. It works with local
 models through [Ollama](https://ollama.com). No account, paid service or central server is involved.
 
+**[See FORGE at sparshsunilnaik.github.io/FORGE](https://sparshsunilnaik.github.io/FORGE/)**: take an application apart, put
+your own together, and read the documentation.
+
 ![The workbench: an AI agent taken apart, with what the approvals need and what uses them](docs/images/overview.png)
 
 ## Start

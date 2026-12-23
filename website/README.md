@@ -37,33 +37,27 @@ picture into WebP without metadata.
 
 ## Deployment
 
-GitHub Pages serves the branch `gh-pages`, which holds only built files. `main` never publishes anything. Each
-publication costs one run of GitHub Actions, even
-[from a branch](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site).
-Standard runners are
-[free for public repositories and for Pages](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
-and do not use up the included minutes. If the repository becomes private, look at this again first.
-
-Actions are switched off between publications, and the test workflow is switched off by itself as well. The website stays online
-without them. To publish a new version:
+GitHub Pages serves the branch `gh-pages`, which holds only built files. `main` never publishes anything. GitHub Actions
+is switched off for this repository, and its test workflow is switched off by itself as well. The website stays online without
+them. To publish a new version:
 
 ```sh
-R=SparshSunilNaik/FORGE
 npm run website && npm run website:test
-gh workflow list --all -R $R          # "CI" has to be disabled_manually
-gh api -X PUT repos/$R/actions/permissions -F enabled=true -f allowed_actions=selected
-gh api -X PUT repos/$R/actions/permissions/selected-actions -F github_owned_allowed=true -F verified_allowed=false
-
 cd website/dist
 git init -q -b gh-pages && git add -A && git commit -qm "Website"
-git push --force https://github.com/$R.git gh-pages
+git push --force https://github.com/SparshSunilNaik/FORGE.git gh-pages
 rm -rf .git && cd ../..
-
-gh run list -R $R --limit 1           # wait for "pages build and deployment" to succeed
-gh api -X PUT repos/$R/actions/permissions -F enabled=false
+WEBSITE=https://sparshsunilnaik.github.io/FORGE/ npm run website:test   # the same tests, on the published copy
 ```
 
-To run the tests on GitHub again, switch Actions on, with all actions allowed, and `gh workflow enable ci.yml`.
+GitHub's documentation says that each publication
+[uses a run of GitHub Actions](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site),
+even from a branch. The first one, on 2026-12-23, appeared without any. Should a later one not appear, a run is needed after all:
+switch Actions on for actions made by GitHub only, make sure that the workflow “CI” is still disabled, push again, and switch Actions
+off. Standard runners are [free for public repositories and for Pages](https://docs.github.com/en/billing/concepts/product-billing/github-actions),
+and do not use up the included minutes. If the repository becomes private, look at both again first.
+
+To run the tests on GitHub again, switch Actions on with all actions allowed, and `gh workflow enable ci.yml`.
 
 **Somewhere else:** any host of static files can serve `website/dist` under the path `/FORGE/`. For another path, build with
 `BASE=/ npm run website`. Addresses for search engines and shared links are in `src/pages/layout.ts` (`SITE`).

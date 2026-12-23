@@ -24,7 +24,8 @@ let base;
 
 before(async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  base = `http://127.0.0.1:${server.address().port}/FORGE/`;
+  // WEBSITE=https://… looks at a published copy. It has to be the same build as website/dist.
+  base = process.env.WEBSITE ?? `http://127.0.0.1:${server.address().port}/FORGE/`;
   browser = await require('playwright-core').chromium.launch({ channel: 'chrome', args: ['--enable-gpu', '--ignore-gpu-blocklist'] });
 });
 after(async () => {
