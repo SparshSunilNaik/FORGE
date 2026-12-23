@@ -7,4 +7,4 @@ from ._client import ForgeClient, ForgeError, RunFailed
 from ._models import Approval, AuditEvent, Run, ToolDescriptor
 
 __all__ = ["Approval", "AuditEvent", "ForgeClient", "ForgeError", "Run", "RunFailed", "ToolDescriptor"]
-__version__ = "0.9.0"
+__version__ = "0.9.1"

@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/permissions",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Principals, roles, capability permissions and ownership checks.",
   "private": true,
   "license": "UNLICENSED",
@@ -20,6 +20,6 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@forge-foundation/core": "0.9.0"
+    "@forge-foundation/core": "0.9.1"
   }
 }

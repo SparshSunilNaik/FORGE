@@ -48,3 +48,24 @@ files, power loss, `scripts/`, and most of the web interface code. The fixes wer
 independently.
 
 [Dependencies](dependencies.md) lists what FORGE is built on, and the result of `npm audit`.
+
+## The workbench of 0.9.1
+
+On 2026-12-23 another agent attacked the new workbench before it was committed, mainly the creation of
+projects. It was again an AI model. It found no way past the key, and no way for a request alone to write outside
+the allowed folders. It found six problems. All are fixed, each with a test.
+
+| | Problem | Now |
+| --- | --- | --- |
+| Medium | Inside an npm workspace, installing wrote to the folder above, and settings there could run a program | npm ignores workspaces above a project that the workbench creates |
+| Medium | After a connected application stopped, the overview ran the project's code every 10 seconds | A connected application that stopped is only looked at, not asked |
+| Low | A link planted under a predictable name could catch the files of a new project | The name is random, and anything already there stops the creation |
+| Low | A folder that appeared after the plan could be filled | The workbench refuses it |
+| Low | A damaged version in `package.json` broke the pages | It is left out |
+| Low | The `cd` command to copy could run a command hidden in a folder name | Names are quoted for the shell |
+
+The reviewer also noted that `fetch` can use a proxy. The token of an application now travels without one. That was
+tried by hand with a proxy that recorded requests.
+
+`forge create` still installs like npm does, so inside a workspace the packages go to the folder above.
+The fixes were checked by their author, not by the reviewer.

@@ -387,6 +387,7 @@ Manifests, generation, upgrades, diagnostics and release checks.
 | `conflicts` | const |  |
 | `writes` | const |  |
 | `ReleaseReport` | interface |  |
+| `RELEASE_CHECKS` | const | Every check of a release, in the order in which they run. |
 | `trackedFiles` | function | Files that would be shared: |
 | `smokeTest` | function | Start the application on a free port with an empty data folder, wait until ready, then stop it. |
 | `releaseChecks` | function | Check whether a project is ready to release. |

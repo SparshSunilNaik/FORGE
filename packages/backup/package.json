@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/backup",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Verified snapshots, restore and retention for SQLite storage.",
   "private": true,
   "license": "UNLICENSED",
@@ -20,8 +20,8 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@forge-foundation/core": "0.9.0",
-    "@forge-foundation/storage": "0.9.0",
+    "@forge-foundation/core": "0.9.1",
+    "@forge-foundation/storage": "0.9.1",
     "zod": "^4.2.0"
   }
 }

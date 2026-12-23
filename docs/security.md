@@ -33,5 +33,10 @@ each generated project has its own `SECURITY.md`.
   front, and set `http.allowedHosts` and secure cookies.
 - **Wrong answers.** A model can be wrong within everything it is allowed to do.
 
-`forge doctor`, `forge inspect`, `forge release` and the workbench run code of the project. Use them
-only in projects you trust.
+`forge doctor`, `forge inspect` and `forge release` run code of the project. The workbench does so when
+you start checks or look for a running application, and not when it shows a project. Use them only in
+projects you trust.
+
+The workbench can create projects. A request needs the key of its launch link, and the confirmation of
+a preview that still holds. It can write only a new folder inside your home folder, and runs no
+command except `npm install` in that folder, without install scripts and only if you leave it switched on.

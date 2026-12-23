@@ -1,20 +1,33 @@
 {
   "name": "@forge-foundation/cli",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "The FORGE command line: create, extend, check and upgrade applications.",
   "private": true,
   "license": "UNLICENSED",
   "type": "module",
-  "engines": { "node": ">=22.18.0" },
-  "bin": { "forge": "./dist/main.js" },
-  "exports": { ".": { "types": "./dist/cli.d.ts", "default": "./dist/cli.js" } },
-  "files": ["dist", "assets", "README.md"],
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "bin": {
+    "forge": "./dist/main.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/cli.d.ts",
+      "default": "./dist/cli.js"
+    }
+  },
+  "files": [
+    "dist",
+    "assets",
+    "README.md"
+  ],
   "dependencies": {
-    "@forge-foundation/core": "0.9.0",
-    "@forge-foundation/backup": "0.9.0",
-    "@forge-foundation/lifecycle": "0.9.0",
-    "@forge-foundation/observability": "0.9.0",
-    "@forge-foundation/project": "0.9.0",
-    "@forge-foundation/workbench": "0.9.0"
+    "@forge-foundation/core": "0.9.1",
+    "@forge-foundation/backup": "0.9.1",
+    "@forge-foundation/lifecycle": "0.9.1",
+    "@forge-foundation/observability": "0.9.1",
+    "@forge-foundation/project": "0.9.1",
+    "@forge-foundation/workbench": "0.9.1"
   }
 }

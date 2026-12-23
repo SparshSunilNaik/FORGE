@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/tools",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Typed tool registry and the execution gateway.",
   "private": true,
   "license": "UNLICENSED",
@@ -20,10 +20,10 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@forge-foundation/core": "0.9.0",
-    "@forge-foundation/permissions": "0.9.0",
-    "@forge-foundation/approvals": "0.9.0",
-    "@forge-foundation/audit": "0.9.0",
+    "@forge-foundation/core": "0.9.1",
+    "@forge-foundation/permissions": "0.9.1",
+    "@forge-foundation/approvals": "0.9.1",
+    "@forge-foundation/audit": "0.9.1",
     "zod": "^4.2.0"
   }
 }

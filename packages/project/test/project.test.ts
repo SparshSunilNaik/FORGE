@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { applyPlan, contentHash, create, envPrefixFor, fileStates, findProject, planAdd, planCreate, planInit, planRemove, projectChecks, readManifest, render, scanForSecrets } from '@forge-foundation/project';
+import { applyPlan, contentHash, create, envPrefixFor, fileStates, findProject, installDependencies, planAdd, planCreate, planInit, planRemove, projectChecks, readManifest, render, scanForSecrets } from '@forge-foundation/project';
 import { tempDir } from '@forge-foundation/testing';
 import { change, edit, makeAssets, newProject, put, snapshot } from './fixtures.ts';
 
@@ -134,4 +134,29 @@ test('the secret scan finds likely secrets without repeating them', (t) => {
   const found = scanForSecrets(root, ['a.ts', 'b.env', 'c.pem', '.env', '.env.example', 'd.md', 'gone.ts']);
   assert.deepEqual(found.map(({ path, line }) => [path, line]), [['a.ts', 2], ['b.env', 1], ['c.pem', 0], ['.env', 0]]);
   assert.doesNotMatch(JSON.stringify(found), /AKIA|hunter/);
+});
+
+test('a new project never fills a folder that appeared after its plan', (t) => {
+  const root = join(tempDir(t), 'late');
+  const creation = planCreate(makeAssets(t), { root, blueprint: 'minimal-service' });
+  mkdirSync(root);
+  writeFileSync(join(root, 'README.md'), 'mine');
+  assert.throws(() => create(creation, { fresh: true }), { code: 'PATH_TAKEN' });
+  assert.deepEqual(readdirSync(root), ['README.md']);
+});
+
+test('installing alone ignores a workspace above, its settings and its dependencies', { skip: process.platform === 'win32' }, async (t) => {
+  const outer = tempDir(t);
+  const [git, ran, child] = [join(outer, 'git.sh'), join(outer, 'it-ran'), join(outer, 'child')];
+  writeFileSync(git, `#!/bin/sh\ntouch ${ran}\nexit 1\n`);
+  chmodSync(git, 0o755);
+  writeFileSync(join(outer, '.npmrc'), `git=${git}\n`);
+  writeFileSync(join(outer, 'package.json'), JSON.stringify({ name: 'outer', private: true, workspaces: ['child'], dependencies: { bait: 'git+file:///nowhere/bait.git' } }));
+  mkdirSync(child);
+  writeFileSync(join(child, 'package.json'), JSON.stringify({ name: 'child', version: '1.0.0' }));
+  await installDependencies(child, { alone: true });
+  assert.ok(existsSync(join(child, 'package-lock.json')));
+  assert.deepEqual([existsSync(ran), existsSync(join(outer, 'package-lock.json')), existsSync(join(outer, 'node_modules'))], [false, false, false]);
+  await assert.rejects(installDependencies(child));
+  assert.ok(existsSync(ran), 'this test would not have noticed');
 });

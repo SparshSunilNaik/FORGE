@@ -1,5 +1,8 @@
 import { useId, useState, type ReactNode } from 'react';
-import type { ApiError, Capability, Check, CheckRun, Loaded } from './api.ts';
+import type { ApiError, Capability, Catalog, Check, CheckRun, CheckState, Loaded, Origin, Setting } from './api.ts';
+import { Assembly } from './assembly.tsx';
+import { Glyph } from './glyphs.tsx';
+import { levels, needsOf, usersOf } from './plan.ts';
 
 export function Wordmark() {
   return (
@@ -16,6 +19,8 @@ export function Wordmark() {
 
 export const when = (iso: string) => <time dateTime={iso}>{new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>;
 export const plural = (count: number, one: string, many = `${one}s`) => `${count} ${count === 1 ? one : many}`;
+export const took = (ms: number) => (ms < 1000 ? `${ms} ms` : ms < 60_000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
+export const size = (bytes: number) => (bytes < 1024 ? `${bytes} B` : `${(bytes / 1024).toFixed(bytes < 10_240 ? 1 : 0)} KB`);
 
 export function Problem({ error, retry }: { error: Pick<ApiError, 'message' | 'hint'>; retry?: () => void }) {
   return (
@@ -32,108 +37,23 @@ export function Await<T>({ from, children }: { from: Loaded<T>; children: (data:
   return (
     <>
       {from.error && <Problem error={from.error} retry={() => void from.reload()} />}
-      {from.data !== undefined ? children(from.data) : !from.error && <p className="quiet" role="status">Loading</p>}
+      {from.data !== undefined ? children(from.data) : !from.error && <p className="loading" role="status">Loading</p>}
     </>
   );
 }
 
 export function Command({ children }: { children: string }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<'' | 'Copied' | 'Select it to copy'>('');
   const copy = async () => {
-    await navigator.clipboard.writeText(children);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setState(await navigator.clipboard.writeText(children).then(() => 'Copied' as const, () => 'Select it to copy' as const));
+    setTimeout(() => setState(''), 2000);
   };
   return (
     <div className="command">
       <code tabIndex={0}>{children}</code>
-      <button onClick={() => void copy()} aria-label={`Copy "${children}"`}>{copied ? 'Copied' : 'Copy'}</button>
+      <button onClick={() => void copy()} aria-label={`Copy "${children}"`} className={state === 'Copied' ? 'done' : ''}>{state || 'Copy'}</button>
     </div>
   );
-}
-
-/** Capabilities in courses: each one lies above everything it requires. */
-export function courses(catalog: Capability[], ids: readonly string[]): Capability[][] {
-  const all = new Map(catalog.map((item) => [item.id, item]));
-  const depths = new Map<string, number>();
-  const depth = (id: string): number => {
-    const known = depths.get(id);
-    if (known !== undefined) return known;
-    const below = id === 'foundation' ? [] : ['foundation', ...(all.get(id)?.requires ?? [])];
-    const value = below.length ? 1 + Math.max(...below.map(depth)) : 0;
-    depths.set(id, value);
-    return value;
-  };
-  const rows: Capability[][] = [];
-  for (const id of new Set(['foundation', ...ids])) {
-    const item = all.get(id);
-    if (item) (rows[depth(id)] ??= []).push(item);
-  }
-  return rows.filter(Boolean).reverse();
-}
-
-/** Everything a capability rests on, itself not included. */
-export function foundationsOf(catalog: Capability[], id: string): Set<string> {
-  const found = new Set<string>(id === 'foundation' ? [] : ['foundation']);
-  const visit = (name: string) => {
-    for (const next of catalog.find((item) => item.id === name)?.requires ?? []) if (!found.has(next)) visit((found.add(next), next));
-  };
-  visit(id);
-  return found;
-}
-
-/** The section drawing of an application. With `onSelect`, its blocks are buttons. */
-export function Section({ catalog, ids, selected, onSelect, label }: { catalog: Capability[]; ids: readonly string[]; selected?: string; onSelect?: (id: string) => void; label: string }) {
-  const under = selected ? foundationsOf(catalog, selected) : new Set<string>();
-  return (
-    <ol className={`section${onSelect ? ' large' : ''}`} aria-label={label}>
-      {courses(catalog, ids).map((row) => (
-        <li key={row[0]!.id}>
-          <ul>
-            {row.map((item) => {
-              const tone = item.id === selected ? 'chosen' : under.has(item.id) ? 'under' : '';
-              return (
-                <li key={item.id} className={`block ${tone}`}>
-                  {onSelect ? <button aria-pressed={item.id === selected} onClick={() => onSelect(item.id)}>{item.title}</button> : <span>{item.title}</span>}
-                </li>
-              );
-            })}
-          </ul>
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-const WORDS = { pass: 'Passed', warn: 'Advice', fail: 'Failed', skip: 'Not checked' } as const;
-
-export function Checks({ checks }: { checks: Check[] }) {
-  return (
-    <ul className="checks">
-      {checks.map((item) => (
-        <li key={item.id}>
-          <Status tone={item.status === 'pass' ? 'good' : item.status === 'fail' ? 'bad' : item.status === 'warn' ? 'wait' : ''}>{WORDS[item.status]}</Status>
-          <div>
-            <strong>{item.title}</strong>
-            <p>{item.message}</p>
-            {item.hint && item.status !== 'pass' && <p className="quiet">{item.hint}</p>}
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function verdict(run: CheckRun): string {
-  const count = (status: Check['status']) => run.checks.filter((item) => item.status === status).length;
-  if (run.state === 'running') return run.checks.length ? `Running, ${plural(run.checks.length, 'check')} done` : 'Running';
-  if (run.problem) return `The checks broke off: ${run.problem}`;
-  const failed = count('fail');
-  return failed ? `${failed} of ${run.checks.length} checks failed` : count('warn') ? `No check failed, ${count('warn')} with advice` : `${plural(count('pass'), 'check')} passed`;
-}
-
-export function Status({ tone = '', children }: { tone?: '' | 'good' | 'bad' | 'wait'; children: ReactNode }) {
-  return <span className={`status ${tone}`}>{children}</span>;
 }
 
 export function Field({ label, help, ...input }: { label: string; help?: ReactNode } & React.InputHTMLAttributes<HTMLInputElement>) {
@@ -141,8 +61,214 @@ export function Field({ label, help, ...input }: { label: string; help?: ReactNo
   return (
     <div className="field">
       <label htmlFor={id}>{label}</label>
-      <input id={id} {...(help ? { 'aria-describedby': `${id}-help` } : {})} {...input} />
+      <input id={id} {...(help ? { 'aria-describedby': `${id}-help` } : {})} spellCheck={false} autoComplete="off" {...input} />
       {help && <p id={`${id}-help`} className="quiet">{help}</p>}
     </div>
+  );
+}
+
+/** A few choices of which one holds. */
+export function Switch<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: ReadonlyArray<readonly [T, ReactNode]>; onChange: (value: T) => void }) {
+  return (
+    <div className="switch" role="group" aria-label={label}>
+      {options.map(([id, text]) => <button key={id} aria-pressed={id === value} onClick={() => onChange(id)}>{text}</button>)}
+    </div>
+  );
+}
+
+export function Facts({ children }: { children: Array<[string, ReactNode] | false | undefined | null> }) {
+  return <dl className="facts">{children.map((item) => item && <div key={item[0]}><dt>{item[0]}</dt><dd>{item[1]}</dd></div>)}</dl>;
+}
+
+export function Table({ head, rows, label }: { head: string[]; rows: ReactNode[][]; label: string }) {
+  return (
+    <div className="table" role="region" aria-label={label} tabIndex={0}>
+      <table>
+        <thead><tr>{head.map((text) => <th key={text} scope="col">{text}</th>)}</tr></thead>
+        <tbody>{rows.map((row, i) => <tr key={i}>{row.map((cell, j) => <td key={j}>{cell}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+// States of checks. Shape and word say the same as the colour.
+const STATES: Record<CheckState | 'running', [word: string, shape: ReactNode]> = {
+  passed: ['Passed', <path key="p" d="m5 10.500 3.500 3.500L15 6.500" />],
+  advice: ['Advice', <path key="a" d="M10 5v6M10 14.500v.1" />],
+  failed: ['Failed', <path key="f" d="m6 6 8 8M14 6l-8 8" />],
+  skipped: ['Skipped', <path key="s" d="M6 10h8" />],
+  'not-run': ['Not run', null],
+  unsupported: ['Unsupported', <path key="u" d="M14 6 6 14" />],
+  running: ['Running', <path key="r" d="M10 6v4l3 2" />],
+};
+export function Mark({ state }: { state: CheckState | 'running' }) {
+  const [word, shape] = STATES[state];
+  return <span className={`mark ${state}`}><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.500" />{shape}</svg>{word}</span>;
+}
+
+/** One division for each check, in order. The list below it says the same in words. */
+export const Gauge = ({ checks }: { checks: Check[] }) => <div className="gauge" aria-hidden="true">{checks.map((item) => <i key={item.id} className={item.state} title={`${item.title}: ${STATES[item.state][0]}`} />)}</div>;
+
+export function Checks({ checks }: { checks: Check[] }) {
+  return (
+    <ul className="checks">
+      {checks.map((item) => (
+        <li key={item.id} className={item.state}>
+          <Mark state={item.state} />
+          <div>
+            <strong>{item.title}</strong>
+            {item.message && <p>{item.message}</p>}
+            {item.hint && item.state !== 'passed' && <p className="remedy">{item.hint}</p>}
+          </div>
+          {item.ms !== undefined && <span className="took">{took(item.ms)}</span>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function verdict(run: CheckRun): string {
+  const count = (state: CheckState) => run.checks.filter((item) => item.state === state).length;
+  if (run.state === 'running') return `Running, ${plural(run.checks.length - count('not-run'), 'check')} done`;
+  if (run.problem) return `The checks broke off: ${run.problem}`;
+  if (run.ready) return 'Ready to release';
+  const open = count('failed') + count('unsupported') + (run.ready === undefined ? 0 : count('not-run') + count('skipped'));
+  if (run.ready === false) return `Not ready: ${plural(open, 'check')} of ${run.checks.length} did not pass`;
+  return open ? `${plural(open, 'check')} failed` : count('advice') ? `No check failed, ${count('advice')} with advice` : 'All in order';
+}
+
+const TONES: Record<string, 'good' | 'bad' | 'wait'> = {
+  succeeded: 'good', executed: 'good', success: 'good', approved: 'good', failed: 'bad', failure: 'bad', denied: 'bad', dead: 'bad', interrupted: 'bad', expired: 'bad', waiting: 'wait', pending: 'wait',
+};
+export const Status = ({ children }: { children: string }) => <span className={`status ${TONES[children] ?? ''}`}>{children}</span>;
+
+export const titleOf = (catalog: Catalog, { kind, id }: Origin) =>
+  kind === 'capability' ? catalog.capabilities.find((item) => item.id === id)?.title ?? id : kind === 'blueprint' ? 'Blueprint' : kind === 'package' ? `Package ${id}` : 'FORGE';
+
+interface Leaf { path: string; owner: 'forge' | 'you'; from: Origin; note?: ReactNode }
+/** Files in their folders. Folders open and close. */
+export function FileTree({ files, catalog, label, open = 1 }: { files: Leaf[]; catalog: Catalog; label: string; open?: number }) {
+  const branch = (items: Leaf[], prefix: string, depth: number): ReactNode => {
+    const folders = new Map<string, Leaf[]>();
+    const here: Leaf[] = [];
+    for (const item of items) {
+      const [name, ...rest] = item.path.slice(prefix.length).split('/');
+      if (rest.length) folders.set(name!, [...(folders.get(name!) ?? []), item]);
+      else here.push(item);
+    }
+    return (
+      <ul>
+        {[...folders].map(([name, inner]) => (
+          <li key={name}>
+            <details open={depth < open && name !== 'vendor'}>
+              <summary><span className="folder">{name}</span><span className="quiet">{plural(inner.length, 'file')}</span></summary>
+              {branch(inner, `${prefix}${name}/`, depth + 1)}
+            </details>
+          </li>
+        ))}
+        {here.map((item) => (
+          <li key={item.path} className="file">
+            <code>{item.path.slice(prefix.length)}</code>
+            <span className="quiet">{titleOf(catalog, item.from)}</span>
+            <span className={item.owner}>{item.owner === 'you' ? 'Yours' : 'Maintained'}</span>
+            {item.note}
+          </li>
+        ))}
+      </ul>
+    );
+  };
+  return <div className="tree" role="region" aria-label={label} tabIndex={0}>{branch(files, '', 0)}</div>;
+}
+
+const show = (value: unknown) => (value === null || value === '' ? 'not set' : typeof value === 'object' ? (Object.keys(value).length ? JSON.stringify(value) : 'empty') : String(value));
+export function Settings({ settings }: { settings: Setting[] }) {
+  return (
+    <ul className="settings">
+      {settings.map((item) => (
+        <li key={item.path}>
+          <code>{item.path}</code><span className="value">{show(item.default)}</span>
+          <p className="quiet">{item.description ? `${item.description} ` : ''}Accepts: {item.allowed}.</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Signs of capabilities. With `onSelect`, buttons that lead to them. */
+export function Chips({ catalog, ids, onSelect }: { catalog: Catalog; ids: Iterable<string>; onSelect?: ((id: string) => void) | undefined }) {
+  const items = catalog.capabilities.filter((item) => [...ids].includes(item.id));
+  return <ul className="chips">{items.map((item) => <li key={item.id}>{onSelect ? <button onClick={() => onSelect(item.id)}><Glyph id={item.id} />{item.title}</button> : <span><Glyph id={item.id} />{item.title}</span>}</li>)}</ul>;
+}
+
+/** Everything the registry knows about one capability. */
+export function CapabilityPanel({ catalog, id, onSelect, onClose, children }: { catalog: Catalog; id: string; onSelect: (id: string) => void; onClose?: () => void; children?: ReactNode }) {
+  const item = catalog.capabilities.find((other) => other.id === id);
+  if (!item) return null;
+  const direct = item.requires.length || id === 'foundation' ? item.requires : ['foundation'];
+  const through = [...needsOf(catalog.capabilities, id)].filter((name) => !direct.includes(name));
+  const users = usersOf(catalog.capabilities, id);
+  const along = item.packages.filter((name) => !item.brings.includes(name));
+  return (
+    <section className="panel capability" aria-label={item.title}>
+      <div className="nameplate"><span className="tile"><Glyph id={id} /></span><h2>{item.title}</h2>{onClose && <button className="plain" onClick={onClose}>Close</button>}</div>
+      <p>{item.description}</p>
+      {children}
+      <h3>Needs</h3>
+      {direct.length ? <Chips catalog={catalog} ids={direct} onSelect={onSelect} /> : <p className="quiet">Nothing. Every application has it.</p>}
+      {through.length > 0 && <><p className="quiet">And through those:</p><Chips catalog={catalog} ids={through} onSelect={onSelect} /></>}
+      <h3>Used by</h3>
+      {users.size ? <Chips catalog={catalog} ids={users} onSelect={onSelect} /> : <p className="quiet">No other capability.</p>}
+      <h3>Files it adds</h3>
+      <ul className="lines">{item.files.map((file) => <li key={file.path}><code>{file.path}</code><span className="quiet">{file.owner === 'you' ? 'Yours' : 'Maintained'}</span></li>)}</ul>
+      <h3>SDK packages</h3>
+      <p className="mono">{item.brings.join(', ')}</p>
+      {along.length > 0 && <p className="quiet">They bring <span className="mono">{along.join(', ')}</span></p>}
+      <h3>Settings</h3>
+      {item.settings.length ? <Settings settings={item.settings} /> : <p className="quiet">None. It works as it is.</p>}
+      {id !== 'foundation' && <><h3>Add it to a project</h3><Command>{`forge add ${id}`}</Command></>}
+    </section>
+  );
+}
+
+/** The same facts as the drawing, as a list. */
+export function PartsList({ catalog, ids, selected, onSelect }: { catalog: readonly Capability[]; ids: readonly string[]; selected?: string | undefined; onSelect: (id: string) => void }) {
+  const title = (id: string) => catalog.find((item) => item.id === id)?.title ?? id;
+  return (
+    <ol className="parts-list" aria-label="Capabilities, highest first">
+      {levels(catalog, ids).map((row) => (
+        <li key={row[0]!.id}>
+          <ul>
+            {row.map((item) => (
+              <li key={item.id}>
+                <button aria-pressed={item.id === selected} onClick={() => onSelect(item.id)}>
+                  <Glyph id={item.id} /><span><strong>{item.title}</strong><small>{item.requires.length ? `Needs ${item.requires.map(title).join(', ')}` : item.id === 'foundation' ? 'Carries everything' : 'Needs Foundation'}</small></span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export interface StageProps {
+  catalog: Catalog; ids: readonly string[]; places?: boolean; selected?: string | undefined; onSelect: (id: string) => void; entrance?: boolean; building?: boolean;
+  children?: ReactNode;
+}
+/** The assembly on its bench, with its controls. */
+export function Stage({ catalog, ids, places, selected, onSelect, entrance, building, children }: StageProps) {
+  const [view, setView] = useState<'drawing' | 'list'>('drawing');
+  const [state, setState] = useState<'apart' | 'together'>('apart');
+  return (
+    <section className={`stage ${view}${building ? ' building' : ''}`} aria-label="Architecture">
+      {children && <div className="stage-head">{children}</div>}
+      {view === 'drawing' && <Assembly catalog={catalog.capabilities} ids={ids} places={places ?? false} selected={selected} onSelect={onSelect} open={state === 'apart'} entrance={entrance ?? false} />}
+      <PartsList catalog={catalog.capabilities} ids={ids} selected={selected} onSelect={onSelect} />
+      <div className="stage-controls">
+        <Switch label="View" value={view} options={[['drawing', 'Drawing'], ['list', 'List']]} onChange={setView} />
+        {view === 'drawing' && <Switch label="Assembly" value={state} options={[['apart', 'Apart'], ['together', 'Together']]} onChange={setState} />}
+      </div>
+    </section>
   );
 }

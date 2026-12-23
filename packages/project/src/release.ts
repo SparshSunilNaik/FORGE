@@ -22,6 +22,14 @@ export interface ReleaseReport {
 
 const readJson = (path: string) => JSON.parse(readFileSync(path, 'utf8')) as Record<string, any>;
 
+/** Every check of a release, in the order in which they run. */
+export const RELEASE_CHECKS: ReadonlyArray<readonly [id: string, title: string]> = [
+  ['git', 'Working tree'], ['version', 'Version'], ['documentation', 'Documentation'], ['secrets', 'Secrets'], ['contents', 'Release contents'],
+  ['project.transaction', 'Interrupted changes'], ['project.version', 'FORGE version'], ['project.files', 'Generated files'], ['project.packages', 'FORGE packages'],
+  ['project.lockfile', 'Lockfile'], ['project.configuration', 'Configuration'],
+  ['typecheck', 'Type check'], ['tests', 'Tests'], ['build', 'Build'], ['smoke', 'Start and stop'], ['audit', 'Known vulnerabilities'],
+];
+
 /** Files that would be shared: what Git tracks, or could add. */
 export async function trackedFiles(root: string): Promise<string[]> {
   const { code, stdout } = await run('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: root, timeoutMs: 20_000 });

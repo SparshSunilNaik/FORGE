@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/config",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Layered, validated configuration and secret resolution.",
   "private": true,
   "license": "UNLICENSED",
@@ -20,7 +20,7 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@forge-foundation/core": "0.9.0",
+    "@forge-foundation/core": "0.9.1",
     "zod": "^4.2.0"
   }
 }

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { ForgeError, compareVersions, randomId } from '@forge-foundation/core';
 import { applyPlan, pendingTransaction } from './apply.ts';
@@ -24,11 +24,17 @@ export function planCreate(assets: Assets, options: { root: string; name?: strin
   return { root, plan };
 }
 
-/** Build the project beside its destination and move it into place, so a failure leaves nothing. */
-export function create({ root, plan }: Creation): void {
+/**
+ * Build the project beside its destination and move it into place, so a failure leaves nothing.
+ * With `fresh`, a folder that appeared since the plan was made is refused instead of filled.
+ */
+export function create({ root, plan }: Creation, options: { fresh?: boolean } = {}): void {
+  if (options.fresh && lstatSync(root, { throwIfNoEntry: false })) throw new ForgeError('PATH_TAKEN', `${root} exists already.`, { category: 'conflict' });
   if (existsSync(root)) return applyPlan(root, plan);
-  const temp = join(dirname(root), `.${basename(root)}.forge-${process.pid}`);
-  mkdirSync(temp, { recursive: true });
+  mkdirSync(dirname(root), { recursive: true });
+  const temp = join(dirname(root), `.${basename(root)}.${randomId('forge')}`);
+  // Fails if anything is there already, such as a link that somebody left to catch the files.
+  mkdirSync(temp);
   try {
     applyPlan(temp, plan);
     renameSync(temp, root);

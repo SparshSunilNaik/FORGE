@@ -7,19 +7,35 @@ forge workbench
 It prints a link. The link works in the tab where you open it, until the workbench stops. Everything it shows is also available
 from the command line, and no project depends on it.
 
-![The workbench drawing how capabilities rest on each other](images/capabilities.png)
+![A project as an assembly of its capabilities](images/overview.png)
 
 | Page | Shows |
 | --- | --- |
-| Overview | Your projects, those that need attention first |
-| Projects | Files you changed, history, and what an upgrade would do |
-| Blueprints, Capabilities | What this version of FORGE contains |
+| Overview | A project as an assembly, what the workspace holds, and what needs attention |
+| Projects | The manifest, files you changed, history, and what an upgrade would do |
+| Blueprints | What each one contains, creates, needs and lets you set |
+| Capabilities | What each one needs, who uses it, its files, settings and SDK packages |
 | Operations | Runs, approvals, jobs and the audit log of a running application |
 | Doctor, Releases | The same checks as `forge doctor` and `forge release --check` |
+| Create | Designs a project, shows every file it would write, and creates it when you confirm |
+
+⌘K, or Ctrl K, goes to any page, project, blueprint or capability.
+
+**The drawing.** Each block is a capability. It stands above exactly the blocks that it needs, directly
+or through others, and a rod marks each direct need. A dashed outline is a capability that the project
+does not have. Choose a block to see its relations. **List** shows the same as text.
+
+![The tools capability with what it needs and what uses it](images/capabilities.png)
 
 **Projects.** The workbench knows only the folders you register. It never searches for others.
-Forgetting a project leaves its files alone. Register only projects you trust, because checks and
-operations run their code, as `forge doctor` does.
+Forgetting a project leaves its files alone. Looking at a project only reads its files. Its code runs
+when you start checks or let Operations look for the running application, as with `forge doctor`, so do that only
+in projects you trust.
+
+**Create.** The workbench creates only new folders, inside your home folder, and never in a hidden folder,
+in `node_modules`, `Library` or `AppData`, or inside another FORGE project. It shows the full path and every file
+first, and creates nothing if that would have changed since. Installing dependencies is a choice of yours.
+For any other place, use `forge create`.
 
 **Operations.** Give the workbench a token of the application, best with the role `auditor`, which
 cannot change anything. The token stays in memory until the workbench stops, and goes only to an

@@ -3,13 +3,17 @@ import { join } from 'node:path';
 import { bearerToken } from '@forge-foundation/auth';
 import { createApp, type App, type Logger } from '@forge-foundation/core';
 import { Http, httpCapability } from '@forge-foundation/http';
-import { environmentChecks, listFiles, resolveCapabilities, resolvePackages, type Assets } from '@forge-foundation/project';
+import type { Assets } from '@forge-foundation/project';
 import { z } from 'zod';
-import { Projects } from './projects.ts';
+import { describeCatalog } from './catalog.ts';
+import { Creations, quote } from './creations.ts';
+import { Projects, computerChecks, stateOf } from './projects.ts';
 import { Registry, forgeHome } from './registry.ts';
 import { VERSION } from './version.ts';
 
-export { Projects, Registry, VERSION, forgeHome };
+export { Creations, Projects, Registry, VERSION, forgeHome, quote, stateOf };
+export type { PlannedFile, Setting } from './catalog.ts';
+export type { CreationPreview, CreationRequest, CreationRun } from './creations.ts';
 export type { CheckRun, Operations, ProjectSummary, UpgradePreview } from './projects.ts';
 export type { Registration } from './registry.ts';
 
@@ -20,20 +24,9 @@ export interface WorkbenchOptions {
   /** Holds the list of projects. */
   home: string;
   port?: number;
+  /** Folders below which the browser may create projects. The person's home folder unless given. */
+  createIn?: string[];
   logger?: Logger;
-}
-
-function catalog(assets: Assets) {
-  const resolved = (ids: readonly string[]) => resolveCapabilities(assets, ids).map((item) => item.id);
-  return {
-    version: assets.version,
-    blueprints: [...assets.blueprints.values()].map((item) => ({
-      id: item.id, title: item.title, description: item.description, version: item.version, chosen: item.capabilities, capabilities: resolved(item.capabilities), files: listFiles(item.dir).sort(),
-    })),
-    capabilities: [...assets.capabilities.values()].map((item) => ({
-      id: item.id, title: item.title, description: item.description, requires: item.requires, packages: resolvePackages(assets, item.packages), files: item.files.map(({ to, owner }) => ({ path: to, owner })),
-    })),
-  };
 }
 
 /**
@@ -45,6 +38,9 @@ function catalog(assets: Assets) {
 export function createWorkbench(options: WorkbenchOptions): App {
   const registry = new Registry(join(options.home, 'projects.json'));
   const projects = new Projects(registry, options.assets);
+  const creations = new Creations(options.assets, registry, options.createIn);
+  const catalog = describeCatalog(options.assets);
+  const Creation = { blueprint: z.string().max(64), name: z.string().trim().max(64), parent: z.string().trim().min(1).max(4096), capabilities: z.array(z.string().max(64)).max(50).default([]) };
   const Kind = z.enum(['doctor', 'release']);
   const access = 'authenticated' as const;
   const key = Buffer.from(randomBytes(32).toString('base64url'));
@@ -64,9 +60,9 @@ export function createWorkbench(options: WorkbenchOptions): App {
           return given.length === key.length && timingSafeEqual(given, key) ? { principal: owner } : undefined;
         },
         routes: () => [
-          { method: 'GET', path: '/api/session', access, handler: () => ({ json: { version: VERSION, node: process.versions.node, platform: `${process.platform} ${process.arch}`, home: options.home } }) },
-          { method: 'GET', path: '/api/catalog', access, handler: () => ({ json: catalog(options.assets) }) },
-          { method: 'GET', path: '/api/environment', access, handler: async () => ({ json: { checks: await environmentChecks() } }) },
+          { method: 'GET', path: '/api/session', access, handler: () => ({ json: { version: VERSION, node: process.versions.node, platform: `${process.platform} ${process.arch}`, home: options.home, createIn: creations.allowed } }) },
+          { method: 'GET', path: '/api/catalog', access, handler: () => ({ json: catalog }) },
+          { method: 'GET', path: '/api/environment', access, handler: async () => ({ json: { checks: await computerChecks() } }) },
           { method: 'GET', path: '/api/projects', access, handler: () => ({ json: { projects: projects.list() } }) },
           {
             method: 'POST', path: '/api/projects', access,
@@ -75,9 +71,19 @@ export function createWorkbench(options: WorkbenchOptions): App {
               return { status: 201, json: registry.add(path) };
             },
           },
+          // The preview only reads. Creating needs its confirmation, so a request cannot skip what the person saw.
+          { method: 'POST', path: '/api/creations/preview', access, handler: async (context) => ({ json: creations.preview(await context.body(z.strictObject(Creation))) }) },
+          {
+            method: 'POST', path: '/api/creations', access,
+            handler: async (context) => {
+              const { confirm, install, ...request } = await context.body(z.strictObject({ ...Creation, confirm: z.string().regex(/^[0-9a-f]{64}$/), install: z.boolean() }));
+              return { status: 201, json: creations.start(request, confirm, install) };
+            },
+          },
+          { method: 'GET', path: '/api/creations/:id', access, handler: ({ params }) => ({ json: creations.get(params['id']!) }) },
           { method: 'GET', path: '/api/projects/:id', access, handler: ({ params }) => ({ json: projects.detail(params['id']!) }) },
           { method: 'DELETE', path: '/api/projects/:id', access, handler: ({ params }) => (projects.forget(params['id']!), { status: 204 }) },
-          { method: 'GET', path: '/api/projects/:id/checks/:kind', access, handler: ({ params }) => ({ json: { run: projects.checks(params['id']!, Kind.parse(params['kind'])) } }) },
+          { method: 'GET', path: '/api/projects/:id/checks/:kind', access, handler: ({ params }) => ({ json: { run: projects.checks(params['id']!, Kind.parse(params['kind'])), ...(params['kind'] === 'release' ? { plan: projects.releasePlan } : {}) } }) },
           { method: 'POST', path: '/api/projects/:id/checks/:kind', access, handler: ({ params }) => ({ status: 202, json: { run: projects.startChecks(params['id']!, Kind.parse(params['kind'])) } }) },
           { method: 'GET', path: '/api/projects/:id/operations', access, handler: async ({ params }) => ({ json: await projects.operations(params['id']!) }) },
           {
@@ -92,7 +98,8 @@ export function createWorkbench(options: WorkbenchOptions): App {
         ],
       }),
     ],
-  });  keys.set(app, key.toString());
+  });
+  keys.set(app, key.toString());
   return app;
 }
 

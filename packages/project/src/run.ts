@@ -59,9 +59,12 @@ export function npm(args: string[], options: RunOptions): Promise<RunResult> {
   return run(command, [...prefix, ...args], options);
 }
 
-/** Install without running packages' install scripts: nothing FORGE uses needs them. */
-export async function installDependencies(root: string, options: { inherit?: boolean } = {}): Promise<void> {
-  const result = await npm(['install', '--ignore-scripts', '--no-audit', '--no-fund'], { cwd: root, timeoutMs: 300_000, ...options });
+/**
+ * Install without running packages' install scripts: nothing FORGE uses needs them. With `alone`, npm
+ * ignores a workspace in a folder above, which it would otherwise install and take settings from.
+ */
+export async function installDependencies(root: string, { alone, ...options }: { inherit?: boolean; alone?: boolean } = {}): Promise<void> {
+  const result = await npm(['install', '--ignore-scripts', '--no-audit', '--no-fund', ...(alone ? ['--no-workspaces'] : [])], { cwd: root, timeoutMs: 300_000, ...options });
   if (result.code !== 0) {
     throw new ForgeError('INSTALL_FAILED', 'npm could not install the dependencies.', {
       category: 'unavailable', details: { output: result.stderr.slice(-2000) }, hint: 'The project files are in place. Fix the problem and run "npm install" there.',

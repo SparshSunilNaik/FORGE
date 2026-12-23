@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/lifecycle",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "Instance locks, signals, ports and child processes.",
   "private": true,
   "license": "UNLICENSED",
@@ -20,6 +20,6 @@
   ],
   "sideEffects": false,
   "dependencies": {
-    "@forge-foundation/core": "0.9.0"
+    "@forge-foundation/core": "0.9.1"
   }
 }

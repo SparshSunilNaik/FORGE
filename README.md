@@ -21,7 +21,7 @@ You need Node.js 22.18 or newer, on macOS, Linux or Windows. FORGE is not on npm
 ```sh
 npm ci
 npm run build
-npm install --global ./build/forge-foundation-cli-0.9.0.tgz
+npm install --global ./build/forge-foundation-cli-0.9.1.tgz
 forge doctor
 ```
 
@@ -30,7 +30,7 @@ forge doctor
 
 ## State
 
-Version 0.9.0 is complete for its [documented scope](docs/PROGRESS.md) and not published to a package registry. That page says
+Version 0.9.1 is complete for its [documented scope](docs/PROGRESS.md) and not published to a package registry. That page says
 what was tested, how, and what is missing. The main limits: one computer with SQLite, no sandbox for
 tools, and model support verified with Ollama only.
 

@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import type { TestContext } from 'node:test';
 import { loadAssets, create, planCreate, type Assets, type Plan } from '@forge-foundation/project';
@@ -12,7 +12,7 @@ export function makeAssets(t: TestContext, version = '1.0.0', change: (dir: stri
   for (const kind of ['capabilities', 'blueprints']) cpSync(join(repo, kind), join(dir, kind), { recursive: true });
   mkdirSync(join(dir, 'packages'));
   const packages: Record<string, unknown> = {};
-  for (const name of readdirSync(join(repo, 'packages')).filter((item) => item !== 'project')) {
+  for (const name of readdirSync(join(repo, 'packages')).filter((item) => item !== 'project' && existsSync(join(repo, 'packages', item, 'package.json')))) {
     const pkg = JSON.parse(readFileSync(join(repo, 'packages', name, 'package.json'), 'utf8')) as { dependencies?: Record<string, string> };
     const file = `forge-foundation-${name}-${version}.tgz`;
     writeFileSync(join(dir, 'packages', file), `${name} ${version}`);

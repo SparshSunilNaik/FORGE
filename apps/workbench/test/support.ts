@@ -16,6 +16,8 @@ export async function launchChrome(): Promise<Browser | undefined> {
 
 /** No accessibility violations that axe can find, and no scrolling sideways. */
 export async function audit(page: Page, name: string): Promise<void> {
+  // Colours are only right once nothing fades any more.
+  await page.evaluate(() => Promise.all(document.getAnimations().map((item) => item.finished.catch(() => undefined))));
   await page.evaluate(axe);
   const violations = await page.evaluate(async () => {
     const { violations: found } = await (globalThis as any).axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] });

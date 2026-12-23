@@ -4,6 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
+import { describeSettings } from './settings.mjs';
 import { buildWeb } from './web.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -45,6 +46,7 @@ writeFileSync(join(out, 'catalog.json'), `${JSON.stringify({ version, packages, 
 for (const kind of ['capabilities', 'blueprints']) {
   cpSync(join(root, kind), join(out, kind), { recursive: true, filter: (path) => !/(^|[\\/])(\.DS_Store|node_modules|data)$/.test(path) });
 }
+writeFileSync(join(out, 'settings.json'), `${JSON.stringify(await describeSettings(out), null, 2)}\n`);
 const { inputs } = await buildWeb(join(out, 'workbench'));
 // The bundle lists the licences of everything that went in.
 writeFileSync(join(root, 'apps/cli/assets-inputs.json'), JSON.stringify(Object.keys(inputs)));

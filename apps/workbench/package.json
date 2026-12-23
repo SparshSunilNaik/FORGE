@@ -1,6 +1,6 @@
 {
   "name": "@forge-foundation/workbench",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "description": "A local web view of blueprints, capabilities and the projects you register.",
   "private": true,
   "license": "UNLICENSED",
@@ -18,19 +18,19 @@
     "dist"
   ],
   "dependencies": {
-    "@forge-foundation/auth": "0.9.0",
-    "@forge-foundation/core": "0.9.0",
-    "@forge-foundation/http": "0.9.0",
-    "@forge-foundation/lifecycle": "0.9.0",
-    "@forge-foundation/project": "0.9.0",
+    "@forge-foundation/auth": "0.9.1",
+    "@forge-foundation/core": "0.9.1",
+    "@forge-foundation/http": "0.9.1",
+    "@forge-foundation/lifecycle": "0.9.1",
+    "@forge-foundation/project": "0.9.1",
     "zod": "^4.2.0"
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "5.3.1",
     "@fontsource-variable/martian-mono": "5.3.1",
-    "@forge-foundation/approvals": "0.9.0",
-    "@forge-foundation/audit": "0.9.0",
-    "@forge-foundation/jobs": "0.9.0",
+    "@forge-foundation/approvals": "0.9.1",
+    "@forge-foundation/audit": "0.9.1",
+    "@forge-foundation/jobs": "0.9.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "axe-core": "4.14.1",
