@@ -1,0 +1,32 @@
+# Security
+
+This page describes the boundaries. [SECURITY.md](../SECURITY.md) says how to report a problem, and
+each generated project has its own `SECURITY.md`.
+
+## What FORGE defends against
+
+| Threat | Defence |
+| --- | --- |
+| A model that was tricked by text it read | Text never adds permission. Risky calls wait for a person, who sees the exact arguments |
+| An agent that does more than its person may | Permissions are the overlap of both, and are checked at every call |
+| An approval used twice, or for something else | It is bound to a digest of the operation and spent in one transaction |
+| Another website calling the local application | Host names are checked, cookies are `SameSite=Strict`, and changes need a token |
+| Another user of this computer | Loopback alone is not trusted: a password or a private link is needed. Keys are readable only by you |
+| Secrets in files and logs | Settings accept references, not secrets. Logs hide common kinds. `forge release` looks for them |
+| A crash at the wrong moment | Transactions, leases, and states that say when an outcome is unknown |
+| Changed or swapped packages | Vendored archives are checked against checksums. Install scripts are off in this repository |
+
+## What it does not defend against
+
+- **Someone who can act as you on this computer.** They can read `data/`, change the database, and run
+  the application's code.
+- **Your own tools and code.** They run with all rights of the process. FORGE has no sandbox.
+- **MCP servers you start.** A local one is a program with your rights. Only its tools are limited.
+- **A disk that is read by others.** Databases and backups are not encrypted. Use the encryption of the
+  operating system.
+- **The network.** The HTTP server speaks plain HTTP. For access from elsewhere, put a TLS proxy in
+  front, and set `http.allowedHosts` and secure cookies.
+- **Wrong answers.** A model can be wrong within everything it is allowed to do.
+
+`forge doctor`, `forge inspect`, `forge release` and the workbench run code of the project. Use them
+only in projects you trust.

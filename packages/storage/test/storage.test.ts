@@ -111,6 +111,17 @@ test('several processes can migrate and write the same database', async (t) => {
   assert.deepEqual(db.integrityProblems(), []);
 });
 
+test('many processes can open a new database at the same instant', async (t) => {
+  // Without the wait in the constructor, about a quarter of these openings fail at once.
+  const dir = tempDir(t);
+  const start = Date.now() + 1000;
+  const code = `for (let i = 0; i < 20; i++) {
+    while (Date.now() < ${start} + i * 40);
+    openDatabase({ path: ${JSON.stringify(dir)} + '/' + i + '.db' }).close();
+  }`;
+  await Promise.all(Array.from({ length: 6 }, () => child(code)));
+});
+
 test('opening waits for a process that holds a new database, up to the busy timeout', async (t) => {
   const path = join(tempDir(t), 'busy.db');
   const holder = spawn(process.execPath, ['--disable-warning=ExperimentalWarning', '--input-type=module', '-e', `import { DatabaseSync } from 'node:sqlite';

@@ -138,6 +138,13 @@ for (const [name, make] of both) {
     assert.equal((await dead.health()).ok, false);
   });
 
+  test(`${name}: a redirect is not followed, because it would carry the prompt along`, async (t) => {
+    const other = await serve(t, (_, response) => void response.end('{}'));
+    const { url } = await serve(t, (_, response) => void response.writeHead(307, { location: other.url }).end());
+    await assert.rejects(chat(make(url)), { code: 'MODEL_UNREACHABLE' });
+    assert.equal(other.seen.length, 0);
+  });
+
   test(`${name}: a broken, truncated or stalled stream is an error, never a short answer`, async (t) => {
     let mode = '';
     const start = name === 'Ollama' ? ndjson({ message: { content: 'par' } }) : sse({ choices: [{ delta: { content: 'par' } }] });

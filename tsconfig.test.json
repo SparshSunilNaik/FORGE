@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "compilerOptions": { "composite": false, "declaration": false, "noEmit": true, "rewriteRelativeImportExtensions": false, "allowImportingTsExtensions": true },
-  "include": ["packages/*/test/**/*.ts", "apps/*/test/**/*.ts"]
+  "include": ["packages/*/test/**/*.ts", "apps/*/test/**/*.ts", "docs/examples/*.ts"]
 }
