@@ -170,7 +170,7 @@ details[open] > summary::before { transform: rotate(45deg); }
 .kind-view { position: relative; }
 .kind-text { grid-column: 1 / span 5; grid-row: 1; }
 .kind-view { grid-column: 6 / span 7; grid-row: 1; padding-bottom: 8rem; }
-.kind .render { width: 100%; }
+.kind .render { width: 100%; mask: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent), linear-gradient(#000 80%, transparent); mask-composite: intersect; }
 .result { position: absolute; right: 0; bottom: 0; width: 66%; }
 .result img { width: 100%; outline: 1px solid var(--alloy-lit); box-shadow: 0 1.5rem 3.5rem #000a; }
 .result figcaption { margin-top: .75rem; color: var(--soft); font-size: .9375rem; }

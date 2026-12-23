@@ -4,7 +4,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir, tmpdir, userInfo } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
@@ -96,8 +96,10 @@ test('the numbers on the page are those of the registry', () => {
 
 test('the builder says what the released command does', { timeout: 60_000 }, async (t) => {
   let version = '';
+  // `npm run` puts the command of this repository first, which is newer than the released one.
+  const env = { ...process.env, PATH: process.env.PATH.split(delimiter).filter((folder) => !folder.includes('node_modules')).join(delimiter) };
   try {
-    version = execFileSync('forge', ['--version'], { encoding: 'utf8' }).trim();
+    version = execFileSync('forge', ['--version'], { encoding: 'utf8', env }).trim();
   } catch { /* Not installed. */ }
   if (version !== facts.release.version) return t.skip(`Needs forge ${facts.release.version} on this computer`);
   const folder = mkdtempSync(join(tmpdir(), 'forge-website-'));
@@ -110,7 +112,7 @@ test('the builder says what the released command does', { timeout: 60_000 }, asy
   await Promise.all(Array.from({ length: 6 }, async () => {
     for (const [blueprint, extra] of next) {
       const made = recipe(blueprint, extra, 'my-app');
-      const { stdout } = await promisify(execFile)('forge', [...made.command.split(' ').slice(1), '--dry-run', '--json'], { cwd: folder });
+      const { stdout } = await promisify(execFile)('forge', [...made.command.split(' ').slice(1), '--dry-run', '--json'], { cwd: folder, env });
       assert.deepEqual(made.files.map(({ path }) => path).sort(), JSON.parse(stdout).data.changes.map(({ path }) => path).sort(), made.command);
     }
   }));

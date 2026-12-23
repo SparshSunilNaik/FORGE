@@ -24,8 +24,8 @@ fixed, and no features are planned. Nothing is published to npm or PyPI.
 
 **Version 1.0.0 was verified on one computer only**, with macOS on Apple silicon and Node.js 26. GitHub Actions was
 switched off for it, because the monthly quota was used up. The last run of CI on Linux, macOS and
-Windows, with Node.js 22, 24 and 26, passed for [commit `27105bd`](https://github.com/SparshSunilNaik/FORGE/actions/runs/51280292600), before the
-changes of 1.0.0. It says nothing about them.
+Windows, with Node.js 22, 24 and 26, passed for [commit `27105bd`](https://github.com/SparshSunilNaik/FORGE/commit/27105bd4f1ce3f72d6237375e642c313145101a4), before the
+changes of 1.0.0 (run 51280292600, which GitHub does not show while Actions are switched off). It says nothing about them.
 
 ## Decisions
 

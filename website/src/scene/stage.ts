@@ -114,7 +114,7 @@ export class Stage {
       const quick = () => new Spring(0, 180, 27);
       return {
         item, level, x: foot.x + foot.w / 2 - EDGE / 2, z: foot.y + foot.d / 2 - EDGE / 2, w: foot.w / 2 - GAP, d: foot.d / 2 - GAP, height: level ? THICK : BASE,
-        there: new Spring(inside ? 1 : 0, 70, 17), drop: new Spring(0, 75, 14), ghost: new Spring(!inside && options.ghosts ? 1 : 0, 70, 17), chosen: quick(), needed: quick(), user: quick(), pointed: quick(), dim: quick(),
+        there: new Spring(inside ? 1 : 0, 420, 41), drop: new Spring(0, 75, 14), ghost: new Spring(!inside && options.ghosts ? 1 : 0, 70, 17), chosen: quick(), needed: quick(), user: quick(), pointed: quick(), dim: quick(),
       };
     }).sort((a, b) => a.level - b.level || a.x + a.z - b.x - b.z);
     for (const from of this.#parts) {
@@ -166,8 +166,8 @@ export class Stage {
       const inside = this.#ids.has(part.item.id);
       if (inside !== before.has(part.item.id)) {
         if (inside) {
-          part.drop.value = 2.2;
-          part.drop.goal = 2.2;
+          part.drop.value = 1.3;
+          part.drop.goal = 1.3;
           this.#later(() => ((part.there.goal = 1), (part.drop.goal = 0)), 70 * turn++);
         } else {
           part.there.goal = 0;
@@ -211,7 +211,7 @@ export class Stage {
     const inside = this.#parts.filter((part) => this.#ids.has(part.item.id));
     inside.forEach((part, i) => {
       part.there.value = part.there.goal = part.level ? 0 : 1;
-      part.drop.value = part.drop.goal = part.level ? 3 : 0;
+      part.drop.value = part.drop.goal = part.level ? 0.7 : 0;
       if (part.level) this.#later(() => ((part.there.goal = 1), (part.drop.goal = 0)), 260 + i * 95);
     });
     this.#later(() => (this.#entering = false), 260 + inside.length * 95 + 250);

@@ -166,7 +166,7 @@ const evidence = html`
   <header class="intro stack"><h2 id="evidence-title">What was checked, and what was not</h2><p>All of this ran for version ${release.version} on one computer: macOS on Apple silicon, Node.js 26. Some checks cover the same code, so there is no grand total.</p></header>
   <div class="wide"><table class="proof"><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th></tr></thead><tbody>${proof.map(([name, result, text]) => html`<tr><th scope="row">${name}</th><td class="result-cell">${result}</td><td>${text}</td></tr>`)}</tbody></table></div>
   <div class="open-points">
-    <div><h3>Not verified for ${release.version}</h3><p>Linux, Windows, and Node.js 22 and 24. They last passed in CI for <a href="${REPO}/actions/runs/51280292600">an earlier commit</a>, before the changes of this version. That run says nothing about them.</p></div>
+    <div><h3>Not verified for ${release.version}</h3><p>Linux, Windows, and Node.js 22 and 24. They last passed in CI for <a href="${REPO}/commit/27105bd4f1ce3f72d6237375e642c313145101a4">an earlier commit</a>, before the changes of this version. That run, number 51280292600, says nothing about them, and GitHub does not show it while Actions are switched off.</p></div>
     <div><h3>No human security review</h3><p>Three reviews were made by AI models. They found 28 problems, and all were fixed. No independent person has examined FORGE. <a href="${file('docs/evidence/security-review.md')}">Read the findings</a></p></div>
     <div><h3>Not tried at all</h3><p>Hosted model services, MCP servers over HTTP in real use, and power loss. <a href="${to('docs/progress/')}">The full record</a></p></div>
   </div>

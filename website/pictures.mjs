@@ -40,7 +40,7 @@ await Promise.all(Object.entries(views).map(async ([id, [yaw, pitch]]) => {
     const ids = id === 'all' ? capabilities.map((item) => item.id) : blueprints.find((item) => item.id === id).capabilities;
     new Stage(document.getElementById('s'), { capabilities, ids, yaw, pitch, lines: 0, room: () => [16, 16, 16, 16] });
     await new Promise((resolve) => setTimeout(resolve, 1500));
-    return document.querySelector('canvas').toDataURL('image/webp', 0.86);
+    return document.querySelector('canvas').toDataURL('image/webp', 0.72);
   }, { id, yaw, pitch }));
 }));
 
