@@ -9,6 +9,7 @@ import {
   FixtureProvider, OllamaProvider, OpenAICompatibleProvider, complete, estimateTokens, fitToContext, requireCapability, type ChatMessage, type ModelProvider,
 } from '@forge-foundation/models';
 import { waitFor } from '@forge-foundation/testing';
+import { Transport } from '../dist/transport.js';
 
 type Handler = (request: IncomingMessage & { json: any }, response: ServerResponse) => void | Promise<void>;
 async function serve(t: TestContext, handler: Handler) {
@@ -106,6 +107,9 @@ test('remote endpoints need explicit consent, and keys never travel in clear tex
   assert.throws(() => new OpenAICompatibleProvider({ baseUrl: 'https://api.example.com/v1' }), { code: 'MODEL_REMOTE_NOT_ALLOWED' });
   assert.equal(new OpenAICompatibleProvider({ baseUrl: 'https://api.example.com/v1', allowRemote: true }).locality, 'remote');
   assert.throws(() => new OpenAICompatibleProvider({ baseUrl: 'http://api.example.com/v1', allowRemote: true, apiKey: new Secret('k') }), { code: 'MODEL_URL_INSECURE' });
+  assert.throws(() => new OllamaProvider({ baseUrl: 'http://models.example.com:11434' }), { code: 'MODEL_REMOTE_NOT_ALLOWED' });
+  assert.equal(new OllamaProvider({ baseUrl: 'https://models.example.com', allowRemote: true }).locality, 'remote');
+  assert.throws(() => new OllamaProvider({ baseUrl: 'http://models.example.com:11434', allowRemote: true }), { code: 'MODEL_URL_INSECURE' });
   assert.throws(() => new OllamaProvider({ baseUrl: 'http://u:p@127.0.0.1' }), { code: 'MODEL_URL_INVALID' });
   assert.throws(() => new OllamaProvider({ baseUrl: 'file:///etc/passwd' }), { code: 'MODEL_URL_INVALID' });
   assert.throws(() => new OpenAICompatibleProvider({ baseUrl: 'http://127.0.0.1.evil.example' }), { code: 'MODEL_REMOTE_NOT_ALLOWED' });
@@ -208,4 +212,20 @@ test('fitting to context keeps the system message, the last turn, and tool pairs
   assert.deepEqual([kept.map((message) => message.role), dropped], [['system', 'user'], 4]);
   assert.equal(fitToContext(history, 1).messages.at(-1)!.content, 'last');
   assert.ok(estimateTokens(history) > 300);
+});
+
+test('a body that stalls or never ends is given up', async (t) => {
+  const stalled = await serve(t, (_, response) => void response.writeHead(200).write('{"models":['));
+  await assert.rejects(new Transport({ baseUrl: stalled.url }).json('/x', { timeoutMs: 100, retry: false }), { code: 'MODEL_TIMEOUT' });
+  let sent = 0;
+  const endless = await serve(t, (_, response) => {
+    const more = () => {
+      while (!response.destroyed && response.write('x'.repeat(65_536))) sent += 65_536;
+      sent += 65_536;
+    };
+    response.on('drain', more);
+    more();
+  });
+  await assert.rejects(new Transport({ baseUrl: endless.url }).json('/x', { timeoutMs: 20_000, retry: false }), { code: 'MODEL_BAD_RESPONSE' });
+  assert.ok(sent < 60_000_000, `${sent} bytes were sent`);
 });

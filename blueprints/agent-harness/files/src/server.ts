@@ -119,10 +119,22 @@ export const server: ServerExtension = {
         path: '/api/approvals/:id/decide',
         access: { permission: 'approvals:decide' },
         handler: async (context) => {
-          const input = await context.body(z.strictObject({ decision: z.enum(['approve', 'deny']), digest: z.string(), note: z.string().max(1000).optional() }));
+          const input = await context.body(z.strictObject({ decision: z.enum(['approve', 'deny']), digest: z.string(), seen: z.string().optional(), note: z.string().max(1000).optional() }));
           const shown = await approvals.get(context.params['id']!);
           if (shown.digest !== input.digest) throw new ForgeError('APPROVAL_MISMATCH', 'This is not the request that was shown. Reload and look again.', { category: 'conflict' });
-          return { json: await approvals.decide(shown.id, { decision: input.decision, approver: context.principal, ...(input.note ? { note: input.note } : {}) }) };
+          return { json: await approvals.decide(shown.id, { decision: input.decision, approver: context.principal, ...(input.note ? { note: input.note } : {}), ...(input.seen ? { seen: input.seen } : {}) }) };
+        },
+      },
+      {
+        // The exact arguments, including anything that looks like a secret, for the person who decides.
+        method: 'GET',
+        path: '/api/approvals/:id/arguments',
+        access: { permission: 'approvals:decide' },
+        handler: async ({ params, principal }) => {
+          if (principal.kind !== 'user' || principal.token !== undefined) throw new ForgeError('APPROVER_NOT_ALLOWED', 'Only a person who signed in can see these.', { category: 'forbidden' });
+          const { args, seen } = await approvals.operation(params['id']!);
+          get(Audit).record({ actor: describePrincipal(principal), action: 'approval.arguments_shown', resource: { type: 'approval', id: params['id']! }, outcome: 'success', correlationId: (await approvals.get(params['id']!)).correlationId });
+          return { json: { args, seen } };
         },
       },
       {

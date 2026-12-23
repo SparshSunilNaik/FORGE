@@ -255,7 +255,7 @@ forge release --prepare
 
 ## workbench
 
-Open a local web view of blueprints, capabilities and your projects. Listens on this computer only and prints a link that signs your browser in. Treat the link like a password. The workbench knows only the projects you register in it, and runs until you press Ctrl+C.
+Open a local web view of blueprints, capabilities and your projects. Listens on this computer only and prints a link that opens the workbench. Treat the link like a password. It stops working when the workbench stops. The workbench knows only the projects you register in it, and runs until you press Ctrl+C.
 
 ```sh
 forge workbench

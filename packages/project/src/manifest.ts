@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { ForgeError, parseWith, satisfies, sha256 } from '@forge-foundation/core';
 import { z } from 'zod';
-import { Owner } from './assets.ts';
+import { Owner, RelativePath } from './assets.ts';
 
 export const MANIFEST_PATH = '.forge/manifest.json';
 export const BASE_DIR = '.forge/base';
@@ -22,7 +22,7 @@ export const ManifestSchema = z
     capabilities: z.array(z.string()),
     requires: z.strictObject({ node: z.string() }),
     /** SHA-256 of each file as FORGE wrote it, with line endings normalised. */
-    files: z.record(z.string(), z.strictObject({ owner: Owner, sha256: z.string() })),
+    files: z.record(RelativePath, z.strictObject({ owner: Owner, sha256: z.string() })),
     /** The entries of package.json that FORGE maintains, with the values it wrote. */
     packageJson: z.strictObject({
       dependencies: z.record(z.string(), z.string()),

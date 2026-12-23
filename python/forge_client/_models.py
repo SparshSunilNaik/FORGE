@@ -60,6 +60,7 @@ class Approval(Model):
     action: str
     #: The arguments, with likely secrets removed.
     display: Any
+    masked: bool
     digest: str
     risk: str
     correlation_id: str

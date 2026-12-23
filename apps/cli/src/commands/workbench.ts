@@ -9,7 +9,7 @@ export const workbench: CommandSpec = {
   arity: [0, 0],
   summary: 'Open a local web view of blueprints, capabilities and your projects',
   details:
-    'Listens on this computer only and prints a link that signs your browser in. Treat the link like a password. The workbench knows only the projects you register in it, and runs until you press Ctrl+C.',
+    'Listens on this computer only and prints a link that opens the workbench. Treat the link like a password. It stops working when the workbench stops. The workbench knows only the projects you register in it, and runs until you press Ctrl+C.',
   options: { port: { value: 'number', description: 'Port to prefer. Default 4300. Another one is used when it is taken.' } },
   examples: ['forge workbench', 'forge workbench --port 4400'],
   async run({ flags, terminal, assets }) {
@@ -23,7 +23,7 @@ export const workbench: CommandSpec = {
       onReady: () => {
         const url = launchUrl(app);
         if (terminal.json) terminal.printJson({ ok: true, command: 'workbench', data: { url } });
-        else terminal.print(`${terminal.ember(terminal.bold('FORGE'))} workbench\n\n  ${url}\n\nOpen this link once. It signs your browser in. Press Ctrl+C to stop.`);
+        else terminal.print(`${terminal.ember(terminal.bold('FORGE'))} workbench\n\n  ${url}\n\nOpen this link in your browser. It works until you press Ctrl+C.`);
       },
     });
     // The process ends when runMain has shut the application down.

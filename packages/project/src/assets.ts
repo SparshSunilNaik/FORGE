@@ -8,7 +8,8 @@ export const Owner = z.enum(['forge', 'you']);
 export type Owner = z.infer<typeof Owner>;
 
 const Id = z.string().regex(/^[a-z][a-z0-9-]*$/);
-const RelativePath = z.string().refine((path) => !path.startsWith('/') && !path.includes('\\') && !path.split('/').includes('..'), 'must stay inside the project');
+/** Forward slashes only, no empty, `.` or `..` parts, and no drive letters or streams of Windows. */
+export const RelativePath = z.string().refine((path) => !/[\\:\0]/.test(path) && path.split('/').every((part) => !['', '.', '..'].includes(part)), 'must stay inside the project');
 
 const Capability = z.strictObject({
   id: Id,

@@ -20,7 +20,9 @@ running agent.
 `agent-harness` manages accounts on the command line: `npm run admin -- create-user ann --role operator`.
 Passwords are stored as scrypt hashes. Sessions use a cookie that scripts cannot read, and every
 change needs a second token against forged requests. API tokens are shown once, stored as hashes, and
-can expire or be revoked.
+can expire or be revoked. A token made for a person (`createToken({ userId })`) never has more than that
+person has at the time. No token can decide an approval. Work that continues later must keep both `id`
+and `token` of whoever started it, and ask `currentPrincipal` for what they may do now.
 
 `local-access` is for an application with one user on one computer. It has no accounts: a printed link
 signs the browser in.
@@ -121,14 +123,16 @@ approve what their own agent asks for. Set `approvals.requireSecondPerson` to ru
   "schemaVersion": 1,
   "mcp": {
     "servers": {
-      "files": { "type": "stdio", "command": "node", "args": ["./my-server.js"], "tools": { "read": { "risk": "low", "permissions": ["mcp:read"] } } }
+      "files": { "type": "stdio", "command": "node", "args": ["./my-server.js"], "tools": { "read": { "risk": "low", "reviewed": "<fingerprint>", "permissions": ["mcp:read"] } } }
     }
   }
 }
 ```
 
-Only the tools you list are available. They count as high risk until you say otherwise. A local server
-does not receive this application's environment variables.
+Only the tools you list are available, and at first each one is high risk and needs approval. To ask for
+less, read what the tool says about itself, and set `reviewed` to its fingerprint. The application logs
+the fingerprint when it connects. If the server changes the tool later, it needs approval again. A local
+server does not receive this application's environment variables.
 
 **Scope.** FORGE supports listing and calling tools over stdio and streamable HTTP, and can offer its
 own tools over stdio. It was tested with its own server and with the protocol project's reference

@@ -40,7 +40,7 @@ const SENSITIVE_VALUE: RegExp[] = [
   /\bAKIA[0-9A-Z]{16}\b/g,
   /\bxox[abeoprs]-[A-Za-z0-9-]{10,}/g,
   /\bfgt_[a-z0-9]+_[A-Za-z0-9_-]{20,}/g,
-  /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g,
+  /\beyJ[A-Za-z0-9_-]{8,2000}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}/g,
 ];
 
 /** `accessToken` and `access_token` should be treated alike. */
@@ -59,8 +59,9 @@ export interface RedactOptions {
 export function redactString(text: string): string {
   let out = text;
   for (const pattern of SENSITIVE_VALUE) out = out.replace(pattern, REDACTED);
-  // Credentials embedded in URLs.
-  return out.replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@:]*:[^\s/@]+@/gi, `$1${REDACTED}@`);
+  // Credentials embedded in URLs. Every open-ended run above and here has to end soon or match,
+  // or a long hostile text would take time in proportion to its length squared.
+  return out.replace(/\b([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s/@:]*:[^\s/@]+@/gi, `$1${REDACTED}@`);
 }
 
 /**
@@ -77,8 +78,8 @@ export function redact(value: unknown, options: RedactOptions = {}): unknown {
   const walk = (input: unknown, depth: number): unknown => {
     if (input === null || typeof input === 'boolean' || typeof input === 'number') return input;
     if (typeof input === 'string') {
-      const safe = redactString(input);
-      return safe.length > maxString ? `${safe.slice(0, maxString)}… (${safe.length} chars)` : safe;
+      const safe = redactString(input.length > maxString * 4 ? input.slice(0, maxString * 4) : input);
+      return safe.length > maxString || input.length > maxString * 4 ? `${safe.slice(0, maxString)}… (${input.length} chars)` : safe;
     }
     if (typeof input === 'bigint') return input.toString();
     if (typeof input !== 'object') return undefined;
@@ -98,11 +99,11 @@ export function redact(value: unknown, options: RedactOptions = {}): unknown {
         if (input.length > maxItems) items.push(`… ${input.length - maxItems} more`);
         return items;
       }
-      const out: Record<string, unknown> = {};
-      for (const [key, item] of Object.entries(input).slice(0, maxItems)) {
-        out[key] = isSensitiveKey(key) || extra.has(key.toLowerCase()) ? REDACTED : walk(item, depth + 1);
-      }
-      return out;
+      const entries = Object.entries(input);
+      const out = entries.slice(0, maxItems).map(([key, item]): [string, unknown] => [key, isSensitiveKey(key) || extra.has(key.toLowerCase()) ? REDACTED : walk(item, depth + 1)]);
+      if (entries.length > maxItems) out.push(['…', `${entries.length - maxItems} more`]);
+      // Unlike assignment, this keeps a key named `__proto__`.
+      return Object.fromEntries(out);
     } finally {
       seen.delete(input);
     }

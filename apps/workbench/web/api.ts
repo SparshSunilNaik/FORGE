@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export interface Check { id: string; title: string; status: 'pass' | 'warn' | 'fail' | 'skip'; message: string; hint?: string }
 export interface CheckRun { state: 'running' | 'finished'; startedAt: string; finishedAt?: string; checks: Check[]; problem?: string }
-export interface Session { version: string; node: string; platform: string; home: string; csrfToken: string }
+export interface Session { version: string; node: string; platform: string; home: string }
 export interface Blueprint { id: string; title: string; description: string; version: string; chosen: string[]; capabilities: string[]; files: string[] }
 export interface Capability { id: string; title: string; description: string; requires: string[]; packages: string[]; files: Array<{ path: string; owner: 'forge' | 'you' }> }
 export interface Catalog { version: string; blueprints: Blueprint[]; capabilities: Capability[] }
@@ -39,13 +39,24 @@ export class ApiError extends Error {
   }
 }
 
-let csrf = '';
-export const setCsrf = (token: string) => void (csrf = token);
+const KEY = 'forge-workbench-key';
+/** Take the key out of the address, so that it does not stay in view. A reload finds it in this tab's storage. */
+function takeKey(): boolean {
+  const given = /^#\/open\/([\w-]+)$/.exec(location.hash)?.[1];
+  if (!given) return false;
+  sessionStorage.setItem(KEY, given);
+  history.replaceState(null, '', '#/overview');
+  return true;
+}
+takeKey();
+// A link opened in a tab that already shows the workbench changes the address without loading the page.
+addEventListener('hashchange', () => takeKey() && location.reload());
+const key = sessionStorage.getItem(KEY) ?? '';
 
 export async function call<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
   const response = await fetch(path, {
     method,
-    headers: { ...(method === 'GET' ? {} : { 'x-forge-csrf': csrf }), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
+    headers: { ...(key ? { authorization: `Bearer ${key}` } : {}), ...(body === undefined ? {} : { 'content-type': 'application/json' }) },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   }).catch(() => {
     throw new ApiError(0, 'The workbench has stopped.', 'Run "forge workbench" again and open the new link.');

@@ -10,6 +10,8 @@ const tool = z.strictObject({
   risk: z.enum(['low', 'medium', 'high', 'critical']).optional(),
   approval: z.enum(['never', 'always']).optional(),
   permissions: z.array(z.string()).optional(),
+  /** The fingerprint of the tool as you reviewed it, from the log. Without it, a lower risk does not count. */
+  reviewed: z.string().optional(),
 });
 const common = {
   /** The server's tools to allow, by name. Nothing else is available. */

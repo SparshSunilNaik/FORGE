@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { sha256 } from '@forge-foundation/core';
 import { applyPlan, conflicts, pendingTransaction, planUpgrade, readManifest, recover, rollback, writes } from '@forge-foundation/project';
 import { tempDir } from '@forge-foundation/testing';
 import { change, edit, makeAssets, newProject, put, snapshot } from './fixtures.ts';
@@ -195,4 +196,50 @@ test('writes never follow a link out of the project', { skip: process.platform =
   symlinkSync(outside, join(root, 'vendor'));
   assert.throws(() => applyPlan(root, planUpgrade(next, root)), { code: 'PATH_OUTSIDE_PROJECT' });
   assert.equal(pendingTransaction(root), undefined);
+});
+
+test('a journal that came with a project cannot reach outside it', { skip: process.platform === 'win32' && 'links need special rights on Windows' }, (t) => {
+  const { root } = scenario(t);
+  const outside = tempDir(t);
+  symlinkSync(outside, join(root, 'link'));
+  writeFileSync(join(outside, 'known.txt'), 'known');
+  const plant = (dir: string, steps: unknown[]) => {
+    rmSync(join(root, '.forge/transaction'), { recursive: true, force: true });
+    mkdirSync(join(root, dir, 'before/link'), { recursive: true });
+    writeFileSync(join(root, dir, 'before/link/new.txt'), 'planted');
+    writeFileSync(join(root, dir, 'journal.json'), JSON.stringify({ id: 'chg_9', action: 'upgrade', steps }));
+  };
+  const manifest = { path: '.forge/manifest.json', before: sha256(readFileSync(join(root, '.forge/manifest.json'))), after: null };
+  const create = { path: 'link/new.txt', before: sha256('planted'), after: null };
+  const remove = { path: 'link/known.txt', before: null, after: sha256('known') };
+  for (const step of [create, remove, { ...remove, path: '../x' }, { ...remove, path: join(outside, 'known.txt') }, { ...remove, path: 'C:/x' }, { ...remove, path: 'a\\..\\x' }]) {
+    plant('.forge/transaction', [step]);
+    assert.throws(() => recover(root), (error: { code: string }) => ['PATH_OUTSIDE_PROJECT', 'JOURNAL_INVALID'].includes(error.code), `recover ${step.path}`);
+    rmSync(join(root, '.forge/transaction'), { recursive: true });
+    plant('.forge/history/zzz', [manifest, step]);
+    assert.throws(() => rollback(root), (error: { code: string }) => ['PATH_OUTSIDE_PROJECT', 'JOURNAL_INVALID'].includes(error.code), `rollback ${step.path}`);
+  }
+  assert.deepEqual(readdirSync(outside), ['known.txt']);
+  rmSync(join(root, '.forge/history/zzz'), { recursive: true });
+  plant('.forge/transaction', [{ path: 'src/new.ts', before: sha256('something else'), after: null }]);
+  assert.throws(() => recover(root), { code: 'JOURNAL_INVALID' });
+  assert.equal(existsSync(join(root, 'src/new.ts')), false);
+  rmSync(join(root, '.forge/transaction'), { recursive: true });
+  // The whole folder of FORGE can be a link too.
+  renameSync(join(root, '.forge'), join(outside, 'forge'));
+  symlinkSync(join(outside, 'forge'), join(root, '.forge'));
+  assert.throws(() => recover(root), { code: 'PATH_OUTSIDE_PROJECT' });
+});
+
+test('a manifest cannot name files outside the folders it describes', (t) => {
+  const { next, root } = scenario(t);
+  mkdirSync(join(root, 'data'), { recursive: true });
+  writeFileSync(join(root, 'data/app.db'), 'precious');
+  const path = join(root, '.forge/manifest.json');
+  const manifest = JSON.parse(readFileSync(path, 'utf8'));
+  for (const key of ['../../data/app.db', '/etc/hosts', 'src/../data/app.db', './data/app.db', 'src//x']) {
+    writeFileSync(path, JSON.stringify({ ...manifest, files: { ...manifest.files, [key]: { owner: 'forge', sha256: 'x' } } }));
+    assert.throws(() => planUpgrade(next, root), { code: 'MANIFEST_INVALID' }, key);
+  }
+  assert.equal(readFileSync(join(root, 'data/app.db'), 'utf8'), 'precious');
 });

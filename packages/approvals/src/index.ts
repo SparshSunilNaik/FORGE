@@ -37,8 +37,10 @@ export const ApprovalSchema = z
     /** Process that asked, for tracing. */
     process: z.object({ pid: z.number(), host: z.string().optional() }),
     action: z.string(),
-    /** Redacted copy of the arguments, for people to read. */
+    /** Copy of the arguments for lists and logs, with likely secrets and very long values left out. */
     display: z.unknown(),
+    /** Whether `display` differs from the arguments that will be used. Approving then needs `operation`. */
+    masked: z.boolean(),
     /** SHA-256 over the action, exact arguments, resource, requester and binding. */
     digest: z.string(),
     risk: z.enum(RISK_LEVELS),
@@ -131,6 +133,7 @@ const fromRow = (row: ApprovalRow): Approval => ({
   process: JSON.parse(row.process) as Approval['process'],
   action: row.action,
   display: JSON.parse(row.display),
+  masked: canonicalJson(JSON.parse(row.display)) !== row.args,
   digest: row.digest,
   risk: row.risk,
   ...(row.resource === null ? {} : { resource: row.resource }),
@@ -152,6 +155,9 @@ const fromRow = (row: ApprovalRow): Approval => ({
         },
       }),
 });
+
+/** Cannot be worked out from an `Approval`, so having it shows that the arguments were fetched. */
+const sealOf = (row: ApprovalRow): string => sha256(`seen:${row.id}:${row.args}`);
 
 export function operationDigest(requesterId: string, operation: Operation): string {
   return sha256(
@@ -267,12 +273,18 @@ export class ApprovalEngine {
   }
 
   /**
-   * Record a decision. The approver needs `approvals:decide`, must be a person by default,
-   * and can never be the requester.
+   * Record a decision. The approver needs `approvals:decide`, must be a person by default who
+   * signed in without a token, and can never be the requester.
+   *
+   * Approving a request whose `display` is `masked` needs `seen`, which only `operation` gives,
+   * together with the exact arguments. Show those to the person before you pass it.
    */
-  async decide(id: string, input: { decision: 'approve' | 'deny'; approver: Principal; note?: string }): Promise<Approval> {
+  async decide(id: string, input: { decision: 'approve' | 'deny'; approver: Principal; note?: string; seen?: string }): Promise<Approval> {
     const { approver } = input;
     this.#o.policy.require(approver, 'approvals:decide');
+    if (approver.token !== undefined && approver.kind === 'user') {
+      throw new ForgeError('APPROVER_NOT_ALLOWED', 'An API token cannot decide approvals. Sign in instead.', { category: 'forbidden' });
+    }
     if (!(this.#o.approverKinds ?? ['user']).includes(approver.kind)) {
       throw new ForgeError('APPROVER_NOT_ALLOWED', `A principal of kind "${approver.kind}" cannot decide approvals.`, { category: 'forbidden' });
     }
@@ -283,6 +295,9 @@ export class ApprovalEngine {
     }
     const now = this.#clock.now();
     const approved = input.decision === 'approve';
+    if (approved && input.seen !== sealOf(target) && fromRow(target).masked) {
+      throw new ForgeError('APPROVAL_NOT_SEEN', 'Part of this request is hidden or cut. Look at the exact arguments before you approve it.', { category: 'conflict' });
+    }
     const { changes } = this.#db.run(
       `UPDATE forge_approvals SET status = ?, approver = ?, decided_at = ?, note = ?, expires_at = CASE WHEN ? THEN ? ELSE expires_at END
        WHERE id = ? AND status = 'pending' AND expires_at > ?`,
@@ -312,10 +327,13 @@ export class ApprovalEngine {
     return this.#changed(id);
   }
 
-  /** The original arguments of a request, for whoever will execute it. */
-  async operation(id: string): Promise<{ requesterId: string; action: string; args: unknown; resource?: string }> {
+  /**
+   * The exact arguments of a request, for whoever will execute it and for a person deciding about
+   * it. They may hold secrets, so give them only to someone who may decide.
+   */
+  async operation(id: string): Promise<{ requesterId: string; action: string; args: unknown; resource?: string; seen: string }> {
     const row = this.#row(id);
-    return { requesterId: row.requester_id, action: row.action, args: JSON.parse(row.args), ...(row.resource === null ? {} : { resource: row.resource }) };
+    return { requesterId: row.requester_id, action: row.action, args: JSON.parse(row.args), seen: sealOf(row), ...(row.resource === null ? {} : { resource: row.resource }) };
   }
 
   /**

@@ -5,8 +5,9 @@ are checked on every call, just before it runs. Text from files, web pages or mo
 permission. A model can still be tricked into *asking* for something harmful, and for that reason
 high-risk tools wait for a person.
 
-**What an approval covers.** One call, with exactly the arguments that were shown, once. It ends if
-it is not used in time. Agents and API tokens cannot approve
+**What an approval covers.** One exact call, once. Arguments that look like secrets or are very long
+are hidden at first. The call can then only be approved after looking at the exact arguments, which is
+recorded in the audit log. An approval ends if it is not used in time. Agents and API tokens cannot approve
 anything, only people who signed in. By default the person who started a run may
 approve its calls if their role allows it; set `approvals.requireSecondPerson` to prevent that.
 
@@ -14,7 +15,8 @@ approve its calls if their role allows it; set `approvals.requireSecondPerson` t
 
 **Accounts.** Passwords are stored as scrypt hashes, and session and API tokens as SHA-256 hashes.
 Changing a person's roles or password ends their sessions. A name is locked for a while after five
-wrong passwords.
+wrong passwords. Browsers share cookies between all ports of `127.0.0.1`, so another web server that you
+run on this computer could receive the session cookie. Do not run untrusted local servers.
 
 **Network.** The application listens on this computer only. For a network, put a TLS proxy in front,
 set `http.host` and `http.allowedHosts`, and set the environment variable
@@ -25,4 +27,4 @@ Logs and audit entries hide common kinds of secrets, but goals and results are s
 Anyone who can write to the database file can change the audit log.
 
 **Models.** Messages go to the configured endpoint and nowhere else. An endpoint on another computer
-is refused unless `models.allowRemote` is true.
+is refused unless `models.allowRemote` is true, and then has to use HTTPS.

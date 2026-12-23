@@ -11,7 +11,7 @@ export const migrations: MigrationSet[] = [
         up: `
           CREATE TABLE runs (
             seq INTEGER PRIMARY KEY AUTOINCREMENT,
-            id TEXT NOT NULL UNIQUE, owner_id TEXT NOT NULL, goal TEXT NOT NULL, model TEXT NOT NULL,
+            id TEXT NOT NULL UNIQUE, owner_id TEXT NOT NULL, owner_token TEXT, goal TEXT NOT NULL, model TEXT NOT NULL,
             status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'waiting', 'succeeded', 'failed', 'cancelled')),
             steps INTEGER NOT NULL DEFAULT 0, answer TEXT, error_code TEXT, error_message TEXT,
             job_id TEXT, correlation_id TEXT NOT NULL, idempotency_key TEXT,

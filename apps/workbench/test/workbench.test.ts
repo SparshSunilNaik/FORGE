@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync, type ChildProcess } from 'node:child_process';
 import { once } from 'node:events';
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
@@ -62,26 +62,25 @@ async function open(t: TestContext) {
   onCleanup(t, () => app.stop());
   const link = launchUrl(app);
   const base = new URL(link).origin;
-  const cookie = (await fetch(link, { redirect: 'manual' })).headers.get('set-cookie')!.split(';')[0]!;
-  const session = (await (await fetch(`${base}/api/session`, { headers: { cookie } })).json()) as { csrfToken: string };
+  const key = link.split('/').at(-1)!;
   const api = async (path: string, method = 'GET', body?: unknown) => {
-    const response = await fetch(base + path, { method, headers: { cookie, 'x-forge-csrf': session.csrfToken, ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+    const response = await fetch(base + path, { method, headers: { authorization: `Bearer ${key}`, ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
     return { status: response.status, body: (response.status === 204 ? undefined : await response.json()) as any };
   };
-  return { app, home, link, base, cookie, api };
+  return { app, home, link, base, key, api };
 }
 
 test('nothing is readable or changeable without the launch link', async (t) => {
-  const { base, cookie, home } = await open(t);
+  const { base, key, link, home } = await open(t);
   assert.match(base, /^http:\/\/127\.0\.0\.1:/);
   for (const path of ['session', 'catalog', 'environment', 'projects']) assert.equal((await fetch(`${base}/api/${path}`)).status, 401, path);
-  const wrong = await fetch(`${base}/open?access=wrong`, { redirect: 'manual' });
-  assert.equal(wrong.headers.get('set-cookie'), null);
+  assert.equal((await fetch(link)).headers.get('set-cookie'), null, 'a cookie would reach every other server on this computer');
   const post = (headers: Record<string, string>) => fetch(`${base}/api/projects`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ path: project }) });
   assert.equal((await post({})).status, 401);
-  assert.equal((await post({ cookie })).status, 403, 'a cookie alone cannot change anything');
+  assert.equal((await post({ cookie: `forge_forge-workbench=${key}` })).status, 401);
+  assert.equal((await post({ authorization: `Bearer ${(await open(t)).key}` })).status, 401, 'the key of another start does not work');
   assert.equal(existsSync(join(home, 'projects.json')), false);
-  if (process.platform !== 'win32') assert.equal(statSync(join(home, 'workbench.key')).mode & 0o777, 0o600);
+  assert.deepEqual(readdirSync(home), [], 'the key is not written down');
 });
 
 test('projects are registered by hand, described from their files, and forgotten without a trace in them', async (t) => {
@@ -183,7 +182,7 @@ test('every page is accessible and fits, from a wide window down to 320 pixels',
   errors.length = 0; // The refused request that this page is about.
 
   await page.goto(link);
-  assert.equal(page.url(), `${base}/`, 'the link with the key does not stay in the address bar');
+  await page.waitForURL(`${base}/#/overview`); // The key does not stay in the address bar.
   await page.getByRole('heading', { name: 'No projects yet' }).waitFor();
   await audit(page, 'empty');
   const { id } = (await api('/api/projects', 'POST', { path: project })).body;

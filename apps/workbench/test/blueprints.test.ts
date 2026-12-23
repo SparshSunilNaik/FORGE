@@ -75,12 +75,15 @@ async function browse(t: TestContext): Promise<{ page: Page; everywhere: (name: 
   };
 }
 
+// Looks like a credential, so it is hidden at first, and holds a character that turns text around.
+const NOTE = 'Bearer not-a-real-token \u202e';
+
 test('agent-harness: the console signs in, shows a run and decides an approval', { timeout: 100_000 }, async (t) => {
   const tools = await browse(t);
   if (!tools) return;
   const { page, everywhere } = tools;
   const baseUrl = await scripted(t, (messages) =>
-    messages.at(-1)!.role === 'tool' ? { content: 'The note is saved.' } : { content: '', tool_calls: [{ function: { name: 'workspace__write_file', arguments: { path: 'note.txt', content: 'hello' } } }] });
+    messages.at(-1)!.role === 'tool' ? { content: 'The note is saved.' } : { content: '', tool_calls: [{ function: { name: 'workspace__write_file', arguments: { path: 'note.txt', content: NOTE } } }] });
   const { url, root } = await start(t, 'agent-harness', baseUrl, (dir) => {
     const made = spawnSync(process.execPath, ['src/admin.ts', 'create-user', 'ann', '--role', 'admin'], { cwd: dir, input: 'a long enough password\n', encoding: 'utf8' });
     assert.equal(made.status, 0, made.stderr);
@@ -104,11 +107,16 @@ test('agent-harness: the console signs in, shows a run and decides an approval',
   const approve = page.getByRole('button', { name: /approve/i });
   await approve.waitFor();
   await everywhere('approvals');
+  assert.equal(await approve.isDisabled(), true, 'not before the person has seen everything');
+  assert.equal(await page.getByText('not-a-real-token').count(), 0);
+  await page.getByRole('button', { name: 'Show the exact arguments' }).click();
+  await page.getByText('Bearer not-a-real-token \\u202e').waitFor();
+  await everywhere('approvals with the exact arguments');
   assert.equal(existsSync(join(root, 'data/workspace/note.txt')), false);
   await approve.focus();
   await page.keyboard.press('Enter');
   for (let i = 0; i < 100 && !existsSync(join(root, 'data/workspace/note.txt')); i++) await new Promise((done) => setTimeout(done, 50));
-  assert.equal(readFileSync(join(root, 'data/workspace/note.txt'), 'utf8'), 'hello');
+  assert.equal(readFileSync(join(root, 'data/workspace/note.txt'), 'utf8'), NOTE);
   await page.getByRole('link', { name: 'Audit log' }).click();
   await page.getByText('approval.approved').first().waitFor();
   await everywhere('audit log');

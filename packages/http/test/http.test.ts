@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { request } from 'node:http';
+import { connect } from 'node:net';
 import { join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { ForgeError, currentContext } from '@forge-foundation/core';
@@ -154,4 +155,19 @@ test('a taken port is an error, or falls back when allowed', async (t) => {
   await assert.rejects(new HttpServer({ routes: [], port }).listen(), { code: 'PORT_IN_USE' });
   const other = await serve(t, { port, portFallback: true });
   assert.notEqual(other.url, url);
+});
+
+test('visitors who leave do not keep files open', { skip: !existsSync('/dev/fd') && 'this system does not list open files' }, async (t) => {
+  const staticDir = tempDir(t);
+  writeFileSync(join(staticDir, 'big.js'), 'x'.repeat(2_000_000));
+  const { url } = await serve(t, { staticDir });
+  const open = () => readdirSync('/dev/fd').length;
+  const before = open();
+  const get = 'GET /big.js HTTP/1.1\r\nHost: ' + new URL(url).host + '\r\n\r\n';
+  await Promise.all(Array.from({ length: 20 }, () => new Promise<void>((done) => {
+    const socket = connect(Number(new URL(url).port), '127.0.0.1', () => socket.write(get.repeat(8)));
+    socket.once('data', () => (socket.destroy(), done()));
+  })));
+  await waitFor(() => open() <= before + 2, { what: 'files to be closed' });
+  assert.equal((await (await fetch(`${url}/big.js`)).text()).length, 2_000_000, 'a visitor who stays gets the whole file');
 });

@@ -1,5 +1,5 @@
 import { ForgeError, randomId, type Secret } from '@forge-foundation/core';
-import { Transport, isLoopbackUrl, parseLine, type RetryPolicy } from './transport.ts';
+import { Transport, localityOf, parseLine, type RetryPolicy } from './transport.ts';
 import type { ChatEvent, ChatMessage, ChatRequest, FinishReason, ModelInfo, ModelProvider, ProviderHealth, Support, Usage } from './types.ts';
 
 export interface OpenAICompatibleOptions {
@@ -50,13 +50,7 @@ export class OpenAICompatibleProvider implements ModelProvider {
 
   constructor(options: OpenAICompatibleOptions) {
     this.#http = new Transport(options);
-    this.locality = isLoopbackUrl(options.baseUrl) ? 'local' : 'remote';
-    if (this.locality === 'remote' && !options.allowRemote) {
-      throw new ForgeError('MODEL_REMOTE_NOT_ALLOWED', `${new URL(options.baseUrl).host} is not on this machine.`, {
-        category: 'validation',
-        hint: 'Set allowRemote to true if prompts may be sent there. The service may charge for use.',
-      });
-    }
+    this.locality = localityOf(options.baseUrl, options.allowRemote);
     this.id = options.id ?? 'openai-compatible';
     this.#declared = options.models ?? {};
   }

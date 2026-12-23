@@ -1,3 +1,49 @@
 # Security review
 
-The first independent review is in progress. Its findings and what was done about them will be here.
+On 2026-12-23 a separate agent reviewed commit `79886f7` without the author's notes. It read the source
+and wrote working attacks against the built packages. This was a review by an AI model, not by a human
+or a security company.
+
+It found 14 problems: 2 high, 8 medium and 4 low. All are fixed, each with a test. The reviewer's
+attacks were then run again, two of them adapted to changed functions. None works any more.
+
+| | Problem | Now |
+| --- | --- | --- |
+| High | An approver saw a redacted or shortened copy, so a call could hide a part that then ran | A copy that leaves anything out is marked. Approving needs a value that only comes with the exact arguments. The console also spells out invisible and text-reversing characters |
+| High | `forge upgrade --recover` and `--rollback` followed a journal that came with a project, and could write or delete files outside it | The journal is checked like any input, no step may leave the project, and saved originals must match their hashes |
+| Medium | The workbench cookie reached every server on `127.0.0.1`, and its link worked forever | No cookie. The key is made at every start, stays in memory and is sent in a header |
+| Medium | Many guesses at once got around the login lock | An attempt is counted before the password is checked |
+| Medium | A login or change that was under way could undo a change to the account | Only given fields change, and a login looks at the account again before it opens a session |
+| Medium | A token made for a person had their full rights in later work, survived disabling and could approve | A token is limited to the person's present roles, later work keeps the token's limits, and no token can approve |
+| Medium | Cancelling a run could leave it working | Cancelling stops the work directly, whichever job does it |
+| Medium | Visitors who left kept files open until the server ran out | Files close with the connection |
+| Medium | `allowRemote` was ignored for Ollama | Both providers check it, and need HTTPS for another computer |
+| Medium | A prepared manifest could delete data that the plan did not list | Paths in the manifest are checked |
+| Low | Losing rights did not stop the remaining calls of the same turn | Rights are read before every call |
+| Low | A reviewed MCP tool could change afterwards | A review is bound to a fingerprint of the tool |
+| Low | Hostile text made redaction slow enough to block the server | Bounded patterns, and very long text is cut first |
+| Low | A model endpoint could stall or send without end | The time limit covers the whole answer, and its size is limited |
+
+## Would the tests notice?
+
+Before the review, 16 guards were broken on purpose, one at a time. The tests noticed 13. Two tests were
+too weak and were improved, for redirects of model endpoints and for opening a database from many
+processes. The third guard, for expired approvals, exists twice, and the tests notice when both are gone.
+
+After the fixes, 15 of the new guards were broken in the same way. The tests noticed 13. One test was
+improved, and one guard turned out to be unnecessary and was removed. The guards for stopping a run and
+for rights during a turn have tests, but were not part of this check.
+
+## What remains
+
+- Generated applications with a session cookie share it with other servers on `127.0.0.1`, as browsers do
+  not tell ports apart. Their `SECURITY.md` says so.
+- A tool that does not support cancelling finishes its call when a run is cancelled.
+- Registering a project in the workbench allows it to run that project's code. The page says so.
+- GitHub Actions in the workflow are pinned by version tag, not by commit.
+
+**Not covered:** Windows, MCP over HTTP, the MCP server side beyond reading, fuzzing of backup and export
+files, power loss, `scripts/`, and most of the web interface code. The fixes were not reviewed
+independently.
+
+[Dependencies](dependencies.md) lists what FORGE is built on, and the result of `npm audit`.

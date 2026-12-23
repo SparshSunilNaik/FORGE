@@ -30,7 +30,7 @@ function AddProject({ say, done }: { say: PageProps['say']; done: () => Promise<
   };
   return (
     <form className="inline" onSubmit={(event) => void submit(event)}>
-      <Field label="Project folder" value={path} onChange={(event) => setPath(event.target.value)} required spellCheck={false} autoComplete="off" placeholder="/full/path/to/project" help="The workbench only knows the projects you register here. It never searches your disk, and it runs a project’s code only for checks and operations." />
+      <Field label="Project folder" value={path} onChange={(event) => setPath(event.target.value)} required spellCheck={false} autoComplete="off" placeholder="/full/path/to/project" help="The workbench only knows the projects you register here. It never searches your disk, and it runs a project’s code only for checks and operations. Register only projects you trust." />
       <button className="primary">Register project</button>
       {error && <Problem error={error} />}
     </form>

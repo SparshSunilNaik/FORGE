@@ -57,7 +57,8 @@ curl -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
 | `POST /api/runs` | `runs:create` |
 | `POST /api/runs/:id/cancel` | Your own run, or `runs:cancel` |
 | `GET /api/approvals` | Your own, or `approvals:read` for all |
-| `POST /api/approvals/:id/decide` | A signed-in person with `approvals:decide`, and the `digest` that was shown |
+| `POST /api/approvals/:id/decide` | A signed-in person with `approvals:decide`, and the `digest` that was shown. If the request is `masked`, also `seen` from the next one |
+| `GET /api/approvals/:id/arguments` | The same person. The exact arguments, and `seen` |
 | `GET /api/tools`, `/api/jobs`, `/api/audit`, `/metrics` | `tools:list`, `jobs:read`, `audit:read`, `metrics:read` |
 | `GET /healthz`, `GET /readyz` | Nothing |
 

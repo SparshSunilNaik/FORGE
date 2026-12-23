@@ -63,7 +63,7 @@ export interface AgentOptions {
 }
 
 interface RunRow {
-  id: string; owner_id: string; goal: string; model: string; status: RunStatus; steps: number; answer: string | null; error_code: string | null; error_message: string | null;
+  id: string; owner_id: string; owner_token: string | null; goal: string; model: string; status: RunStatus; steps: number; answer: string | null; error_code: string | null; error_message: string | null;
   job_id: string | null; correlation_id: string; created_at: number; finished_at: number | null;
 }
 interface CallRow {
@@ -95,6 +95,8 @@ export class AgentService {
   readonly #db: SqliteDatabase;
   /** One advance at a time per run. The instance lock makes this process the only one. */
   readonly #busy = new Map<string, Promise<unknown>>();
+  /** Stops the work on a run at once, whichever job is doing it. */
+  readonly #stops = new Map<string, AbortController>();
   #offApprovals: (() => void) | undefined;
 
   constructor(options: AgentOptions) {
@@ -136,8 +138,8 @@ export class AgentService {
         return existing;
       }
       const now = Date.now();
-      this.#db.run("INSERT INTO runs (id, owner_id, goal, model, status, correlation_id, idempotency_key, created_at) VALUES (?, ?, ?, ?, 'queued', ?, ?, ?)", [
-        id, principal.id, input.goal, model, correlationId(), key, now,
+      this.#db.run("INSERT INTO runs (id, owner_id, owner_token, goal, model, status, correlation_id, idempotency_key, created_at) VALUES (?, ?, ?, ?, ?, 'queued', ?, ?, ?)", [
+        id, principal.id, principal.token ?? null, input.goal, model, correlationId(), key, now,
       ]);
       this.#addMessage(id, { role: 'user', content: input.goal });
       this.#o.audit.record({ actor: describePrincipal(principal), action: 'run.created', resource: { type: 'run', id }, outcome: 'success', metadata: { model } });
@@ -175,6 +177,7 @@ export class AgentService {
     if (changes === 0) throw new ForgeError('RUN_STATE', `This run is already ${row.status}.`, { category: 'conflict' });
     this.#o.audit.record({ actor: describePrincipal(by), action: 'run.cancelled', resource: { type: 'run', id }, outcome: 'success', correlationId: row.correlation_id });
     this.#o.metrics.increment('agent_runs_total', { status: 'cancelled' });
+    this.#stops.get(id)?.abort(new ForgeError('CANCELLED', 'The run was cancelled.', { category: 'cancelled' }));
     if (row.job_id) await this.#o.queue.cancel(row.job_id).catch(() => {});
     await this.#withdraw(id, by);
     return this.get(id);
@@ -236,9 +239,12 @@ export class AgentService {
     }
   }
 
-  async #advance(id: string, { signal, attempt, log }: { signal: AbortSignal; attempt: number; log(message: string): void }): Promise<{ status: RunStatus }> {
+  async #advance(id: string, { signal: jobSignal, attempt, log }: { signal: AbortSignal; attempt: number; log(message: string): void }): Promise<{ status: RunStatus }> {
     const row = this.#row(id);
     if (!['queued', 'running', 'waiting'].includes(row.status)) return { status: row.status };
+    const stop = new AbortController();
+    const signal = AbortSignal.any([jobSignal, stop.signal]);
+    this.#stops.set(id, stop);
     try {
       this.#db.run(`UPDATE runs SET status = 'running' WHERE id = ? AND status IN ${ACTIVE}`, [id]);
       const { provider } = this.#o;
@@ -246,12 +252,7 @@ export class AgentService {
       requireCapability(info, 'tools', { allowUnknown: true });
       while (true) {
         signal.throwIfAborted();
-        // Read authority anew on every step: it may have been reduced since the run began.
-        const owner = await this.#o.auth.currentPrincipal(row.owner_id);
-        if (!owner) throw new ForgeError('OWNER_INACTIVE', 'The person or token that started this run is no longer active.', { category: 'forbidden' });
-        const agent = delegate(owner, { id: `agent:${id}`, scope: this.#o.scope });
-
-        const waiting = await this.#settleCalls(id, agent, signal, log);
+        const waiting = await this.#settleCalls(row, signal, log);
         if (waiting) {
           this.#db.run("UPDATE runs SET status = 'waiting' WHERE id = ? AND status = 'running'", [id]);
           return { status: this.#row(id).status };
@@ -263,7 +264,7 @@ export class AgentService {
         const { messages } = fitToContext([{ role: 'system', content: this.#o.systemPrompt }, ...this.#messages(id)], Math.max(512, contextTokens - this.#o.maxOutputTokens));
         const reply = await complete(provider, {
           model: row.model, messages, signal, contextTokens, maxOutputTokens: this.#o.maxOutputTokens,
-          tools: this.#o.tools.available(agent).map((tool) => {
+          tools: this.#o.tools.available(await this.#agentOf(row)).map((tool) => {
             const { description, inputSchema } = this.#o.tools.registry.describe(tool.id);
             return { name: toModelName(tool.id), description, parameters: inputSchema };
           }),
@@ -282,16 +283,25 @@ export class AgentService {
         if (reply.toolCalls.length === 0) return { status: this.#finish(id, 'succeeded', { answer: reply.text }) };
       }
     } catch (error) {
-      // Stopped by a shutdown or a cancellation: progress is saved, and the run's status is already right.
+      if (stop.signal.aborted) return { status: this.#row(id).status };
+      // Stopped by a shutdown: progress is saved, and the run's status is already right.
       if (signal.aborted) throw error;
       const safe = toSafeError(error);
       if (safe.retryable && attempt < 4) throw error;
       if (!isForgeError(error)) this.#o.logger.error('A run failed unexpectedly', { run: id, error });
       const status = this.#finish(id, 'failed', { error: safe });
-      const owner = await this.#o.auth.currentPrincipal(row.owner_id);
-      if (owner) await this.#withdraw(id, owner);
+      await this.#withdraw(id, { id: row.owner_id, kind: 'system', roles: [] });
       return { status };
+    } finally {
+      this.#stops.delete(id);
     }
+  }
+
+  /** The agent with the authority its owner has right now, which may have been reduced since the run began. */
+  async #agentOf(run: RunRow): Promise<Principal> {
+    const owner = await this.#o.auth.currentPrincipal({ id: run.owner_id, token: run.owner_token });
+    if (!owner) throw new ForgeError('OWNER_INACTIVE', 'The person or token that started this run is no longer active.', { category: 'forbidden' });
+    return delegate(owner, { id: `agent:${run.id}`, scope: this.#o.scope });
   }
 
   /** The model can ask for a tool that does not exist. The gateway refuses it, and the model is told. */
@@ -323,10 +333,11 @@ export class AgentService {
   }
 
   /** Bring every open tool call as far as it can go. Returns whether any still waits for a person. */
-  async #settleCalls(id: string, agent: Principal, signal: AbortSignal, log: (message: string) => void): Promise<boolean> {
+  async #settleCalls(run: RunRow, signal: AbortSignal, log: (message: string) => void): Promise<boolean> {
     let waiting = false;
-    const open = this.#db.all<CallRow>("SELECT * FROM run_calls WHERE run_id = ? AND status <> 'done' ORDER BY seq", [id]);
+    const open = this.#db.all<CallRow>("SELECT * FROM run_calls WHERE run_id = ? AND status <> 'done' ORDER BY seq", [run.id]);
     for (const call of open) {
+      const agent = await this.#agentOf(run);
       signal.throwIfAborted();
       const outcome = call.status === 'waiting' ? await this.#afterApproval(call, agent, signal) : await this.#invoke(call, agent, signal);
       if (outcome === 'waiting') waiting = true;

@@ -3,6 +3,7 @@ import { createReadStream } from 'node:fs';
 import { realpath, stat } from 'node:fs/promises';
 import { extname, join, resolve, sep } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
+import { pipeline } from 'node:stream';
 import {
   ForgeError,
   isForgeError,
@@ -444,7 +445,8 @@ export class HttpServer {
       response.end();
       return true;
     }
-    createReadStream(file).on('error', () => response.destroy()).pipe(response);
+    // Unlike `pipe`, this closes the file when the visitor goes away. It refuses one who already has.
+    if (!response.destroyed) pipeline(createReadStream(file), response, () => {});
     return true;
   }
 }

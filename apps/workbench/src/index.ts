@@ -1,5 +1,6 @@
+import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { join } from 'node:path';
-import { Local, localAccessCapability } from '@forge-foundation/auth';
+import { bearerToken } from '@forge-foundation/auth';
 import { createApp, type App, type Logger } from '@forge-foundation/core';
 import { Http, httpCapability } from '@forge-foundation/http';
 import { environmentChecks, listFiles, resolveCapabilities, resolvePackages, type Assets } from '@forge-foundation/project';
@@ -16,7 +17,7 @@ export interface WorkbenchOptions {
   assets: Assets;
   /** The built web files. */
   webDir: string;
-  /** Holds the list of projects and the local access key. */
+  /** Holds the list of projects. */
   home: string;
   port?: number;
   logger?: Logger;
@@ -37,35 +38,33 @@ function catalog(assets: Assets) {
 
 /**
  * The workbench as an application. It listens on loopback only, and every route apart from the
- * page itself needs the cookie that the launch link sets.
+ * page itself needs the key in the launch link. The key is made at every start and kept in memory.
+ * The browser sends it in a header: a cookie would also reach every other server on this computer,
+ * because browsers do not tell ports apart, and whoever holds it can run a project's code.
  */
 export function createWorkbench(options: WorkbenchOptions): App {
   const registry = new Registry(join(options.home, 'projects.json'));
   const projects = new Projects(registry, options.assets);
   const Kind = z.enum(['doctor', 'release']);
   const access = 'authenticated' as const;
-  return createApp({
+  const key = Buffer.from(randomBytes(32).toString('base64url'));
+  const owner = Object.freeze({ id: 'user:local', kind: 'user' as const, roles: ['owner'] });
+  const app = createApp({
     name: 'forge-workbench',
     version: VERSION,
     ...(options.logger ? { logger: options.logger } : {}),
     capabilities: [
-      localAccessCapability({ file: join(options.home, 'workbench.key') }),
       httpCapability({
-        uses: [Local],
         port: options.port ?? 4300,
         portFallback: true,
         staticDir: options.webDir,
         contentSecurityPolicy: "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
-        authenticate: ({ get }) => (request) => get(Local).authenticate(request),
-        routes: ({ get }) => [
-          {
-            method: 'GET', path: '/open', access: 'public',
-            handler: ({ query }) => {
-              const cookie = get(Local).redeem(query.get('access') ?? '');
-              return { status: 303, headers: { location: '/', ...(cookie ? { 'set-cookie': cookie } : {}) } };
-            },
-          },
-          { method: 'GET', path: '/api/session', access, handler: ({ identity }) => ({ json: { version: VERSION, node: process.versions.node, platform: `${process.platform} ${process.arch}`, home: options.home, csrfToken: identity!.csrfToken } }) },
+        authenticate: () => async (request) => {
+          const given = Buffer.from(bearerToken(request) ?? '');
+          return given.length === key.length && timingSafeEqual(given, key) ? { principal: owner } : undefined;
+        },
+        routes: () => [
+          { method: 'GET', path: '/api/session', access, handler: () => ({ json: { version: VERSION, node: process.versions.node, platform: `${process.platform} ${process.arch}`, home: options.home } }) },
           { method: 'GET', path: '/api/catalog', access, handler: () => ({ json: catalog(options.assets) }) },
           { method: 'GET', path: '/api/environment', access, handler: async () => ({ json: { checks: await environmentChecks() } }) },
           { method: 'GET', path: '/api/projects', access, handler: () => ({ json: { projects: projects.list() } }) },
@@ -93,10 +92,14 @@ export function createWorkbench(options: WorkbenchOptions): App {
         ],
       }),
     ],
-  });
+  });  keys.set(app, key.toString());
+  return app;
 }
 
-/** The link that signs a browser in. Treat it like a password. */
+const keys = new WeakMap<App, string>();
+
+/** The link that signs a browser tab in, for as long as the workbench runs. Treat it like a password. */
 export function launchUrl(app: App): string {
-  return app.get(Local).launchUrl(app.get(Http).url);
+  // Browsers do not send the part after "#" to servers or to other pages.
+  return `${app.get(Http).url}/#/open/${keys.get(app)}`;
 }

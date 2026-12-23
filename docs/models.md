@@ -40,7 +40,9 @@ Undeclared abilities count as unknown.
 
 - It never downloads a model, and never changes provider or model by itself.
 - It never sends anything to another computer unless `models.allowRemote` is `true`. A hosted service
-  may charge you. Such an endpoint must use HTTPS.
+  may charge you. Such an endpoint must use HTTPS. For a server in your own network that has none, such
+  as Ollama, use an SSH tunnel: `ssh -L 11435:127.0.0.1:11434 server`, and the address
+  `http://127.0.0.1:11435`.
 - It never accepts a key in a configuration file. `models.apiKey` takes a reference, such as
   `env:API_KEY`, `file:./key.txt` or, on macOS, `keychain:service/account`.
 

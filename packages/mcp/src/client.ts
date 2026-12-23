@@ -1,6 +1,6 @@
 import { Client, StreamableHTTPClientTransport, fromJsonSchema, type CallToolResult, type Tool } from '@modelcontextprotocol/client';
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio';
-import { ForgeError, silentLogger, withTimeout, type HealthResult, type Logger, type Secret } from '@forge-foundation/core';
+import { ForgeError, canonicalJson, sha256, silentLogger, withTimeout, type HealthResult, type Logger, type Secret } from '@forge-foundation/core';
 import { defineTool, type RiskLevelOption, type ToolDefinition, type ToolRegistry } from './bridge-types.ts';
 import { z } from 'zod';
 import { VERSION } from './version.ts';
@@ -22,9 +22,12 @@ export interface McpServerConfig {
   transport: McpTransportConfig;
   /**
    * The server's tools to make available, by their original names. Nothing else is registered.
-   * Overriding `risk` or `approval` is a statement that you reviewed that tool.
+   *
+   * A tool is high risk and needs approval until you have reviewed it. To say so, set `reviewed`
+   * to its fingerprint, which `offered` and the log show. `risk` and `approval` can make a tool
+   * less strict only while the server still offers exactly what you reviewed.
    */
-  tools: Record<string, { risk?: RiskLevelOption; approval?: 'never' | 'always'; permissions?: string[] }>;
+  tools: Record<string, { risk?: RiskLevelOption; approval?: 'never' | 'always'; permissions?: string[]; reviewed?: string }>;
   startupTimeoutMs?: number;
   callTimeoutMs?: number;
   maxResultBytes?: number;
@@ -36,6 +39,9 @@ export interface McpToolResult {
 }
 
 const slug = (name: string) => name.replace(/([a-z0-9])([A-Z])/g, '$1_$2').toLowerCase().replace(/[^a-z0-9_-]+/g, '_').replace(/^[_-]+/, '');
+
+/** Changes whenever the server changes what the tool says about itself or accepts. */
+const fingerprintOf = (tool: Tool): string => sha256(canonicalJson(JSON.parse(JSON.stringify([tool.name, tool.description ?? null, tool.inputSchema])))).slice(0, 32);
 
 /** Validate with the server's own JSON Schema, and publish that schema unchanged. */
 function schemaFrom(source: Record<string, unknown>): z.ZodType {
@@ -87,8 +93,8 @@ export class McpConnection {
   }
 
   /** Everything the server offers, including tools that were not allowed. For display only. */
-  get offered(): ReadonlyArray<{ name: string; description: string; allowed: boolean }> {
-    return this.#tools.map((tool) => ({ name: tool.name, description: tool.description ?? '', allowed: Object.hasOwn(this.#config.tools, tool.name) }));
+  get offered(): ReadonlyArray<{ name: string; description: string; allowed: boolean; fingerprint: string }> {
+    return this.#tools.map((tool) => ({ name: tool.name, description: tool.description ?? '', allowed: Object.hasOwn(this.#config.tools, tool.name), fingerprint: fingerprintOf(tool) }));
   }
 
   async connect(signal?: AbortSignal): Promise<void> {
@@ -149,7 +155,14 @@ export class McpConnection {
     }
     this.#client = client;
     for (const wanted of Object.keys(this.#config.tools)) {
-      if (!this.#tools.some((tool) => tool.name === wanted)) this.#logger.warn('An allowed MCP tool is not offered by the server', { tool: wanted });
+      const tool = this.#tools.find((item) => item.name === wanted);
+      const { reviewed, risk, approval } = this.#config.tools[wanted]!;
+      if (!tool) this.#logger.warn('An allowed MCP tool is not offered by the server', { tool: wanted });
+      else if (reviewed !== undefined && reviewed !== fingerprintOf(tool)) {
+        this.#logger.warn('An MCP tool changed since it was reviewed, so it needs approval again', { tool: wanted, fingerprint: fingerprintOf(tool) });
+      } else if (reviewed === undefined && (approval === 'never' || risk === 'low' || risk === 'medium')) {
+        this.#logger.warn('An MCP tool needs approval until "reviewed" is set to its fingerprint', { tool: wanted, fingerprint: fingerprintOf(tool) });
+      }
     }
     this.#logger.info('MCP server connected', { protocol: this.protocolVersion, server: this.serverInfo, allowed: this.toolDefinitions().length, offered: this.#tools.length });
   }
@@ -160,14 +173,15 @@ export class McpConnection {
       .filter((tool) => Object.hasOwn(this.#config.tools, tool.name))
       .map((tool) => {
         const rules = this.#config.tools[tool.name]!;
+        const reviewed = rules.reviewed === fingerprintOf(tool);
         return defineTool({
           id: `mcp.${this.name}.${slug(tool.name)}`,
           description: (tool.description ?? tool.name).slice(0, 2000),
           input: schemaFrom(tool.inputSchema as Record<string, unknown>),
           output: z.object({ content: z.array(z.looseObject({ type: z.string() })), structured: z.unknown().optional() }),
           permissions: rules.permissions ?? [`mcp:${this.name}:call`],
-          risk: rules.risk ?? 'high',
-          ...(rules.approval ? { approval: rules.approval } : {}),
+          risk: reviewed ? (rules.risk ?? 'high') : rules.risk === 'critical' ? 'critical' : 'high',
+          ...(reviewed ? (rules.approval ? { approval: rules.approval } : {}) : { approval: 'always' as const }),
           timeoutMs: this.#config.callTimeoutMs ?? 30_000,
           cancellable: true,
           audit: { args: 'redacted', result: 'digest' },

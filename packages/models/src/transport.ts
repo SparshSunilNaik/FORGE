@@ -19,6 +19,19 @@ export function isLoopbackUrl(url: string): boolean {
   return LOOPBACK.test(new URL(url).hostname);
 }
 
+/** Whether prompts stay on this machine. Anything else needs permission, whichever protocol it speaks. */
+export function localityOf(baseUrl: string, allowRemote: boolean | undefined): 'local' | 'remote' {
+  if (isLoopbackUrl(baseUrl)) return 'local';
+  if (allowRemote) {
+    if (new URL(baseUrl).protocol === 'https:') return 'remote';
+    throw new ForgeError('MODEL_URL_INSECURE', 'Prompts may only be sent to another machine over https.', { category: 'validation', hint: 'For a server without https, use an SSH tunnel and its local address.' });
+  }
+  throw new ForgeError('MODEL_REMOTE_NOT_ALLOWED', `${new URL(baseUrl).host} is not on this machine.`, {
+    category: 'validation',
+    hint: 'Set allowRemote to true if prompts may be sent there. The service may charge for use.',
+  });
+}
+
 /** Validate an endpoint, and refuse to send a key in clear text over a network. */
 export function checkBaseUrl(baseUrl: string, hasKey: boolean): string {
   let url: URL;
@@ -35,8 +48,26 @@ export function checkBaseUrl(baseUrl: string, hasKey: boolean): string {
   return baseUrl.replace(/\/+$/, '');
 }
 
+/** Read a whole body, but not an endless one. */
+async function readText(response: Response, limit: number): Promise<string> {
+  const reader = response.body?.getReader();
+  if (!reader) return '';
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    for (let next = await reader.read(); !next.done; next = await reader.read()) {
+      chunks.push(next.value);
+      size += next.value.byteLength;
+      if (size > limit) throw new ForgeError('MODEL_BAD_RESPONSE', `The model endpoint sent more than ${limit} bytes.`, { category: 'unavailable' });
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
 async function readError(response: Response): Promise<string> {
-  const text = (await response.text().catch(() => '')).slice(0, 2000);
+  const text = (await readText(response, 65_536).catch(() => '')).slice(0, 2000);
   try {
     const body = JSON.parse(text) as { error?: string | { message?: string } };
     return typeof body.error === 'string' ? body.error : (body.error?.message ?? text);
@@ -57,6 +88,14 @@ function fromStatus(status: number, message: string, retryAfterMs: number | unde
   return new ForgeError('MODEL_REQUEST_REJECTED', `The model endpoint rejected the request: ${message.slice(0, 300) || `status ${status}`}`, { category: 'validation', details });
 }
 
+interface RequestOptions {
+  method?: string;
+  body?: unknown;
+  signal?: AbortSignal | undefined;
+  timeoutMs: number;
+  retry?: boolean;
+}
+
 /** Sends requests and normalises failures. Retries only before any of the answer has been read. */
 export class Transport {
   readonly baseUrl: string;
@@ -67,11 +106,16 @@ export class Transport {
     this.#o = options;
   }
 
-  async send(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal | undefined; timeoutMs: number; retry?: boolean }): Promise<Response> {
+  /** The time limit is for the start of the answer. The caller reads the rest, for example with `lines`. */
+  send(path: string, init: RequestOptions): Promise<Response> {
+    return this.#send(path, init, async (response) => response);
+  }
+
+  async #send<T>(path: string, init: RequestOptions, read: (response: Response) => Promise<T>): Promise<T> {
     const { attempts, baseDelayMs } = init.retry === false ? { attempts: 1, baseDelayMs: 0 } : (this.#o.retry ?? { attempts: 3, baseDelayMs: 300 });
     for (let attempt = 1; ; attempt++) {
       try {
-        return await this.#once(path, init);
+        return await this.#once(path, init, read);
       } catch (error) {
         if (!(error instanceof ForgeError) || !error.retryable || attempt >= attempts) throw error;
         const asked = error.details?.['retryAfterMs'];
@@ -85,7 +129,8 @@ export class Transport {
     }
   }
 
-  async #once(path: string, init: { method?: string; body?: unknown; signal?: AbortSignal | undefined; timeoutMs: number }): Promise<Response> {
+  /** `read` runs within the time limit too. */
+  async #once<T>(path: string, init: RequestOptions, read: (response: Response) => Promise<T>): Promise<T> {
     const timer = new AbortController();
     const handle = setTimeout(() => timer.abort(), init.timeoutMs);
     const signal = init.signal ? AbortSignal.any([init.signal, timer.signal]) : timer.signal;
@@ -107,7 +152,7 @@ export class Transport {
         const after = Number(response.headers.get('retry-after'));
         throw fromStatus(response.status, await readError(response), Number.isFinite(after) && after > 0 ? after * 1000 : undefined);
       }
-      return response;
+      return await read(response);
     } catch (error) {
       if (error instanceof ForgeError) throw error;
       if (init.signal?.aborted) throw abortError(init.signal);
@@ -123,9 +168,9 @@ export class Transport {
   }
 
   async json<T>(path: string, init: { body?: unknown; signal?: AbortSignal | undefined; timeoutMs?: number; retry?: boolean } = {}): Promise<T> {
-    const response = await this.send(path, { ...init, timeoutMs: init.timeoutMs ?? 10_000 });
+    const text = await this.#send(path, { ...init, timeoutMs: init.timeoutMs ?? 10_000 }, (response) => readText(response, 10_000_000));
     try {
-      return (await response.json()) as T;
+      return JSON.parse(text) as T;
     } catch (error) {
       throw new ForgeError('MODEL_BAD_RESPONSE', 'The model endpoint sent something that is not JSON.', { category: 'unavailable', cause: error });
     }

@@ -1,11 +1,13 @@
 import { ForgeError, randomId } from '@forge-foundation/core';
-import { Transport, isLoopbackUrl, parseLine, type RetryPolicy } from './transport.ts';
+import { Transport, localityOf, parseLine, type RetryPolicy } from './transport.ts';
 import type { ChatEvent, ChatMessage, ChatRequest, ModelInfo, ModelProvider, ProviderHealth, Support } from './types.ts';
 
 export interface OllamaOptions {
   id?: string;
   /** Default http://127.0.0.1:11434. */
   baseUrl?: string;
+  /** Needed for a server on another machine, which then sees every prompt. */
+  allowRemote?: boolean;
   retry?: RetryPolicy;
   fetch?: typeof fetch;
 }
@@ -42,7 +44,7 @@ export class OllamaProvider implements ModelProvider {
     const baseUrl = options.baseUrl ?? 'http://127.0.0.1:11434';
     this.#http = new Transport({ ...options, baseUrl });
     this.id = options.id ?? 'ollama';
-    this.locality = isLoopbackUrl(baseUrl) ? 'local' : 'remote';
+    this.locality = localityOf(baseUrl, options.allowRemote);
   }
 
   async listModels(signal?: AbortSignal): Promise<ModelInfo[]> {

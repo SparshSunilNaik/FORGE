@@ -14,6 +14,11 @@ export interface Principal {
    * Used for scoped tokens and for agents acting on someone's behalf.
    */
   readonly scope?: readonly string[];
+  /**
+   * Set when an API token was used instead of signing in. Names the token, and stays the same when
+   * it is rotated. Some decisions, such as approvals, need the person and not a token.
+   */
+  readonly token?: string;
   /** The principal that delegated authority. */
   readonly onBehalfOf?: Principal;
 }

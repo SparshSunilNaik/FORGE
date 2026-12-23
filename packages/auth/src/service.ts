@@ -20,7 +20,7 @@ export const authMigrations: MigrationSet = {
       ) STRICT;
       CREATE INDEX forge_sessions_user ON forge_sessions (user_id);
       CREATE TABLE forge_api_tokens (
-        id TEXT PRIMARY KEY, name TEXT NOT NULL, principal_id TEXT NOT NULL, kind TEXT NOT NULL, roles TEXT NOT NULL, scope TEXT,
+        id TEXT PRIMARY KEY, family TEXT NOT NULL, name TEXT NOT NULL, principal_id TEXT NOT NULL, kind TEXT NOT NULL, roles TEXT NOT NULL, scope TEXT,
         secret_hash TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER, last_used_at INTEGER, revoked_at INTEGER
       ) STRICT;
       CREATE TABLE forge_login_failures (username TEXT PRIMARY KEY COLLATE NOCASE, failures INTEGER NOT NULL, locked_until INTEGER NOT NULL) STRICT;`,
@@ -84,7 +84,7 @@ export interface AuthServiceOptions {
 
 interface UserRow { id: string; username: string; password_hash: string; roles: string; disabled: number; created_at: number }
 interface TokenRow {
-  id: string; name: string; principal_id: string; kind: PrincipalKind; roles: string; scope: string | null;
+  id: string; family: string; name: string; principal_id: string; kind: PrincipalKind; roles: string; scope: string | null;
   secret_hash: string; created_at: number; expires_at: number | null; last_used_at: number | null; revoked_at: number | null;
 }
 
@@ -163,15 +163,18 @@ export class AuthService {
     return this.#db.all<UserRow>('SELECT * FROM forge_users ORDER BY username').map(toUser);
   }
 
-  /** Any change here ends the user's sessions, so that old authority does not linger. */
+  /**
+   * Any change here ends the user's sessions, so that old authority does not linger. Only what is
+   * given changes, so that two changes at the same time cannot undo each other.
+   */
   async updateUser(id: string, change: { password?: string; roles?: string[]; disabled?: boolean }): Promise<User> {
-    const row = this.#userRow(id);
+    this.#userRow(id);
     if (change.roles) this.#checkRoles(change.roles);
     if (change.password !== undefined) checkPasswordRules(change.password);
-    const hash = change.password === undefined ? row.password_hash : await hashPassword(change.password, this.#o.passwordCost);
+    const hash = change.password === undefined ? null : await hashPassword(change.password, this.#o.passwordCost);
     this.#db.transaction(() => {
-      this.#db.run('UPDATE forge_users SET password_hash = ?, roles = ?, disabled = ? WHERE id = ?', [
-        hash, change.roles ? JSON.stringify(change.roles) : row.roles, (change.disabled ?? row.disabled === 1) ? 1 : 0, id,
+      this.#db.run('UPDATE forge_users SET password_hash = COALESCE(?, password_hash), roles = COALESCE(?, roles), disabled = COALESCE(?, disabled) WHERE id = ?', [
+        hash, change.roles ? JSON.stringify(change.roles) : null, change.disabled === undefined ? null : change.disabled ? 1 : 0, id,
       ]);
       this.#db.run('DELETE FROM forge_sessions WHERE user_id = ?', [id]);
     });
@@ -186,41 +189,57 @@ export class AuthService {
   async login(input: { username: string; password: string; previousToken?: string }): Promise<Session> {
     const refuse = () => new ForgeError('LOGIN_FAILED', 'The username or password is wrong, or the account is locked for now.', { category: 'unauthenticated' });
     const name = input.username.slice(0, 200);
-    const guard = this.#db.get<{ failures: number; locked_until: number }>('SELECT failures, locked_until FROM forge_login_failures WHERE username = ?', [name]);
-    if (guard && guard.locked_until > this.#clock.now()) {
+    // Counted before the password is checked, and forgotten when it is right. Checking takes long
+    // enough that many guesses at once would otherwise all start before the first one failed.
+    if (!this.#reserveAttempt(name)) {
       this.#emit({ type: 'auth.login_locked' });
       throw refuse();
     }
-    const row = this.#db.get<UserRow>('SELECT * FROM forge_users WHERE username = ?', [name]);
-    // Do the same work for unknown names, so response time does not reveal which exist.
-    const stored = row?.password_hash ?? (await (this.#decoy ??= hashPassword(newToken(), this.#o.passwordCost)));
-    const valid = await verifyPassword(input.password, stored);
-    if (!row || !valid || row.disabled === 1) {
-      this.#recordFailure(name);
-      this.#emit({ type: 'auth.login_failed', ...(row ? { principalId: row.id } : {}) });
-      throw refuse();
+    // More than one round only if the password hash changes in the meantime.
+    for (let round = 0; round < 3; round++) {
+      const row = this.#db.get<UserRow>('SELECT * FROM forge_users WHERE username = ?', [name]);
+      // Do the same work for unknown names, so response time does not reveal which exist.
+      const stored = row?.password_hash ?? (await (this.#decoy ??= hashPassword(newToken(), this.#o.passwordCost)));
+      const valid = await verifyPassword(input.password, stored);
+      if (!row || !valid) {
+        this.#emit({ type: 'auth.login_failed', ...(row ? { principalId: row.id } : {}) });
+        throw refuse();
+      }
+      const upgraded = needsRehash(stored, this.#o.passwordCost ?? DEFAULT_COST) ? await hashPassword(input.password, this.#o.passwordCost) : stored;
+      // The account may have changed while the password was checked, so look again.
+      const session = this.#db.transaction(() => {
+        const current = this.#db.get<UserRow>('SELECT * FROM forge_users WHERE id = ?', [row.id]);
+        if (!current || current.disabled === 1) return 'refused';
+        if (current.password_hash !== stored) return undefined;
+        if (upgraded !== stored) this.#db.run('UPDATE forge_users SET password_hash = ? WHERE id = ?', [upgraded, row.id]);
+        this.#db.run('DELETE FROM forge_login_failures WHERE username = ?', [name]);
+        if (input.previousToken) this.#db.run('DELETE FROM forge_sessions WHERE token_hash = ?', [sha256(input.previousToken)]);
+        return this.#openSession(current);
+      });
+      if (session === 'refused') break;
+      if (session) {
+        this.#emit({ type: 'auth.login_succeeded', principalId: row.id });
+        return session;
+      }
     }
-    if (needsRehash(stored, this.#o.passwordCost ?? DEFAULT_COST)) {
-      const upgraded = await hashPassword(input.password, this.#o.passwordCost);
-      this.#db.run('UPDATE forge_users SET password_hash = ? WHERE id = ? AND password_hash = ?', [upgraded, row.id, stored]);
-    }
-    this.#db.run('DELETE FROM forge_login_failures WHERE username = ?', [name]);
-    if (input.previousToken) this.#db.run('DELETE FROM forge_sessions WHERE token_hash = ?', [sha256(input.previousToken)]);
-    const session = this.#openSession(row);
-    this.#emit({ type: 'auth.login_succeeded', principalId: row.id });
-    return session;
+    this.#emit({ type: 'auth.login_failed' });
+    throw refuse();
   }
 
-  #recordFailure(username: string): void {
+  /** Count an attempt, unless the name is locked. The attempt that reaches the limit locks it for the next ones. */
+  #reserveAttempt(username: string): boolean {
     const now = this.#clock.now();
     const limit = this.#o.maxFailures ?? 5;
-    this.#db.transaction(() => {
-      const failures = (this.#db.get<{ failures: number }>('SELECT failures FROM forge_login_failures WHERE username = ?', [username])?.failures ?? 0) + 1;
+    return this.#db.transaction(() => {
+      const guard = this.#db.get<{ failures: number; locked_until: number }>('SELECT failures, locked_until FROM forge_login_failures WHERE username = ?', [username]);
+      if (guard && guard.locked_until > now) return false;
+      const failures = (guard?.failures ?? 0) + 1;
       const lock = failures < limit ? 0 : now + Math.min(3_600_000, (this.#o.lockMs ?? 30_000) * 2 ** Math.min(failures - limit, 20));
       this.#db.run(
         'INSERT INTO forge_login_failures VALUES (?, ?, ?) ON CONFLICT (username) DO UPDATE SET failures = excluded.failures, locked_until = excluded.locked_until',
         [username, failures, lock],
       );
+      return true;
     });
   }
 
@@ -267,19 +286,35 @@ export class AuthService {
     return changes;
   }
 
-  /** The plain token is returned once and cannot be recovered. */
-  async createToken(input: { name: string; principalId?: string; kind?: 'user' | 'service'; roles: string[]; scope?: string[]; ttlMs?: number }): Promise<{ token: Secret; info: ApiToken }> {
+  /**
+   * Create a token for a service, or, with `userId`, for a program acting for a person. The latter
+   * never has more than that person has at the moment it is used. The plain token is returned once
+   * and cannot be recovered.
+   */
+  async createToken(input: { name: string; userId?: string; roles: string[]; scope?: string[]; ttlMs?: number }): Promise<{ token: Secret; info: ApiToken }> {
     if (!input.name.trim() || input.name.length > 100) throw new ForgeError('TOKEN_NAME_INVALID', 'A token needs a name of at most 100 characters.', { category: 'validation' });
-    if (input.ttlMs !== undefined && !(input.ttlMs > 0)) throw new ForgeError('TOKEN_TTL_INVALID', 'A token lifetime must be positive.', { category: 'validation' });
     this.#checkRoles(input.roles);
+    if (input.userId !== undefined) {
+      const { roles } = await this.getUser(input.userId);
+      const missing = input.roles.find((role) => !roles.includes(role));
+      if (missing !== undefined) throw new ForgeError('TOKEN_EXCEEDS_USER', `This person does not have the role "${missing}".`, { category: 'validation' });
+    }
+    return this.#insertToken(input);
+  }
+
+  #insertToken(input: { name: string; userId?: string; roles: string[]; scope?: string[]; ttlMs?: number; family?: string }): { token: Secret; info: ApiToken } {
+    if (input.ttlMs !== undefined && !(input.ttlMs > 0)) throw new ForgeError('TOKEN_TTL_INVALID', 'A token lifetime must be positive.', { category: 'validation' });
     const id = randomBytes(6).toString('hex');
+    const family = input.family ?? id;
     const secret = newToken();
-    const kind = input.kind ?? 'service';
     const now = this.#clock.now();
-    this.#db.run('INSERT INTO forge_api_tokens VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL)', [
-      id, input.name, input.principalId ?? `${kind}:${id}`, kind, JSON.stringify(input.roles), input.scope ? JSON.stringify(input.scope) : null,
-      sha256(secret), now, input.ttlMs === undefined ? null : now + input.ttlMs,
-    ]);
+    this.#db.run(
+      'INSERT INTO forge_api_tokens (id, family, name, principal_id, kind, roles, scope, secret_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      [
+        id, family, input.name, input.userId ?? `service:${family}`, input.userId === undefined ? 'service' : 'user', JSON.stringify(input.roles), input.scope ? JSON.stringify(input.scope) : null,
+        sha256(secret), now, input.ttlMs === undefined ? null : now + input.ttlMs,
+      ],
+    );
     this.#emit({ type: 'auth.token_created', tokenId: id });
     return { token: new Secret(`fgt_${id}_${secret}`), info: toToken(this.#tokenRow(id)) };
   }
@@ -307,25 +342,33 @@ export class AuthService {
   }
 
   /**
-   * The present authority of a user or token holder, for work that continues later. Returns
-   * nothing once the account is disabled or its tokens are revoked or expired.
+   * The present authority of whoever started work that continues later. Store `id` and `token` of
+   * their principal and pass both, so that work started with a token stays within that token.
+   * Returns nothing once the account is disabled or the token is revoked or expired.
    */
-  async currentPrincipal(id: string): Promise<Principal | undefined> {
-    const user = this.#db.get<UserRow>('SELECT * FROM forge_users WHERE id = ?', [id]);
-    if (user) return user.disabled === 1 ? undefined : this.#principal(user);
+  async currentPrincipal(who: { id: string; token?: string | null | undefined }): Promise<Principal | undefined> {
+    if (who.token === undefined || who.token === null) {
+      const user = this.#db.get<UserRow>('SELECT * FROM forge_users WHERE id = ?', [who.id]);
+      return user && user.disabled === 0 ? this.#principal(user) : undefined;
+    }
     const now = this.#clock.now();
     const token = this.#db.get<TokenRow>(
-      `SELECT * FROM forge_api_tokens WHERE principal_id = ? AND (revoked_at IS NULL OR revoked_at > ?) AND (expires_at IS NULL OR expires_at > ?)
-       ORDER BY created_at DESC LIMIT 1`,
-      [id, now, now],
+      `SELECT * FROM forge_api_tokens WHERE family = ? AND principal_id = ? AND (revoked_at IS NULL OR revoked_at > ?) AND (expires_at IS NULL OR expires_at > ?)
+       ORDER BY created_at DESC, rowid DESC LIMIT 1`,
+      [who.token, who.id, now, now],
     );
-    return token ? this.#tokenPrincipal(token) : undefined;
+    return token && this.#tokenPrincipal(token);
   }
 
-  #tokenPrincipal(row: TokenRow): Principal {
-    return Object.freeze({
-      id: row.principal_id, kind: row.kind, roles: JSON.parse(row.roles) as string[], ...(row.scope === null ? {} : { scope: JSON.parse(row.scope) as string[] }),
-    });
+  #tokenPrincipal(row: TokenRow): Principal | undefined {
+    let roles = JSON.parse(row.roles) as string[];
+    if (row.kind === 'user') {
+      const user = this.#db.get<UserRow>('SELECT * FROM forge_users WHERE id = ?', [row.principal_id]);
+      if (!user || user.disabled === 1) return undefined;
+      const held = JSON.parse(user.roles) as string[];
+      roles = roles.filter((role) => held.includes(role));
+    }
+    return Object.freeze({ id: row.principal_id, kind: row.kind, roles, token: row.family, ...(row.scope === null ? {} : { scope: JSON.parse(row.scope) as string[] }) });
   }
 
   async revokeToken(id: string): Promise<void> {
@@ -340,8 +383,8 @@ export class AuthService {
     const now = this.#clock.now();
     if (row.revoked_at !== null) throw new ForgeError('TOKEN_REVOKED', 'The token is already revoked.', { category: 'conflict' });
     if (row.expires_at !== null && row.expires_at <= now) throw new ForgeError('TOKEN_EXPIRED', 'The token has expired. Create a new one.', { category: 'conflict' });
-    const next = await this.createToken({
-      name: row.name, principalId: row.principal_id, kind: row.kind as 'user' | 'service', roles: JSON.parse(row.roles) as string[],
+    const next = this.#insertToken({
+      name: row.name, family: row.family, ...(row.kind === 'user' ? { userId: row.principal_id } : {}), roles: JSON.parse(row.roles) as string[],
       ...(row.scope === null ? {} : { scope: JSON.parse(row.scope) as string[] }),
       ...(row.expires_at === null ? {} : { ttlMs: row.expires_at - row.created_at }),
     });

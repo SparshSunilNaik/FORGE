@@ -35,6 +35,8 @@ const field = (label, input) => el('div', {}, el('label', { htmlFor: input.id },
 const words = { queued: 'Queued', running: 'Running', waiting: 'Waiting for approval', succeeded: 'Finished', failed: 'Failed', cancelled: 'Cancelled', pending: 'Waiting for a decision', approved: 'Approved', denied: 'Refused', expired: 'Ran out of time', executing: 'Running now', executed: 'Approved and done', interrupted: 'Interrupted, check the effect', success: 'Success', failure: 'Failure' };
 const status = (value) => el('span', { className: `status ${value}` }, words[value] ?? value);
 const when = (iso) => el('time', { dateTime: iso, title: iso }, new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }));
+/** Exact JSON, in which characters that a page would not show, or that reorder text, are spelled out. */
+const exact = (value) => JSON.stringify(value, null, 2).replace(/[\u007f-\u00a0\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u2000-\u200f\u2028-\u202f\u205f-\u206f\u3000\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff0-\ufffb]|\udb40[\udc00-\uddef]/g, (text) => [...Array(text.length).keys()].map((i) => `\\u${text.charCodeAt(i).toString(16).padStart(4, '0')}`).join(''));
 const pretty = (value) => (typeof value === 'string' ? value : JSON.stringify(value, null, 2));
 
 async function attempt(action) {
@@ -137,8 +139,21 @@ const views = {
       last = text;
       const card = (approval) => {
         const note = el('input', { id: `note-${approval.id}`, maxLength: 1000 });
+        const deciding = approval.status === 'pending' && session.can.decide;
+        const args = el('pre', { tabIndex: 0 }, exact(approval.display));
+        let seen;
+        const approve = el('button', { type: 'button', className: 'primary', disabled: approval.masked, onclick: () => decide('approve') }, 'Approve');
+        const show = el('button', { type: 'button', onclick: () => attempt(async () => {
+          const all = await api(`/api/approvals/${approval.id}/arguments`);
+          args.textContent = exact(all.args);
+          seen = all.seen;
+          approve.disabled = false;
+          hidden.replaceChildren('These are the exact arguments, including anything secret in them.');
+          args.focus();
+        }) }, 'Show the exact arguments');
+        const hidden = el('div', { className: 'hidden-part' }, el('p', {}, deciding ? 'Something here looks like a secret or is very long, so it was left out. Look at the exact arguments before you approve.' : 'Something here looks like a secret or is very long, so it was left out.'), deciding && show);
         const decide = (decision) => attempt(async () => {
-          await api(`/api/approvals/${approval.id}/decide`, { method: 'POST', body: { decision, digest: approval.digest, ...(note.value ? { note: note.value } : {}) } });
+          await api(`/api/approvals/${approval.id}/decide`, { method: 'POST', body: { decision, digest: approval.digest, ...(seen ? { seen } : {}), ...(note.value ? { note: note.value } : {}) } });
           $('announcer').textContent = decision === 'approve' ? 'Approved.' : 'Refused.';
           await refresh();
           main.focus();
@@ -148,9 +163,8 @@ const views = {
             approval.reason && el('dt', {}, 'Reason'), approval.reason && el('dd', {}, approval.reason),
             approval.status === 'pending' && el('dt', {}, 'Decide before'), approval.status === 'pending' && el('dd', {}, when(approval.expiresAt)),
             approval.decision && el('dt', {}, 'Decided by'), approval.decision && el('dd', {}, `${approval.decision.approver.id}${approval.decision.note ? `: ${approval.decision.note}` : ''}`)),
-          el('pre', { tabIndex: 0 }, pretty(approval.display)),
-          approval.status === 'pending' && session.can.decide && el('div', { className: 'decide' }, field('Note for the agent (optional)', note),
-            el('button', { type: 'button', className: 'primary', onclick: () => decide('approve') }, 'Approve'), el('button', { type: 'button', onclick: () => decide('deny') }, 'Refuse')));
+          approval.masked && hidden, args,
+          deciding && el('div', { className: 'decide' }, field('Note for the agent (optional)', note), approve, el('button', { type: 'button', onclick: () => decide('deny') }, 'Refuse')));
       };
       const [open, closed] = [approvals.filter((item) => item.status === 'pending'), approvals.filter((item) => item.status !== 'pending')];
       main.replaceChildren(el('h2', {}, 'Approvals'), ...(open.length ? open.map(card) : [el('p', { className: 'quiet' }, 'Nothing is waiting for a decision.')]),

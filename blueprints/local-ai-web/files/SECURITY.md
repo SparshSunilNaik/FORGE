@@ -7,7 +7,7 @@ delete that file, and start again.
 
 **Where messages go.** To the configured model endpoint and nowhere else. The application does not
 switch to another provider when the configured one fails. An endpoint on another computer is refused
-unless `models.allowRemote` is true.
+unless `models.allowRemote` is true, and then has to use HTTPS.
 
 **What is stored.** Conversations are in `data/app.db` without encryption. Use disk encryption if
 others can reach your disk. Logs do not contain messages.

@@ -12,7 +12,7 @@ export const settings = z
     baseUrl: z.url().default('http://127.0.0.1:11434'),
     /** The model to use. Empty means that the application must ask. */
     model: z.string().default(''),
-    /** Allow an openai-compatible endpoint that is not on this machine. It may charge for use. */
+    /** Allow an endpoint that is not on this machine. It sees every prompt, and may charge for use. */
     allowRemote: z.boolean().default(false),
     /** A reference such as env:API_KEY, never the key itself. */
     apiKey: secretReference().optional(),
@@ -27,7 +27,7 @@ export function create(all: { models: z.output<typeof settings> }): Capability<M
   const { provider, baseUrl, allowRemote, apiKey, declared } = all.models;
   return modelsCapability({
     provider: async () => {
-      if (provider === 'ollama') return new OllamaProvider({ baseUrl });
+      if (provider === 'ollama') return new OllamaProvider({ baseUrl, allowRemote });
       return new OpenAICompatibleProvider({
         baseUrl, allowRemote, models: declared,
         ...(apiKey === undefined ? {} : { apiKey: await resolveSecret(apiKey, { baseDir: projectRoot }) }),

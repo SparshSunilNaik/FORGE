@@ -1,6 +1,8 @@
-import { closeSync, cpSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { closeSync, constants, copyFileSync, cpSync, existsSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, sep } from 'node:path';
-import { ForgeError, sha256 } from '@forge-foundation/core';
+import { ForgeError, parseWith, sha256 } from '@forge-foundation/core';
+import { z } from 'zod';
+import { RelativePath } from './assets.ts';
 import { BASE_DIR, MANIFEST_PATH } from './manifest.ts';
 import { conflicts, writes, type Plan } from './plan.ts';
 
@@ -8,12 +10,14 @@ const TRANSACTION = '.forge/transaction';
 const HISTORY = '.forge/history';
 const KEEP_HISTORY = 5;
 
-interface Journal {
-  id: string;
-  action: string;
+/** A journal travels with the project, so it may come from someone else and is checked like any input. */
+const Journal = z.strictObject({
+  id: z.string().regex(/^[\w-]+$/),
+  action: z.string(),
   /** Order in which files are put in place. `before` and `after` are hashes, null for absent. */
-  steps: Array<{ path: string; before: string | null; after: string | null }>;
-}
+  steps: z.array(z.strictObject({ path: RelativePath, before: z.string().nullable(), after: z.string().nullable() })),
+});
+type Journal = z.infer<typeof Journal>;
 
 const hashOf = (path: string): string | null => (existsSync(path) ? sha256(readFileSync(path)) : null);
 
@@ -56,6 +60,7 @@ export function applyPlan(root: string, plan: Plan, options: ApplyOptions = {}):
   }
   if (pendingTransaction(root)) throw new ForgeError('TRANSACTION_PENDING', 'An earlier change was interrupted.', { category: 'conflict', hint: 'Run "forge upgrade --recover" first.' });
   const work = join(root, TRANSACTION);
+  for (const dir of [TRANSACTION, HISTORY]) assertInside(root, `${dir}/x`);
   rmSync(work, { recursive: true, force: true });
   const id = plan.manifest.history.at(-1)!.id;
 
@@ -104,6 +109,19 @@ export function applyPlan(root: string, plan: Plan, options: ApplyOptions = {}):
   for (const name of old) rmSync(join(root, HISTORY, name), { recursive: true, force: true });
 }
 
+/** Nothing is touched unless every step stays inside the project and every original is what the journal says. */
+function assertUndoable(root: string, dir: string, journal: Journal): void {
+  for (const step of journal.steps) {
+    assertInside(root, step.path);
+    if (step.before === null || hashOf(join(root, step.path)) === step.before) continue;
+    const original = `${dir}/before/${step.path}`;
+    assertInside(root, original);
+    if (hashOf(join(root, original)) !== step.before) {
+      throw new ForgeError('JOURNAL_INVALID', `The saved original of ${step.path} is missing or was changed.`, { category: 'conflict', hint: 'Nothing was changed. Restore the project from version control.' });
+    }
+  }
+}
+
 function undo(root: string, work: string, journal: Journal): void {
   for (const step of [...journal.steps].reverse()) {
     const target = join(root, step.path);
@@ -112,18 +130,23 @@ function undo(root: string, work: string, journal: Journal): void {
     else {
       mkdirSync(dirname(target), { recursive: true });
       const temp = `${target}.forge-restore`;
-      cpSync(join(work, 'before', step.path), temp);
+      rmSync(temp, { force: true });
+      copyFileSync(join(work, 'before', step.path), temp, constants.COPYFILE_EXCL);
       renameSync(temp, target);
     }
   }
 }
 
 function readJournal(dir: string): Journal | undefined {
+  const path = join(dir, 'journal.json');
+  if (!existsSync(path)) return undefined;
+  let raw: unknown;
   try {
-    return JSON.parse(readFileSync(join(dir, 'journal.json'), 'utf8')) as Journal;
+    raw = JSON.parse(readFileSync(path, 'utf8'));
   } catch {
-    return undefined;
+    // It is put in place whole, so a crash does not explain this. The schema refuses it below.
   }
+  return parseWith(Journal, raw, `The journal at ${path}`, 'JOURNAL_INVALID');
 }
 
 /** An interrupted change, if there is one. Staging without a journal has changed nothing. */
@@ -135,11 +158,13 @@ export function pendingTransaction(root: string): { id: string; action: string }
 /** Undo an interrupted change. Files edited since then are reported and left for you. */
 export function recover(root: string): { restored: boolean; action?: string } {
   const work = join(root, TRANSACTION);
+  assertInside(root, `${TRANSACTION}/x`);
   const journal = readJournal(work);
   if (!journal) {
     rmSync(work, { recursive: true, force: true });
     return { restored: false };
   }
+  assertUndoable(root, TRANSACTION, journal);
   assertUnedited(root, journal);
   undo(root, work, journal);
   rmSync(work, { recursive: true, force: true });
@@ -158,12 +183,14 @@ function assertUnedited(root: string, journal: Journal): void {
 /** Undo the latest completed change, as long as nothing it wrote has been edited since. */
 export function rollback(root: string): { id: string; action: string } {
   const dir = join(root, HISTORY);
+  assertInside(root, `${HISTORY}/x`);
   const latest = existsSync(dir) ? readdirSync(dir).sort().at(-1) : undefined;
   const journal = latest && readJournal(join(dir, latest));
   if (!latest || !journal) throw new ForgeError('NOTHING_TO_ROLL_BACK', 'There is no earlier change to undo.', { category: 'not_found' });
   if (!journal.steps.some((step) => step.path === MANIFEST_PATH && step.before !== null)) {
     throw new ForgeError('NOTHING_TO_ROLL_BACK', 'The latest change created this project.', { category: 'not_found', hint: 'Delete the folder yourself if you no longer want it.' });
   }
+  assertUndoable(root, `${HISTORY}/${latest}`, journal);
   assertUnedited(root, journal);
   undo(root, join(dir, latest), journal);
   rmSync(join(dir, latest), { recursive: true, force: true });

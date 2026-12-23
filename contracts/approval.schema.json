@@ -57,6 +57,9 @@
       "type": "string"
     },
     "display": {},
+    "masked": {
+      "type": "boolean"
+    },
     "digest": {
       "type": "string"
     },
@@ -149,6 +152,7 @@
     "process",
     "action",
     "display",
+    "masked",
     "digest",
     "risk",
     "correlationId",

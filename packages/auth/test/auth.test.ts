@@ -177,11 +177,61 @@ test('local access: only the launch link opens the application, across restarts'
 
 test('current authority follows the account, not the moment work began', async (t) => {
   const { auth, ann } = await setup(t);
-  assert.deepEqual((await auth.currentPrincipal(ann.id))?.roles, ['user']);
+  assert.deepEqual((await auth.currentPrincipal(ann))?.roles, ['user']);
   await auth.updateUser(ann.id, { disabled: true });
-  assert.equal(await auth.currentPrincipal(ann.id), undefined);
-  const { info } = await auth.createToken({ name: 'x', roles: ['admin'], scope: ['a:b'] });
-  assert.deepEqual((await auth.currentPrincipal(info.principalId))?.scope, ['a:b']);
-  await auth.revokeToken(info.id);
-  assert.equal(await auth.currentPrincipal(info.principalId), undefined);
+  assert.equal(await auth.currentPrincipal(ann), undefined);
+  const { token, info } = await auth.createToken({ name: 'x', roles: ['admin'], scope: ['a:b'] });
+  const who = (await auth.authenticateToken(token.reveal()))!;
+  assert.deepEqual((await auth.currentPrincipal(who))?.scope, ['a:b']);
+  const next = await auth.rotateToken(info.id);
+  assert.deepEqual((await auth.currentPrincipal(who))?.scope, ['a:b'], 'a rotated token still stands for the same work');
+  await auth.revokeToken(next.info.id);
+  assert.equal(await auth.currentPrincipal(who), undefined);
+});
+
+test('a token for a person stays within its scope and within the person', async (t) => {
+  const { auth, ann } = await setup(t);
+  await auth.updateUser(ann.id, { roles: ['user', 'admin'] });
+  const { token } = await auth.createToken({ name: 'script', userId: ann.id, roles: ['admin'], scope: ['a:b'] });
+  const who = (await auth.authenticateToken(token.reveal()))!;
+  assert.deepEqual([who.id, who.kind, typeof who.token], [ann.id, 'user', 'string']);
+  const later = (await auth.currentPrincipal(who))!;
+  assert.deepEqual([policy.can(later, 'a:b'), policy.can(later, 'x:y')], [true, false], 'later work has the scope of the token');
+  await auth.updateUser(ann.id, { roles: ['user'] });
+  assert.deepEqual((await auth.authenticateToken(token.reveal()))!.roles, []);
+  await assert.rejects(auth.createToken({ name: 'x', userId: ann.id, roles: ['admin'] }), { code: 'TOKEN_EXCEEDS_USER' });
+  await auth.updateUser(ann.id, { disabled: true });
+  assert.equal(await auth.authenticateToken(token.reveal()), undefined);
+  assert.equal(await auth.currentPrincipal(who), undefined);
+});
+
+test('guessing in parallel does not get around the lock', async (t) => {
+  const { auth, events } = await setup(t);
+  const guesses = [...Array.from({ length: 39 }, (_, i) => `wrong password ${i}`), PASSWORD];
+  const results = await Promise.allSettled(guesses.map((password) => auth.login({ username: 'ann', password })));
+  assert.ok(results.every((result) => result.status === 'rejected'));
+  assert.equal(events.filter((event) => event.type === 'auth.login_failed').length, 5, 'only the allowed number was checked');
+});
+
+test('changes to an account win over a login or another change that is under way', async (t) => {
+  const { db, clock, auth, ann } = await setup(t);
+  const login = auth.login({ username: 'ann', password: PASSWORD }).catch(() => undefined);
+  await auth.updateUser(ann.id, { disabled: true, roles: [] });
+  const session = await login;
+  assert.equal(session && (await auth.authenticateSession(session.token.reveal())), undefined);
+
+  await auth.updateUser(ann.id, { disabled: false, roles: ['admin'] });
+  const password = auth.updateUser(ann.id, { password: 'another good password' });
+  await auth.updateUser(ann.id, { disabled: true, roles: ['user'] });
+  await password;
+  const { roles, disabled } = await auth.getUser(ann.id);
+  assert.deepEqual([roles, disabled], [['user'], true]);
+
+  // Checking the old password takes long, so the new one is in place before that ends.
+  const slow = new AuthService({ db, policy, clock, passwordCost: { N: 65_536, r: 8, p: 1 } });
+  await slow.updateUser(ann.id, { disabled: false, password: 'an old good password' });
+  const late = auth.login({ username: 'ann', password: 'an old good password' });
+  await auth.updateUser(ann.id, { password: 'the new good password' });
+  await assert.rejects(late, { code: 'LOGIN_FAILED' });
+  assert.ok(await auth.login({ username: 'ann', password: 'the new good password' }));
 });

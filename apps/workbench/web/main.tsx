@@ -1,6 +1,6 @@
 import { StrictMode, useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { setCsrf, useApi, type Catalog, type Session } from './api.ts';
+import { useApi, type Catalog, type Session } from './api.ts';
 import { Blueprints, Capabilities, Doctor, OperationsPage, Overview, Projects, Releases } from './pages.tsx';
 import { Await, Command, Wordmark } from './parts.tsx';
 
@@ -21,7 +21,6 @@ function useAddress(): [PageName, string[]] {
 function Workbench() {
   const session = useApi<Session>('/api/session');
   const signedIn = session.data !== undefined;
-  if (session.data) setCsrf(session.data.csrfToken);
   const catalog = useApi<Catalog>(signedIn ? '/api/catalog' : undefined);
   const [page, rest] = useAddress();
   const [message, setMessage] = useState('');
@@ -45,7 +44,7 @@ function Workbench() {
       <main className="closed">
         <Wordmark />
         <h1>Open the link from your terminal</h1>
-        <p>The workbench belongs to the person who started it. Start it, and open the link it prints. The link signs this browser in.</p>
+        <p>The workbench belongs to the person who started it. Start it, and open the link it prints. A link works in the tab where you open it, until the workbench stops.</p>
         <Command>forge workbench</Command>
       </main>
     );

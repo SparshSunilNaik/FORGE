@@ -341,6 +341,7 @@ Manifests, generation, upgrades, diagnostics and release checks.
 | `rollback` | function | Undo the latest completed change, as long as nothing it wrote has been edited since. |
 | `Owner` | const | `forge` files are kept up to date by upgrades. |
 | `Owner` | type |  |
+| `RelativePath` | const | Forward slashes only, no empty, `.` or `..` parts, and no drive letters or streams of Windows. |
 | `CapabilityAsset` | type |  |
 | `BlueprintAsset` | type |  |
 | `CatalogAsset` | type |  |
