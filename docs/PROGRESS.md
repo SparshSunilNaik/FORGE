@@ -4,7 +4,7 @@ Updated 2026-12-23. This page records what exists and what was verified, and by 
 
 ## State
 
-The version in the repository is 0.9.0. Nothing is tagged, released or published.
+The version in the repository is 0.9.0. It is not published to npm or PyPI.
 
 | Part | State | Verified by |
 | --- | --- | --- |
@@ -24,6 +24,7 @@ and the review were done by hand on macOS only.
 
 ## Decisions
 
+- FORGE has no license. All rights are reserved by the owner.
 - Packages use the scope `@forge-foundation`, because `@forge` belongs to another company on npm.
 - Generated projects carry the FORGE packages as archives in `vendor/forge`. They need no FORGE
   registry, service or CLI to run.
@@ -50,7 +51,6 @@ and the review were done by hand on macOS only.
 
 ## Open
 
-- **For the owner:** a license, the npm scope and publishing, and whether to tag 0.9.0.
 - **Not verified:** hosted model services, MCP servers over HTTP in real use, and power loss.
 - **Not offered:** PostgreSQL, a sandbox for tools, encryption of databases, and a Python SDK beyond the client.
 - The fixes that followed the security review were not reviewed independently.

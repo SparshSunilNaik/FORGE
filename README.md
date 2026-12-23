@@ -30,7 +30,7 @@ forge doctor
 
 ## State
 
-Version 0.9.0 is complete for its [documented scope](docs/PROGRESS.md) and not released. That page says
+Version 0.9.0 is complete for its [documented scope](docs/PROGRESS.md) and not published to a package registry. That page says
 what was tested, how, and what is missing. The main limits: one computer with SQLite, no sandbox for
 tools, and model support verified with Ollama only.
 
@@ -49,4 +49,5 @@ the workbench, and `python/` the Python client. See [Architecture](docs/architec
 
 ## License
 
-No license has been chosen yet. Until then, nobody has permission to use, copy or change this code.
+None. All rights are reserved by the owner, and nobody else has permission to use, copy or change this
+code. The parts of others that it includes keep their own licenses.

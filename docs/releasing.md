@@ -33,5 +33,5 @@ the report to `release/`. Neither tags, pushes or publishes. That is your decisi
 5. Commit, push, and wait until CI passes on macOS, Linux and Windows.
 6. With the owner's approval, tag the commit and attach `build/*.tgz` with its SHA-256 checksum.
 
-Publishing to npm or PyPI needs the owner's decision about a licence and the name. All packages are
-marked private until then.
+The owner decided against a license, so FORGE is not published to npm or PyPI. All packages are marked
+private, which makes npm refuse to publish them.

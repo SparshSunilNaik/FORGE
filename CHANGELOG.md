@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.9.0, not released
+## 0.9.0, 2026-12-23
 
 The first complete version.
 
