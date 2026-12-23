@@ -240,7 +240,9 @@ void main() {
   float dark = (1.0 - sky * sun) * 0.62;
   float warm = uHeat * 0.42 * exp(-pow(max(length(max(abs(p) - 3.0, 0.0)), 0.0), 1.2) * 1.7) * step(3.0, max(abs(p.x), abs(p.y)));
   lit += vec3(1.0, 0.40, 0.07) * warm * 0.085;
-  outColor = vec4(lit * fade * 2.0, dark * fade);
+  vec3 light = lit * fade * 2.0;
+  // A colour above its alpha is light alone. WebKit does not keep it when it copies the picture.
+  outColor = vec4(light, max(dark * fade, max(light.r, max(light.g, light.b))));
 }`;
 
 export const SHADOW_VERTEX = `${COMMON}

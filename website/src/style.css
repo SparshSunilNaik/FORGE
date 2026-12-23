@@ -384,6 +384,16 @@ table { width: 100%; border-collapse: collapse; }
 .lost { min-height: 80svh; display: grid; align-content: center; gap: 1.5rem; }
 .lost h1 { font-size: clamp(2.6rem, 8vw, 8rem); max-width: 12ch; }
 
+@media (max-width: 1099px) {
+  .hero { height: auto; min-height: 0; max-height: none; display: grid; padding: 5.25rem var(--side) 3rem; }
+  .hero h1 { font-size: min(12.4vw, 5.5rem); line-height: .97; display: contents; }
+  .hero .ask, .hero .reply { position: static; width: auto; text-align: left; font-size: min(12.1vw, 5.5rem); line-height: .97; }
+  .hero .reply { font-size: min(10.7vw, 5rem); white-space: nowrap; }
+  .hero .ask { order: 1; }
+  .hero .stage { order: 2; position: relative; height: min(74vw, 34rem); margin: 0 calc(var(--side) * -1) .5rem; }
+  .hero .reply { order: 3; }
+  .hero .lead { order: 4; position: static; width: auto; margin-top: 1rem; gap: 1.1rem; max-width: 34rem; }
+}
 @media (max-width: 1180px) {
   .toc { display: none; }
   .doc-frame { grid-template-columns: 13rem minmax(0, 1fr); }
@@ -397,14 +407,6 @@ table { width: 100%; border-collapse: collapse; }
   .bar nav a:not(.button) { padding: .85rem 0; font-size: 1.1875rem; }
   .bar nav .button { margin-top: .75rem; min-height: 3rem; }
   .landing .bar { background: var(--graphite); }
-  .hero { height: auto; min-height: 0; max-height: none; display: grid; padding: 5.25rem var(--side) 3rem; }
-  .hero h1 { font-size: min(12.4vw, 5.5rem); line-height: .97; display: contents; }
-  .hero .ask, .hero .reply { position: static; width: auto; text-align: left; font-size: min(12.1vw, 5.5rem); line-height: .97; }
-  .hero .reply { font-size: min(10.7vw, 5rem); white-space: nowrap; }
-  .hero .ask { order: 1; }
-  .hero .stage { order: 2; position: relative; height: min(74vw, 34rem); margin: 0 calc(var(--side) * -1) .5rem; }
-  .hero .reply { order: 3; }
-  .hero .lead { order: 4; position: static; width: auto; margin-top: 1rem; gap: 1.1rem; max-width: 34rem; }
   .hint span { display: none; }
   .intro, .explorer, .builder, .screens, .compare, .two, .work, .made, .note, .open-points, .groups { grid-template-columns: minmax(0, 1fr); }
   .explorer .stage { height: min(96vw, 36rem); min-height: 0; margin: 0 calc(var(--side) * -1); }

@@ -19,7 +19,7 @@ const everything = capabilities.map((item) => item.id);
   const stage = new Stage(box, {
     capabilities, ids: blueprints[0]!.capabilities, labels: true, pitch: 26,
     room: () => {
-      if (narrow.matches) return [8, 4, 8, 4];
+      if (matchMedia('(max-width: 1099px)').matches) return [8, 4, 8, 4];
       const side = Math.max(300, box.clientWidth * 0.24);
       return [ask.offsetTop + ask.offsetHeight + 4 - box.offsetTop, side, 30, side + 24];
     },
