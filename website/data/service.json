@@ -1,0 +1,3 @@
+{
+  "text": "$ curl http://127.0.0.1:4310/healthz\n{\"status\":\"ok\"}\n\n$ curl http://127.0.0.1:4310/readyz\n{\"ready\":true,\"status\":\"ok\",\"checks\":{\"http\":\"ok\"}}"
+}

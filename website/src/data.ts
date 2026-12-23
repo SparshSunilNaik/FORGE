@@ -1,4 +1,4 @@
-import raw from '../data/forge.json';
+import raw from '../data/forge.json' with { type: 'json' };
 
 export interface Guide { plain: string; usefulFor: string[]; skipWhen: string; technical: string }
 export interface Capability {

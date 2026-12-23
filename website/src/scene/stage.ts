@@ -53,6 +53,8 @@ export interface StageOptions {
   labels?: boolean;
   /** Room in pixels that the picture leaves free: top, right, bottom, left. */
   room?: () => [number, number, number, number];
+  /** Where the columns of names have to end, from the top: left and right. */
+  ends?: () => [number, number];
   open?: number;
   yaw?: number; pitch?: number;
   turn?: boolean;
@@ -455,15 +457,17 @@ export class Stage {
       const at = part.side === 'left' ? left : right;
       columns[part.side].push({ part, at, y: at[1] });
     }
+    const [endLeft, endRight] = this.#o.ends?.() ?? [height - roomBottom - 8, height - roomBottom - 8];
     for (const side of ['left', 'right'] as const) {
+      const end = side === 'left' ? endLeft : endRight;
       const column = columns[side].sort((a, b) => a.y - b.y);
-      const space = Math.min(40, (height - roomTop - roomBottom) / Math.max(1, column.length));
+      const space = Math.min(40, (end - roomTop) / Math.max(1, column.length));
       const down = column.map((entry) => entry.y);
       const up = [...down];
       for (let i = 1; i < column.length; i++) down[i] = Math.max(down[i]!, down[i - 1]! + space);
       for (let i = column.length - 2; i >= 0; i--) up[i] = Math.min(up[i]!, up[i + 1]! - space);
       const middle = down.map((value, i) => (value + up[i]!) / 2);
-      const shift = Math.max(0, roomTop + 16 - (middle[0] ?? 99)) - Math.max(0, (middle.at(-1) ?? 0) - (height - roomBottom - 8));
+      const shift = Math.max(0, roomTop + 16 - (middle[0] ?? 99)) - Math.max(0, (middle.at(-1) ?? 0) - end);
       column.forEach(({ part, at }, i) => {
         const goal = middle[i]! + shift;
         part.labelY = part.labelY === undefined || calm() ? goal : part.labelY + (goal - part.labelY) * 0.35;
