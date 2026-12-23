@@ -1,13 +1,13 @@
 {
  "release": {
-  "tag": "v1.0.0",
-  "version": "1.0.0",
+  "tag": "v1.0.1",
+  "version": "1.0.1",
   "date": "2026-12-23",
   "node": ">=22.18.0",
-  "archive": "forge-foundation-cli-1.0.0.tgz",
-  "sha256": "cacf36936ad934ca4b0ec17a344b6a1ff76e44e4dffe2fcc1e4cee154b753797",
-  "bytes": 735409,
-  "commit": "2ab639d770dd86066c024d45b18b36e7c62f40a0"
+  "archive": "forge-foundation-cli-1.0.1.tgz",
+  "sha256": "9ae56980f7e0dde4a79675f015c3b707cee29dff1864518978c3f6d1289c1da9",
+  "bytes": 802443,
+  "commit": "7567ba3f741a8c942a8dad18f6497511c925d5cf"
  },
  "blueprints": [
   {
@@ -88,7 +88,7 @@
     {
      "path": "README.md",
      "owner": "you",
-     "bytes": 3662,
+     "bytes": 3872,
      "from": {
       "kind": "blueprint",
       "id": "agent-harness"
@@ -401,135 +401,153 @@
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-approvals-1.0.0.tgz",
+     "path": "vendor/forge/LICENSE",
      "owner": "forge",
-     "bytes": 16284,
+     "bytes": 11358,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "vendor/forge/NOTICE",
+     "owner": "forge",
+     "bytes": 234,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-approvals-1.0.1.tgz",
+     "owner": "forge",
+     "bytes": 20389,
      "from": {
       "kind": "package",
       "id": "approvals"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-audit-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-audit-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 13396,
+     "bytes": 17610,
      "from": {
       "kind": "package",
       "id": "audit"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-auth-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-auth-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 20815,
+     "bytes": 24761,
      "from": {
       "kind": "package",
       "id": "auth"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-backup-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-backup-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 14304,
+     "bytes": 18501,
      "from": {
       "kind": "package",
       "id": "backup"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-config-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-config-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 14572,
+     "bytes": 18753,
      "from": {
       "kind": "package",
       "id": "config"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-core-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-core-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 20853,
+     "bytes": 24773,
      "from": {
       "kind": "package",
       "id": "core"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-http-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-http-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 18096,
+     "bytes": 22069,
      "from": {
       "kind": "package",
       "id": "http"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-jobs-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-jobs-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 19578,
+     "bytes": 23495,
      "from": {
       "kind": "package",
       "id": "jobs"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-lifecycle-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-lifecycle-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 15922,
+     "bytes": 20079,
      "from": {
       "kind": "package",
       "id": "lifecycle"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-models-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-models-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 20621,
+     "bytes": 24550,
      "from": {
       "kind": "package",
       "id": "models"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-observability-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-observability-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 12943,
+     "bytes": 17201,
      "from": {
       "kind": "package",
       "id": "observability"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-permissions-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-permissions-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 12188,
+     "bytes": 16414,
      "from": {
       "kind": "package",
       "id": "permissions"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-storage-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-storage-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 18041,
+     "bytes": 22013,
      "from": {
       "kind": "package",
       "id": "storage"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-testing-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-testing-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 11843,
+     "bytes": 16119,
      "from": {
       "kind": "package",
       "id": "testing"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-tools-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-tools-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 18557,
+     "bytes": 22489,
      "from": {
       "kind": "package",
       "id": "tools"
@@ -751,7 +769,7 @@
      "Tools. It answers, and does not act"
     ]
    },
-   "version": "1.1.0",
+   "version": "1.1.1",
    "chosen": [
     "http",
     "storage",
@@ -797,7 +815,7 @@
     {
      "path": "README.md",
      "owner": "you",
-     "bytes": 2122,
+     "bytes": 2332,
      "from": {
       "kind": "blueprint",
       "id": "local-ai-web"
@@ -833,7 +851,7 @@
     {
      "path": "public/app.js",
      "owner": "you",
-     "bytes": 10249,
+     "bytes": 10392,
      "from": {
       "kind": "blueprint",
       "id": "local-ai-web"
@@ -878,7 +896,7 @@
     {
      "path": "src/chat.ts",
      "owner": "you",
-     "bytes": 8070,
+     "bytes": 8203,
      "from": {
       "kind": "blueprint",
       "id": "local-ai-web"
@@ -977,7 +995,7 @@
     {
      "path": "src/server.ts",
      "owner": "you",
-     "bytes": 3712,
+     "bytes": 3742,
      "from": {
       "kind": "blueprint",
       "id": "local-ai-web"
@@ -995,7 +1013,7 @@
     {
      "path": "test/app.test.ts",
      "owner": "you",
-     "bytes": 7637,
+     "bytes": 7978,
      "from": {
       "kind": "blueprint",
       "id": "local-ai-web"
@@ -1020,99 +1038,117 @@
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-auth-1.0.0.tgz",
+     "path": "vendor/forge/LICENSE",
      "owner": "forge",
-     "bytes": 20815,
+     "bytes": 11358,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "vendor/forge/NOTICE",
+     "owner": "forge",
+     "bytes": 234,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-auth-1.0.1.tgz",
+     "owner": "forge",
+     "bytes": 24761,
      "from": {
       "kind": "package",
       "id": "auth"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-backup-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-backup-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 14304,
+     "bytes": 18501,
      "from": {
       "kind": "package",
       "id": "backup"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-config-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-config-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 14572,
+     "bytes": 18753,
      "from": {
       "kind": "package",
       "id": "config"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-core-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-core-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 20853,
+     "bytes": 24773,
      "from": {
       "kind": "package",
       "id": "core"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-http-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-http-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 18096,
+     "bytes": 22069,
      "from": {
       "kind": "package",
       "id": "http"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-lifecycle-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-lifecycle-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 15922,
+     "bytes": 20079,
      "from": {
       "kind": "package",
       "id": "lifecycle"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-models-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-models-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 20621,
+     "bytes": 24550,
      "from": {
       "kind": "package",
       "id": "models"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-observability-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-observability-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 12943,
+     "bytes": 17201,
      "from": {
       "kind": "package",
       "id": "observability"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-permissions-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-permissions-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 12188,
+     "bytes": 16414,
      "from": {
       "kind": "package",
       "id": "permissions"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-storage-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-storage-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 18041,
+     "bytes": 22013,
      "from": {
       "kind": "package",
       "id": "storage"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-testing-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-testing-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 11843,
+     "bytes": 16119,
      "from": {
       "kind": "package",
       "id": "testing"
@@ -1306,7 +1342,7 @@
     {
      "path": "README.md",
      "owner": "you",
-     "bytes": 1318,
+     "bytes": 1528,
      "from": {
       "kind": "blueprint",
       "id": "minimal-service"
@@ -1430,72 +1466,90 @@
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-config-1.0.0.tgz",
+     "path": "vendor/forge/LICENSE",
      "owner": "forge",
-     "bytes": 14572,
+     "bytes": 11358,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "vendor/forge/NOTICE",
+     "owner": "forge",
+     "bytes": 234,
+     "from": {
+      "kind": "forge",
+      "id": "forge"
+     }
+    },
+    {
+     "path": "vendor/forge/forge-foundation-config-1.0.1.tgz",
+     "owner": "forge",
+     "bytes": 18753,
      "from": {
       "kind": "package",
       "id": "config"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-core-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-core-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 20853,
+     "bytes": 24773,
      "from": {
       "kind": "package",
       "id": "core"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-http-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-http-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 18096,
+     "bytes": 22069,
      "from": {
       "kind": "package",
       "id": "http"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-lifecycle-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-lifecycle-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 15922,
+     "bytes": 20079,
      "from": {
       "kind": "package",
       "id": "lifecycle"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-observability-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-observability-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 12943,
+     "bytes": 17201,
      "from": {
       "kind": "package",
       "id": "observability"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-permissions-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-permissions-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 12188,
+     "bytes": 16414,
      "from": {
       "kind": "package",
       "id": "permissions"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-storage-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-storage-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 18041,
+     "bytes": 22013,
      "from": {
       "kind": "package",
       "id": "storage"
      }
     },
     {
-     "path": "vendor/forge/forge-foundation-testing-1.0.0.tgz",
+     "path": "vendor/forge/forge-foundation-testing-1.0.1.tgz",
      "owner": "forge",
-     "bytes": 11843,
+     "bytes": 16119,
      "from": {
       "kind": "package",
       "id": "testing"

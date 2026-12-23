@@ -69,7 +69,6 @@ const catalogue = html`
         <div><dt>It needs</dt><dd>${item.guide.needs.join('. ')}.</dd></div>
         <div><dt>It is made of</dt><dd><ul class="made-of"><li>${signOf('foundation')}Foundation</li>${item.capabilities.map((id) => html`<li>${signOf(id)}${title(id)}</li>`)}</ul></dd></div>
       </dl>
-      ${item.id === 'local-ai-web' ? html`<p class="defect"><strong>A known defect in ${release.version}.</strong> The page opens with an error and an empty menu of models, until you send a first message. To correct it, add the line <code>let session;</code> to <code>public/app.js</code> of your project, next to the other <code>let</code> lines.</p>` : ''}
       ${code(`forge create ${kind.result === 'agent' ? 'my-agent' : kind.result === 'assistant' ? 'my-assistant' : 'my-service'} --blueprint ${item.id}`, `command that creates the ${item.title}`)}
     </div>
     <div class="kind-view">
@@ -145,14 +144,14 @@ const start = html`
     <li><h3>Follow what it prints</h3><p>The command ends with the next steps for your application: its first account, its model and how to start it. <a href="${to('docs/getting-started/')}">Getting started</a> goes on from here.</p></li>
   </ol>
   <div class="note">
-    <p><strong>The archive and the license.</strong> Version ${release.version} was packed before FORGE took the Apache License 2.0, so its archive has no license text inside. The repository carries it from revision 1.0.1 on. If that matters to you, build from source.</p>
+    <p><strong>New in ${release.version}.</strong> The Local AI assistant opens with its models at once, and the archive carries the Apache License 2.0. Did you make an assistant with 1.0.0? It needs <a href="${to('docs/upgrades/')}#from-100-to-101">one added line</a>.</p>
     <p class="mono small">${release.archive}, ${Math.round(release.bytes / 1000)} kB<br>SHA-256 ${release.sha256}</p>
     <p><a href="${RELEASE}">Release ${release.version} on GitHub</a></p>
   </div>
 </section>`;
 
 const proof: Array<[string, string, string]> = [
-  ['Test suite', '230 passed', 'Packages, project engine, command line and Workbench'],
+  ['Test suite', '232 passed', 'Packages, project engine, command line and Workbench'],
   ['Python client', '8 passed', 'With Python 3.10, 3.14 and 3.15'],
   ['Tests with a real model', '11 passed', 'Ollama with qwen3:4b, on the same computer'],
   ['Reference agent', '18 of 18 steps', 'Crashes, damage and recovery. Once with the real model, once with a scripted one'],
@@ -166,7 +165,7 @@ const evidence = html`
   <header class="intro stack"><h2 id="evidence-title">What was checked, and what was not</h2><p>All of this ran for version ${release.version} on one computer: macOS on Apple silicon, Node.js 26. Some checks cover the same code, so there is no grand total.</p></header>
   <div class="wide"><table class="proof"><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">What it means</th></tr></thead><tbody>${proof.map(([name, result, text]) => html`<tr><th scope="row">${name}</th><td class="result-cell">${result}</td><td>${text}</td></tr>`)}</tbody></table></div>
   <div class="open-points">
-    <div><h3>Not verified for ${release.version}</h3><p>Linux, Windows, and Node.js 22 and 24. They last passed in CI for <a href="${REPO}/commit/27105bd4f1ce3f72d6237375e642c313145101a4">an earlier commit</a>, before the changes of this version. That run, number 51280292600, says nothing about them, and GitHub does not show it while Actions are switched off.</p></div>
+    <div><h3>Not verified for ${release.version}</h3><p>Linux, Windows, and Node.js 22 and 24. They last passed in CI for <a href="${REPO}/commit/27105bd4f1ce3f72d6237375e642c313145101a4">an earlier commit</a>, before the changes of this version. That run, number 51280292600, says nothing about them.</p></div>
     <div><h3>No human security review</h3><p>Three reviews were made by AI models. They found 28 problems, and all were fixed. No independent person has examined FORGE. <a href="${file('docs/evidence/security-review.md')}">Read the findings</a></p></div>
     <div><h3>Not tried at all</h3><p>Hosted model services, MCP servers over HTTP in real use, and power loss. <a href="${to('docs/progress/')}">The full record</a></p></div>
   </div>
@@ -198,7 +197,7 @@ const contribute = html`
 <section class="contribute" id="contribute" aria-labelledby="contribute-title">
   <header class="intro"><h2 id="contribute-title">Open source. Look inside.</h2><p>FORGE is free under the Apache License 2.0: use it, change it and build products on it, under the terms of the license. Your application stays yours, with any license you like. Keep the license and notice files that come with FORGE’s parts.</p></header>
   <div class="work">
-    <div>${code(`git clone ${REPO}.git\ncd FORGE\nnpm ci\nnpm run build\nnpm run typecheck\nnpm run check\nnpm test`, 'commands to set up and test FORGE')}<p class="fine">Remote checks are switched off, so run these on your computer and put the result into the pull request.</p></div>
+    <div>${code(`git clone ${REPO}.git\ncd FORGE\nnpm ci\nnpm run build\nnpm run typecheck\nnpm run check\nnpm test`, 'commands to set up and test FORGE')}<p class="fine">Tests do not run on GitHub at the moment, so run these on your computer and put the result into the pull request.</p></div>
     <dl class="folders">
       <div><dt>packages/</dt><dd>The libraries</dd></div><div><dt>capabilities/</dt><dd>What each capability adds to a project</dd></div><div><dt>blueprints/</dt><dd>The three applications</dd></div><div><dt>apps/</dt><dd>The command line and the Workbench</dd></div><div><dt>python/</dt><dd>A client for agents</dd></div><div><dt>website/</dt><dd>This page</dd></div>
     </dl>

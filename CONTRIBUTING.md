@@ -28,7 +28,7 @@ npm test
 
 ## Before you open a pull request
 
-Run the checks on your own computer. **GitHub Actions is switched off at the moment**, so nothing runs them for you.
+Run the checks on your own computer. **The tests do not run on GitHub at the moment**, so nothing runs them for you.
 Say in the pull request which system and Node.js version you used.
 
 ```sh

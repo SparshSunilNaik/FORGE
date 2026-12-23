@@ -1,6 +1,6 @@
 // Writes website/data/forge.json: the facts that the website shows. They come from the published archive of a release
 // and from its tag, never from the working tree. Run it only to move the website to another release:
-//   node website/data.mjs v1.0.0
+//   node website/data.mjs v1.0.1
 import { build } from 'esbuild';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const tag = process.argv[2] ?? 'v1.0.0';
+const tag = process.argv[2] ?? 'v1.0.1';
 const REPO = 'SparshSunilNaik/FORGE';
 const run = (command, args, cwd = root) => {
   const { status, stdout, stderr } = spawnSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 64 << 20 });
